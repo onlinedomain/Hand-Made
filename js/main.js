@@ -11,21 +11,7 @@ const Game = {
       if (S.ach[a.id]) continue;
       let ok = false;
       try { ok = a.check(S); } catch (e) { ok = false; }
-      if (ok) { S.ach[a.id] = Date.now(); UI.toast(`🏆 Succès : <b>${a.name}</b> (+1 % de revenus)`); }
-    }
-    // montée de statut
-    const L = Sim.level();
-    if (L > S.unlockShown) {
-      for (let l = S.unlockShown + 1; l <= L; l++) {
-        const T = titleOf(l);
-        const biz = BIZ_LIST.filter(b => b.L === l);
-        let html = `Tu deviens <b>${T.kr}</b> (${T.fr}) ! Tous tes revenus gagnent +3 %.<br><br>`;
-        if (LEVEL_UNLOCKS[l]) html += LEVEL_UNLOCKS[l] + '<br><br>';
-        if (biz.length) html += `Nouveaux commerces disponibles : ${biz.map(b => `<b>${b.e} ${b.kr}</b> (${b.fr})`).join(', ')}.`;
-        UI.queueDialog(`👑 Niveau ${l} : ${T.kr}`, html, '화이팅 !');
-        addNews(`👑 Promotion : te voilà « ${T.fr} » (${T.kr}) !`);
-      }
-      S.unlockShown = L;
+      if (ok) { S.ach[a.id] = Date.now(); UI.toast(`🏆 Succès : <b>${a.name}</b> (+1 % de revenus)`); break; }
     }
     if (Sim.has('staff') && !S.candidates.length && !S.staff.length) S.candidates = [Sim.genCandidate(), Sim.genCandidate(), Sim.genCandidate()];
     Tut.update();

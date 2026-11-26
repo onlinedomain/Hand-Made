@@ -22,22 +22,24 @@
     <div class="tb-speed" id="speed"></div>
   </header>
   <main id="main">
-    <section id="mapWrap">
-      <div id="mapScroll"><canvas id="map"></canvas></div>
-      <div id="legend"></div>
-      <div id="banners"></div>
-      <div id="objective" class="hidden"></div>
-      <button id="flyerBtn" data-a="flyer" title="Distribuer un flyer : attire un client">📣<span>Flyers</span></button>
+    <section id="mapCol">
+      <div id="mapBar"></div>
+      <div id="mapWrap">
+        <div id="mapScroll"><canvas id="map"></canvas></div>
+        <div id="legend" class="hidden"></div>
+        <div id="toasts"></div>
+        <button id="flyerBtn" data-a="flyer" title="Distribuer un flyer : attire un client">📣<span>Flyers</span></button>
+      </div>
+      <footer id="ticker"><span class="tk-label">속보</span><div class="tk-wrap"><span id="tickerText"></span></div></footer>
     </section>
     <aside id="panel">
+      <div id="mission" class="hidden"></div>
       <nav id="tabs"></nav>
       <div id="panelBody"></div>
     </aside>
   </main>
-  <footer id="ticker"><span class="tk-label">속보</span><div class="tk-wrap"><span id="tickerText"></span></div></footer>
 </div>
 <div id="modal" class="hidden"><div class="modal-box" id="modalBox"></div></div>
-<div id="toasts"></div>
 <noscript>Ce jeu a besoin de JavaScript pour fonctionner.</noscript>
 <script src="js/util.js"></script>
 <script src="js/data.js"></script>

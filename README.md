@@ -7,8 +7,11 @@ Jeu incrémental jouable dans le navigateur : ouvre des PC방, noraebangs, pojan
 - Les clients (points colorés) sortent du métro ou de l'université, entrent dans tes commerces et paient en sortant.
 - **Synergies** : deux commerces voisins compatibles (étage au-dessus ou en dessous, ou même étage de l'immeuble d'à côté) gagnent un bonus.
 - **2차, 3차** : un client qui enchaîne plusieurs de tes commerces dépense de plus en plus.
-- Cycle jour/nuit (1 journée = 2 minutes), heures de pointe, hoesik du vendredi, saisons coréennes.
-- Équipe à recruter et à planifier, réseaux sociaux, tendances, banque (et usuriers…), fusions, déménagement (prestige).
+- Cycle jour/nuit (1 journée = 2 minutes), heures de pointe.
+- **Une seule nouveauté par niveau de statut**, expliquée par l'oncle Park avec une mission pour l'essayer : équipe, améliorations, rue, hoesik du vendredi, fatigue, saisons, réseaux sociaux, tendances, banque (et usuriers…), fusions, déménagement (prestige), concurrents… et 32 commerces.
+
+## Équilibrage
+Les seuils de niveau (`LVL_TABLE` dans `js/data.js`) ont été calibrés avec un bot qui joue automatiquement : environ 2 à 5 minutes par niveau pour un joueur efficace.
 
 ## Jouer en local
 Ouvre simplement `index.html` dans ton navigateur (double-clic).

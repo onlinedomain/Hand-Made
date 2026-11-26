@@ -103,6 +103,7 @@ const R = {
     this.drawRival();
     this.drawCustomers();
     this.drawHighlights();
+    this.drawHover();
     this.drawFloaters();
   },
 
@@ -162,9 +163,10 @@ const R = {
       const y = Sim.floorY(f);
       ctx.fillStyle = 'rgba(0,0,0,0.25)';
       ctx.fillRect(bx, y + FH - 2, w, 2);
-      if (!l.slots[f]) { ctx.fillStyle = '#1b1d30'; ctx.fillRect(bx + 5, y + 6, w - 10, FH - 12); }
+      if (!l.slots[f]) { ctx.fillStyle = '#1b1d30'; ctx.fillRect(bx + 16, y + 6, w - 21, FH - 12); }
     }
-    if (l.owned) { ctx.font = '12px sans-serif'; ctx.textAlign = 'left'; ctx.fillText('🏠', bx + 4, top - 2); }
+    ctx.font = 'bold 10px "Noto Sans KR",sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = 'rgba(255,255,255,0.75)';
+    ctx.fillText((l.owned ? '🏠 ' : '') + UI.bldName(li), bx + 3, top - 3);
   },
 
   drawBuildingFront(li, l, night) {
@@ -181,18 +183,21 @@ const R = {
     }
     for (let f = 0; f < l.floors; f++) {
       const y = Sim.floorY(f), s = l.slots[f], k = li * 10 + f;
+      // numéro d'étage (1F = rez-de-chaussée)
+      ctx.save(); ctx.font = 'bold 9px sans-serif'; ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.textAlign = 'right';
+      ctx.textAlign = 'center'; ctx.fillText((f + 1) + 'F', bx + 8, y + FH / 2); ctx.restore();
       if (!s) {
         // banderole « 임대 » (à louer)
-        ctx.fillStyle = 'rgba(220,40,60,0.85)';
-        ctx.fillRect(bx + w / 2 - 26, y + FH / 2 - 8, 52, 16);
-        ctx.fillStyle = '#fff'; ctx.font = 'bold 9px "Noto Sans KR",sans-serif';
-        ctx.fillText('임대 À LOUER', bx + w / 2, y + FH / 2);
+        ctx.fillStyle = 'rgba(200,35,55,0.8)';
+        ctx.fillRect(bx + 8 + w / 2 - 30, y + FH / 2 - 9, 60, 18);
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 10px "Noto Sans KR",sans-serif';
+        ctx.fillText('임대 · Libre', bx + 8 + w / 2, y + FH / 2);
         continue;
       }
       const def = BIZ[s.t], open = U.inOpen(def.open, S.hour);
       // intérieur éclairé
       ctx.fillStyle = open ? `rgba(255,214,150,${0.16 + 0.3 * night})` : 'rgba(8,8,18,0.75)';
-      ctx.fillRect(bx + 5, y + 20, w - 10, FH - 24);
+      ctx.fillRect(bx + 16, y + 21, w - 21, FH - 25);
       // occupants
       const occ = Sim.occ[k] || 0;
       // enseigne néon
@@ -201,21 +206,20 @@ const R = {
       ctx.shadowColor = def.col; ctx.shadowBlur = open ? 3 + 10 * night : 0;
       ctx.fillStyle = 'rgba(12,8,28,0.92)';
       ctx.strokeStyle = def.col; ctx.lineWidth = 1.5;
-      this.rr(bx + 4, y + 3, w - 8, 15, 3); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = def.col; ctx.font = 'bold 10px "Noto Sans KR",sans-serif';
-      ctx.fillText(def.e + ' ' + def.kr, bx + w / 2, y + 11);
+      this.rr(bx + 15, y + 3, w - 19, 16, 3); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = def.col; ctx.font = 'bold 11px "Noto Sans KR",sans-serif';
+      ctx.fillText(def.e + ' ' + def.kr, bx + 6 + w / 2, y + 11.5);
       ctx.restore();
-      ctx.font = '8px sans-serif'; ctx.fillStyle = 'rgba(255,255,255,0.75)';
-      ctx.textAlign = 'right'; ctx.fillText('Lv' + s.lvl, bx + w - 7, y + FH - 8);
-      ctx.textAlign = 'left'; ctx.fillStyle = '#ffd23f'; ctx.fillText('★' + s.sat.toFixed(1), bx + 7, y + FH - 8);
+      ctx.font = 'bold 9px sans-serif'; ctx.fillStyle = 'rgba(255,255,255,0.8)';
+      ctx.textAlign = 'right'; ctx.fillText('Nv ' + s.lvl, bx + w - 7, y + FH - 9);
       ctx.textAlign = 'center';
-      if (!open) { ctx.fillStyle = 'rgba(255,255,255,0.5)'; ctx.font = '8px sans-serif'; ctx.fillText('fermé', bx + w / 2, y + FH - 8); }
+      if (!open) { ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.font = '9px sans-serif'; ctx.fillText('fermé', bx + 8 + w / 2, y + FH - 11); }
       if (open && occ >= Sim.cap(s)) {
-        ctx.fillStyle = '#e63946'; ctx.fillRect(bx + w / 2 - 14, y + FH - 14, 28, 11);
-        ctx.fillStyle = '#fff'; ctx.font = 'bold 8px "Noto Sans KR",sans-serif'; ctx.fillText('만석', bx + w / 2, y + FH - 8.5);
+        ctx.fillStyle = '#e63946'; ctx.fillRect(bx + 18, y + FH - 15, 44, 12);
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 8px "Noto Sans KR",sans-serif'; ctx.fillText('만석 plein', bx + 40, y + FH - 9);
       }
-      if (S.viral && S.viral.stage === 'hot' && (BIZ[s.t].combo || [s.t]).includes(S.viral.t)) { ctx.font = '11px sans-serif'; ctx.fillText('🔥', bx + w - 4, y + 3); }
-      if (Sim.rivalHit(s.t)) { ctx.font = '10px sans-serif'; ctx.fillText('⚔️', bx + 2, y + 3); }
+      if (S.viral && S.viral.stage === 'hot' && (BIZ[s.t].combo || [s.t]).includes(S.viral.t)) { ctx.font = '11px sans-serif'; ctx.fillText('🔥', bx + w - 2, y + 3); }
+      if (Sim.rivalHit(s.t)) { ctx.font = '10px sans-serif'; ctx.fillText('⚔️', bx + 16, y + 3); }
     }
   },
 
@@ -331,13 +335,13 @@ const R = {
     for (const c of Sim.cust) {
       const spr = this.sprites[c.type];
       if (c.st === 'walk') {
-        const bob = Math.sin(this.time * 9 + c.id) * 0.8;
+        const bob = 0;
         ctx.drawImage(spr, c.x - 7, GROUND_Y + 4 + c.lane * 5 + bob - 7, 14, 14);
       } else if (c.st === 'in' && c.target != null) {
         const li = Math.floor(c.target / 10), f = c.target % 10;
-        const bx = Sim.lotX[li] + 14, w = LOT_W - 28, y = Sim.floorY(f) + 23;
-        const px = bx + c.ix * w + Math.sin(this.time * 1.5 + c.id) * 3;
-        const py = y + c.iy * (FH - 32) + Math.cos(this.time * 1.2 + c.id) * 1.5;
+        const bx = Sim.lotX[li] + 26, w = LOT_W - 40, y = Sim.floorY(f) + 24;
+        const px = bx + c.ix * w;
+        const py = y + 2 + c.iy * (FH - 34);
         ctx.drawImage(spr, px - 5, py - 5, 10, 10);
       }
     }
@@ -370,6 +374,25 @@ const R = {
       ctx.save(); ctx.strokeStyle = '#fff'; ctx.setLineDash([5, 4]); ctx.lineWidth = 2;
       ctx.strokeRect(x + 3, 70, w - 6, GROUND_Y - 70); ctx.restore();
     }
+  },
+  drawHover() {
+    const hv = UI.hover; if (!hv) return;
+    const l = S.lots[hv.li]; if (!l) return;
+    const ctx = this.ctx;
+    let label, x, y;
+    if (l.kind === 'bld' && hv.f != null && l.unlocked) {
+      const s = l.slots[hv.f];
+      x = Sim.lotX[hv.li] + LOT_W / 2; y = Sim.floorY(hv.f);
+      ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.lineWidth = 1.5; ctx.strokeRect(Sim.lotX[hv.li] + 8, y + 1, LOT_W - 16, FH - 2); ctx.restore();
+      label = UI.bldName(hv.li) + ' · ' + (hv.f + 1) + 'F — ' + (s ? BIZ[s.t].fr : 'libre, clique pour ouvrir');
+    } else if (l.kind === 'bld' && !l.unlocked) { x = Sim.lotX[hv.li] + LOT_W / 2; y = GROUND_Y - l.floors * FH; label = 'Terrain à construire'; }
+    else if (l.kind === 'entry') { x = Sim.doorX(hv.li); y = GROUND_Y - 112; label = ENTRIES[l.type].fr + (l.locked ? ' (fermée)' : ''); }
+    else return;
+    ctx.save(); ctx.font = 'bold 11px "Noto Sans KR",sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const tw = ctx.measureText(label).width + 14;
+    const bx = U.clamp(x - tw / 2, 2, Sim.worldW - tw - 2), by = Math.max(4, y - 24);
+    ctx.fillStyle = 'rgba(10,8,26,0.95)'; ctx.strokeStyle = '#4cc9f0'; this.rr(bx, by, tw, 20, 6); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.fillText(label, bx + tw / 2, by + 10.5); ctx.restore();
   },
   drawFloaters() {
     const ctx = this.ctx;

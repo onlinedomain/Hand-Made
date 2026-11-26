@@ -3,7 +3,7 @@
 //  DONNÉES DU JEU
 // ═════════════════════════════════════════════
 const HOUR_SEC = 5;          // 1 heure de jeu = 5 secondes réelles (x1) → 1 journée = 2 min
-const MAX_CUSTOMERS = 240;   // nombre max de points affichés
+const MAX_CUSTOMERS = 120;   // nombre max de points affichés
 
 // ───────────── Clients ─────────────
 const CUSTOMERS = {
@@ -16,13 +16,9 @@ const CUSTOMERS = {
 };
 
 // ───────────── Commerces ─────────────
-// L = niveau de statut requis ; c / p = facteurs de coût / prix
-function biz(id, kr, fr, e, L, c, p, cap, stay, open, peaks, likes, tags, ups, col) {
-  return {
-    id, kr, fr, e, L, cap, stay, open, peaks, likes, tags, ups, col,
-    cost: Math.round(5e4 * Math.pow(2.6, L - 1) * c / 1000) * 1000,
-    price: Math.round(4000 * Math.pow(2.1, L - 1) * p / 100) * 100,
-  };
+// c / p = facteurs de coût / prix (le niveau de déblocage L vient de TRACK plus bas)
+function biz(id, kr, fr, e, _tier, c, p, cap, stay, open, peaks, likes, tags, ups, col) {
+  return { id, kr, fr, e, c, p, cap, stay, open, peaks, likes, tags, ups, col, L: 99 };
 }
 const BIZ_LIST = [
   biz('pcbang', 'PC방', 'PC bang', '💻', 1, 1, 1, 6, 2.5, null, [[22, 4, 1], [16, 3, .6]], { gamer: 1, student: .8, office: .2 }, ['game'], ['Cartes graphiques', 'Sièges gaming', 'Ramyeon offert'], '#39ff88'),
@@ -60,6 +56,104 @@ const BIZ_LIST = [
 ];
 const BIZ = {};
 BIZ_LIST.forEach(b => BIZ[b.id] = b);
+
+// ═════════════ PROGRESSION : une seule nouveauté par niveau ═════════════
+// Équilibrage économique
+const ECO = { cost0: 5e4, costG: 1.6, price0: 4000, priceG: 1.6, lvl0: 1e6, lvlG: 1.6, lvlPrice: 1.3, lvlCost: 1.7 };
+const MAX_LVL = 100;
+// Seuils de gains totaux pour chaque niveau (calibrés par simulation : ~2 à 5 min par niveau)
+const LVL_TABLE = [0, 0, 9.04e5, 1.36e7, 6.16e7, 1.82e8, 3.58e8, 7.07e8, 1.58e9, 3.55e9, 7.51e9, 2.01e10, 3.76e10, 7.27e10, 1.14e11, 1.82e11,
+  2.56e11, 3.66e11, 4.83e11, 6.42e11, 7.97e11, 1.03e12, 1.30e12, 1.59e12, 1.93e12, 2.35e12, 2.82e12, 3.32e12, 3.90e12, 4.56e12, 5.30e12,
+  6.14e12, 7.10e12, 8.19e12, 9.45e12, 1.09e13, 1.25e13, 1.45e13, 1.67e13, 1.92e13, 2.21e13, 2.55e13, 2.93e13, 3.37e13, 3.87e13, 4.45e13, 5.12e13];
+function levelThreshold(n) {
+  if (n <= 1) return 0;
+  if (n < LVL_TABLE.length) return LVL_TABLE[n];
+  return LVL_TABLE[LVL_TABLE.length - 1] * Math.pow(1.18, n - LVL_TABLE.length + 1);
+}
+function statusLevel(lifetime) { let l = 1; while (lifetime >= levelThreshold(l + 1) && l < 80) l++; return l; }
+
+// biz : commerce débloqué · feat : mécanique débloquée · street : équipements de rue ajoutés
+// mission : petit objectif pour apprendre à s'en servir · tab : onglet à ouvrir
+const TRACK = {
+  2: { biz: 'conv', feat: 'synergy', title: 'La supérette… et les synergies',
+    text: `Nouveau commerce : <b>🏪 편의점 (supérette)</b>.<br><br>C’est l’occasion de découvrir la mécanique la plus importante du jeu : les <b>synergies</b>. Deux commerces <b>voisins</b> qui vont bien ensemble gagnent chacun un bonus de revenus. Les gamers du PC방 adorent descendre acheter des snacks : <b>PC방 + supérette = +25 %</b>.<br><br><b>Voisins</b> = l’étage juste au-dessus ou juste en dessous dans le même immeuble, <b>ou</b> le même étage dans l’immeuble collé à gauche ou à droite.<br><br>Clique sur un étage libre : ses voisins s’entourent de pointillés, et deviennent <b class="green">verts</b> quand le commerce que tu regardes leur donnerait un bonus.`,
+    mission: { goal: 'Ouvre une supérette voisine de ton PC방', how: 'Clique sur l’étage 1F juste sous ton PC방 (ou le 2F de l’immeuble d’à côté), puis « Ouvrir » sur la supérette.', check: () => Sim.synergyPairs() >= 1 } },
+  3: { biz: 'bunsik', feat: 'chain', title: 'Le 2차 : la soirée qui s’enchaîne',
+    text: `Nouveau commerce : <b>🍙 분식집 (snack tteokbokki)</b>.<br><br>En Corée, une sortie se fait en plusieurs étapes : <b>1차</b> (on mange), <b>2차</b> (on joue ou on chante), <b>3차</b> (on boit un dernier verre)…<br><br>Ici, un client qui enchaîne plusieurs de tes commerces <b>paie plus cher à chaque étape</b>. Quand ça arrive, un petit « 2차 ! » jaune apparaît sur la carte.<br><br>Astuce : des commerces <b>variés</b> et <b>proches</b> les uns des autres donnent envie de continuer la soirée.`,
+    mission: { goal: 'Ouvre un 분식집 et attends un client qui enchaîne 2 commerces (2차)', how: 'Plus tu as de commerces différents, plus les clients enchaînent.', check: () => S.life.maxChain >= 2 && !!S.life.built.bunsik } },
+  4: { feat: 'staff', tab: 'staff', title: 'Ton équipe',
+    text: `Tu peux maintenant <b>recruter des employés</b> (nouvel onglet <b>👥 Équipe</b>).<br><br>Sans personne, un commerce tourne à <b>40 %</b> de ses capacités : service lent, clients moins contents. Avec un employé sur le bon <b>service</b>, il monte à 100 %.<br><br>Il y a 3 services : 🌅 <b>Matin</b> (6h–14h), 🌇 <b>Soir</b> (14h–22h) et 🌙 <b>Nuit</b> (22h–6h). Place tes employés quand ton commerce a le plus de clients ! Chaque employé coûte un salaire, payé chaque nuit.`,
+    mission: { goal: 'Recrute un employé et affecte-le à un commerce', how: 'Onglet 👥 Équipe → « Recruter », puis choisis où et quand il travaille.', check: () => S.staff.some(st => st.role === 'shift') } },
+  5: { biz: 'cafe' },
+  6: { feat: 'ups', title: 'Les améliorations',
+    text: `Chaque commerce a maintenant <b>3 améliorations</b> à lui (dans sa fiche, sous le niveau) :<br><br>• la 1ʳᵉ augmente le <b>prix</b> payé (+20 % par niveau)<br>• la 2ᵉ ajoute des <b>places</b> (utile quand un commerce affiche 만석 = complet)<br>• la 3ᵉ améliore le <b>confort</b> (satisfaction et attractivité)<br><br>Chacune monte jusqu’à 5.`,
+    mission: { goal: 'Achète une amélioration', how: 'Clique sur un de tes commerces : les améliorations sont sous le bouton de niveau.', check: () => { let r = false; Sim.each(s => { if (s.up.some(u => u > 0)) r = true; }); return r; } } },
+  7: { biz: 'coinnore' },
+  8: { feat: 'expand', title: 'Agrandir la rue',
+    text: `Tu peux maintenant <b>construire de nouveaux immeubles</b> sur les terrains 🔒 de ta rue. Chaque immeuble apporte plusieurs étages à louer. Chaque nouvel immeuble coûte plus cher que le précédent.`,
+    mission: { goal: 'Construis un nouvel immeuble', how: 'Clique sur un terrain 🔒 « À construire » sur la carte.', check: () => S.lots.filter(l => l.kind === 'bld' && l.unlocked).length >= 4 } },
+  9: { biz: 'norae' },
+  10: { feat: 'street', tab: 'street', street: ['neon', 'lights', 'crossing'], title: 'Aménager la rue',
+    text: `Nouvel onglet <b>🛣️ Rue</b> : tu peux équiper la rue elle-même. Ces équipements profitent à <b>tous</b> tes commerces :<br><br>• 🔆 <b>Néons</b> : les passants sont plus attirés par tes commerces<br>• 💡 <b>Lampadaires</b> : plus de monde dehors la nuit<br>• 🚸 <b>Passages piétons</b> : les clients marchent plus vite et enchaînent plus volontiers`,
+    mission: { goal: 'Achète un équipement de rue', how: 'Onglet 🛣️ Rue.', check: () => S.life.streetBought >= 1 } },
+  11: { biz: 'pocha' },
+  12: { feat: 'calendar', title: 'Le vendredi, c’est 회식 !',
+    text: `La semaine compte maintenant :<br><br>• le <b>week-end</b>, plus de jeunes et de couples, moins de salariés<br>• le <b>vendredi soir</b>, c’est le <b>회식 (hoesik)</b> : les collègues de bureau sortent ensemble. <b>Trois fois plus de salariés</b> dans la rue, qui enchaînent une étape de plus que d’habitude !<br><br>Le jour de la semaine est affiché à côté de l’horloge.` },
+  13: { biz: 'chicken' },
+  14: { feat: 'fatigue', title: 'La fatigue',
+    text: `Tes employés se <b>fatiguent</b> maintenant : la fatigue monte pendant leur service (plus vite quand c’est bondé) et redescend quand ils se reposent.<br><br>Au-dessus de 60 %, ils ralentissent. À 100 %, c’est le <b>burnout</b> : absent jusqu’à la fin du lendemain.<br><br>Tu débloques aussi les <b>doubles services</b> (16h d’affilée) : pratique, mais épuisant.` },
+  15: { biz: 'hof' },
+  16: { feat: 'stats', tab: 'stats', title: 'Les statistiques',
+    text: `Nouvel onglet <b>📊 Stats</b> : revenus heure par heure, jours précédents, commerce par commerce et type de client par type de client. Pratique pour savoir quand placer tes employés et quoi améliorer.` },
+  17: { biz: 'bbq' },
+  18: { feat: 'seasons', street: ['benches'], title: 'Les saisons coréennes',
+    text: `Le calendrier avance : <b>1 mois = 3 jours de jeu</b>. Chaque mois a son événement coréen (Saint-Valentin, cerisiers, festivals universitaires, Chuseok, Halloween, Noël…) qui booste certains clients et certains commerces.<br><br>La bannière au-dessus de la carte indique ce qui marche en ce moment.<br><br>Nouvel équipement de rue : 🌳 <b>bancs & arbres</b> (satisfaction).` },
+  19: { biz: 'bowling' },
+  20: { feat: 'social', tab: 'social', title: 'Les réseaux sociaux',
+    text: `Nouvel onglet <b>📱 Réseaux</b>. Chaque commerce a un <b>buzz</b> (0 à 100) qui le rend plus attirant et lui fait gagner des abonnés.<br><br>Le buzz baisse un peu chaque nuit. Pour l’entretenir :<br>• poste une <b>story</b> (payante, 1 par jour et par commerce)<br>• ou affecte un employé comme <b>community manager</b> (il travaille de 10h à 22h).`,
+    mission: { goal: 'Poste une story pour un de tes commerces', how: 'Onglet 📱 Réseaux, bouton 📸.', check: () => { let r = false; Sim.each(s => { if (s.story >= 0) r = true; }); return r; } } },
+  21: { biz: 'arcade' },
+  22: { feat: 'entries', street: ['wifi'], title: 'Nouvelles entrées',
+    text: `Tu peux ouvrir de <b>nouvelles entrées</b> dans ta rue (arrêt de bus, résidences…). Chacune amène son propre mélange de clients. Clique sur une entrée 🔒 de la carte, ou va dans l’onglet 🛣️ Rue.<br><br>Nouvel équipement de rue : 📶 <b>Wi-Fi public</b> (attire étudiants et gamers).` },
+  23: { biz: 'bakery' },
+  24: { feat: 'trends', street: ['led'], title: 'Les tendances',
+    text: `Les modes vont et viennent ! Chaque type de commerce a une <b>hype</b> (visible dans 📱 Réseaux).<br><br>Quand le fil d’actus annonce une <b>rumeur</b>, ce type de commerce risque d’<b>exploser le lendemain</b> (×2,2 pendant 2 jours)… puis de s’effondrer. La rumeur est vraie 8 fois sur 10.<br><br>Nouvel équipement : 📺 <b>écran LED géant</b> (plus de buzz).` },
+  25: { biz: 'billiard' },
+  26: { feat: 'buyBld', title: 'Devenir propriétaire',
+    text: `Tu peux <b>acheter un immeuble</b> entier (bouton en bas de la fiche d’un étage). Plus aucun loyer à payer pour cet immeuble, et +5 % de revenus pour tous les commerces qui s’y trouvent.` },
+  27: { biz: 'escape' },
+  28: { feat: 'bank', tab: 'bank', title: 'La banque',
+    text: `Nouvel onglet <b>🏦 Banque</b> : tu peux emprunter pour accélérer. Les intérêts sont prélevés <b>chaque nuit</b> tant que tu n’as pas remboursé.<br><br>⚠️ Si un soir tu ne peux pas payer tes charges, la différence est avancée de force par des <b>usuriers (사채)</b> à 10 % par jour. Sans remboursement en 3 nuits… c’est la fin de la partie.` },
+  29: { biz: 'catcafe' },
+  30: { feat: 'auto', title: 'Le planning automatique',
+    text: `Ton manager peut maintenant faire le planning à ta place. Dans la fiche d’un commerce, choisis :<br><br>• 🤖 <b>Auto</b> : chaque nuit, le manager place l’équipe sur les services les plus chargés<br>• ✋ <b>Manuel</b> : tu choisis toi-même, et tes employés motivés gagnent <b>+10 %</b> d’efficacité` },
+  31: { biz: 'jjim', street: ['bike'] },
+  32: { feat: 'fusion', title: 'Les fusions',
+    text: `Deux commerces compatibles <b>l’un au-dessus de l’autre</b>, tous les deux <b>niveau 5 ou plus</b>, peuvent fusionner en un commerce combiné bien plus rentable (ex. PC방 + Café = PC café premium). L’étage du dessus est libéré.<br><br>Quand une fusion est possible, un encadré violet apparaît dans la fiche du commerce.` },
+  33: { biz: 'manhwa' },
+  34: { feat: 'convert', title: 'La reconversion',
+    text: `Tu peux <b>changer le type</b> d’un commerce (bouton 🔄 dans sa fiche) pour la moitié du prix d’une ouverture. Il perd 3 niveaux et ses améliorations, mais garde sa place. Idéal pour suivre les tendances !` },
+  35: { biz: 'boardgame' },
+  36: { feat: 'prestige', tab: 'district', title: 'Déménager',
+    text: `Tu peux maintenant <b>déménager</b> (onglet 👑 Statut) : tu revends tout ton quartier contre de la <b>réputation</b>, un bonus permanent de +10 % de revenus par point. Puis tu recommences dans un quartier plus riche (Hongdae, Itaewon, Gangnam…).<br><br>Tu gardes ton statut, tes succès et tous tes commerces débloqués.` },
+  37: { biz: 'photo' },
+  38: { feat: 'rivals', street: ['cctv'], title: 'Les concurrents',
+    text: `Ton succès attire les <b>franchises rivales</b> : de temps en temps, l’une d’elles s’installe 4 jours et rend un de tes types de commerce moins attirant (−35 %).<br><br>Tu peux la chasser avec une <b>contre-campagne</b> (bannière au-dessus de la carte) ou réduire l’impact avec des 📹 <b>caméras CCTV</b>.` },
+};
+['golf', 'claw', 'massage', 'gym', 'club', 'winebar', 'bingsu', 'study', 'vr', 'nail', 'gukbap', 'hanbok'].forEach((id, i) => TRACK[39 + i] = { biz: id });
+
+const FEAT = {};
+BIZ.pcbang.L = 1;
+for (const l in TRACK) {
+  const t = TRACK[l];
+  if (t.feat) FEAT[t.feat] = +l;
+  if (t.biz) BIZ[t.biz].L = +l;
+}
+for (const b of BIZ_LIST) {
+  b.cost = Math.round(ECO.cost0 * Math.pow(ECO.costG, b.L - 1) * b.c / 100) * 100;
+  b.price = Math.round(ECO.price0 * Math.pow(ECO.priceG, b.L - 1) * b.p / 10) * 10;
+}
+BIZ_LIST.sort((a, b) => a.L - b.L);
 
 // ───────────── Fusions (commerces combinés) ─────────────
 const COMBO_LIST = [
@@ -130,25 +224,13 @@ const ENTRIES = {
 // lots : "entrée" ou nombre d'étages ; * = entrée verrouillée au départ
 const DISTRICTS = {
   sinchon:    { id: 'sinchon', kr: '신촌', fr: 'Sinchon', e: '🎓', lots: 'metro|2|3|4|univ|3|5|2|bus*|4|6|3', spend: 1, cost: 1, spawn: 1, rep: 0, desc: 'Quartier étudiant autour des universités. Parfait pour débuter.' },
-  hongdae:    { id: 'hongdae', kr: '홍대', fr: 'Hongdae', e: '🎸', lots: 'metro|3|4|univ|5|3|bus*|4|6|apt*|3|5|4', spend: 2.2, cost: 2, spawn: 1.15, rep: 4, desc: 'Musique live, street art et vie nocturne. Jeunes et couples adorent.' },
-  itaewon:    { id: 'itaewon', kr: '이태원', fr: 'Itaewon', e: '🌍', lots: 'metro|3|hotel|4|5|bus*|3|6|hotel*|4|5|apt*|3', spend: 4.5, cost: 3.5, spawn: 1.2, rep: 15, desc: 'Quartier international : touristes, couples et clubs.' },
-  jamsil:     { id: 'jamsil', kr: '잠실', fr: 'Jamsil', e: '🎡', lots: 'metro|4|apt|5|6|bus*|4|office*|5|6|apt*|4|5', spend: 9, cost: 7, spawn: 1.3, rep: 40, desc: 'Parcs d’attractions et grandes résidences : les familles sont reines.' },
-  gangnam:    { id: 'gangnam', kr: '강남', fr: 'Gangnam', e: '💎', lots: 'metro|5|office|6|5|bus*|6|office*|5|6|hotel*|6|5|metro*|6', spend: 20, cost: 15, spawn: 1.4, rep: 100, desc: 'Le quartier chic : salariés aisés, loyers énormes, revenus énormes.' },
-  myeongdong: { id: 'myeongdong', kr: '명동', fr: 'Myeongdong', e: '🛍️', lots: 'metro|5|hotel|6|5|hotel*|6|bus*|5|6|metro*|6|hotel*|5|6', spend: 45, cost: 30, spawn: 1.5, rep: 250, desc: 'Le temple du shopping touristique. Le sommet de ton empire.' },
+  hongdae:    { id: 'hongdae', kr: '홍대', fr: 'Hongdae', e: '🎸', lots: 'metro|3|4|univ|5|3|bus*|4|6|apt*|3|5|4', spend: 2.2, cost: 2, spawn: 1.15, rep: 2, desc: 'Musique live, street art et vie nocturne. Jeunes et couples adorent.' },
+  itaewon:    { id: 'itaewon', kr: '이태원', fr: 'Itaewon', e: '🌍', lots: 'metro|3|hotel|4|5|bus*|3|6|hotel*|4|5|apt*|3', spend: 4.5, cost: 3.5, spawn: 1.2, rep: 8, desc: 'Quartier international : touristes, couples et clubs.' },
+  jamsil:     { id: 'jamsil', kr: '잠실', fr: 'Jamsil', e: '🎡', lots: 'metro|4|apt|5|6|bus*|4|office*|5|6|apt*|4|5', spend: 9, cost: 7, spawn: 1.3, rep: 20, desc: 'Parcs d’attractions et grandes résidences : les familles sont reines.' },
+  gangnam:    { id: 'gangnam', kr: '강남', fr: 'Gangnam', e: '💎', lots: 'metro|5|office|6|5|bus*|6|office*|5|6|hotel*|6|5|metro*|6', spend: 20, cost: 15, spawn: 1.4, rep: 50, desc: 'Le quartier chic : salariés aisés, loyers énormes, revenus énormes.' },
+  myeongdong: { id: 'myeongdong', kr: '명동', fr: 'Myeongdong', e: '🛍️', lots: 'metro|5|hotel|6|5|hotel*|6|bus*|5|6|metro*|6|hotel*|5|6', spend: 45, cost: 30, spawn: 1.5, rep: 120, desc: 'Le temple du shopping touristique. Le sommet de ton empire.' },
 };
 const DISTRICT_ORDER = ['sinchon', 'hongdae', 'itaewon', 'jamsil', 'gangnam', 'myeongdong'];
-
-// ───────────── Déblocages par niveau de statut ─────────────
-const FEAT = { staff: 2, ups: 2, street: 3, stats: 3, seasons: 3, entries: 3, social: 4, trends: 4, buyBld: 4, bank: 5, auto: 5, fusion: 5, prestige: 6, convert: 6, rivals: 7 };
-
-const LEVEL_UNLOCKS = {
-  2: 'Tu peux maintenant <b>recruter des employés</b> (onglet 👥 Équipe) et acheter des <b>améliorations spécifiques</b> pour chaque commerce. Sans employé, un commerce tourne à 40 % d’efficacité ; avec une équipe, il sert mieux et les clients sont plus contents.',
-  3: 'La mairie t’autorise à <b>aménager la rue</b> (onglet 🛣️ Rue) : néons, lampadaires, passages piétons… et à ouvrir de <b>nouvelles entrées</b> (arrêt de bus…). Les <b>saisons coréennes</b> arrivent aussi (cerisiers, Chuseok, Noël…), avec leurs bonus. L’onglet 📊 Stats te montre d’où vient ton argent.',
-  4: 'Bienvenue sur les <b>réseaux sociaux</b> ! Chaque commerce a un <b>buzz</b> à entretenir (employé « community manager » ou story payante). Les <b>tendances</b> font monter ou chuter certains types de commerces : guette les rumeurs dans le fil d’actus. Tu peux aussi <b>acheter un immeuble</b> pour ne plus payer de loyer.',
-  5: 'La <b>banque</b> te prête de l’argent (attention aux intérêts… et aux usuriers si tu ne peux plus payer !). Ton <b>manager</b> peut planifier les services automatiquement. Et deux commerces niveau 5, l’un au-dessus de l’autre, peuvent <b>fusionner</b> en un commerce unique.',
-  6: 'Tu peux <b>déménager</b> : revendre tout ton quartier contre de la <b>réputation</b> (bonus permanent) et recommencer dans un quartier plus riche. Tu peux aussi <b>reconvertir</b> un local sans tout perdre.',
-  7: 'Ton succès attire les <b>concurrents</b> : des franchises rivales vont s’installer et te voler des clients. Contre-attaque avec du marketing ou installe des caméras CCTV.',
-};
 
 // ───────────── Statuts & titres ─────────────
 const TITLES = [
@@ -169,21 +251,26 @@ const TITLES = [
   { kr: '한강의 기적', fr: 'Miracle du fleuve Han' },
   { kr: '서울의 전설', fr: 'Légende de Séoul' },
 ];
-function titleOf(l) { return TITLES[Math.min(l, TITLES.length - 1)] || TITLES[1]; }
-function levelThreshold(n) { return n <= 1 ? 0 : 15e4 * Math.pow(3.2, n - 2); }
-function statusLevel(lifetime) { let l = 1; while (lifetime >= levelThreshold(l + 1) && l < 60) l++; return l; }
+// un nouveau titre tous les 3 niveaux
+function titleOf(l) { return TITLES[Math.min(1 + Math.floor((l - 1) / 3), TITLES.length - 1)]; }
 
 // ───────────── Rue : améliorations ─────────────
+// k = prix relatif au coût d'un commerce débloqué au même niveau
 const STREET = [
-  { id: 'neon', e: '🔆', kr: '네온 간판', fr: 'Enseignes néon', L: 3, max: 10, base: 4e4, mult: 1.9, desc: '+8 % d’attractivité pour tous tes commerces (par niveau).' },
-  { id: 'lights', e: '💡', kr: '가로등', fr: 'Lampadaires', L: 3, max: 5, base: 6e4, mult: 2.2, desc: '+15 % de passants la nuit (20h–6h) par niveau.' },
-  { id: 'crossing', e: '🚸', kr: '횡단보도', fr: 'Passages piétons', L: 3, max: 5, base: 8e4, mult: 2.2, desc: '+10 % de vitesse de marche et les clients enchaînent plus volontiers un commerce de plus.' },
-  { id: 'benches', e: '🌳', kr: '벤치와 나무', fr: 'Bancs & arbres', L: 4, max: 5, base: 1.5e5, mult: 2.3, desc: '+0,15 de satisfaction à chaque visite (par niveau).' },
-  { id: 'wifi', e: '📶', kr: '공공 와이파이', fr: 'Wi-Fi public', L: 4, max: 5, base: 2e5, mult: 2.3, desc: '+12 % d’étudiants et de gamers (par niveau).' },
-  { id: 'bike', e: '🚲', kr: '따릉이', fr: 'Vélos en libre-service', L: 5, max: 3, base: 6e5, mult: 3, desc: '+25 % de chances qu’un client fasse une étape de plus dans sa soirée (par niveau).' },
-  { id: 'led', e: '📺', kr: '대형 전광판', fr: 'Écran LED géant', L: 5, max: 5, base: 9e5, mult: 2.5, desc: '+15 % de buzz gagné sur les réseaux et +5 % de passants (par niveau).' },
-  { id: 'cctv', e: '📹', kr: 'CCTV', fr: 'Caméras de sécurité', L: 7, max: 3, base: 3e6, mult: 3, desc: 'Réduit de 20 % (par niveau) l’impact des concurrents.' },
+  { id: 'neon', e: '🔆', kr: '네온 간판', fr: 'Enseignes néon', k: 1.2, max: 10, mult: 1.8, desc: '+8 % d’attractivité pour tous tes commerces (par niveau).' },
+  { id: 'lights', e: '💡', kr: '가로등', fr: 'Lampadaires', k: 1.5, max: 5, mult: 2.1, desc: '+15 % de passants la nuit (20h–6h) par niveau.' },
+  { id: 'crossing', e: '🚸', kr: '횡단보도', fr: 'Passages piétons', k: 2, max: 5, mult: 2.1, desc: '+10 % de vitesse de marche, et les clients enchaînent plus volontiers un commerce de plus.' },
+  { id: 'benches', e: '🌳', kr: '벤치와 나무', fr: 'Bancs & arbres', k: 1.5, max: 5, mult: 2.2, desc: '+0,15 de satisfaction à chaque visite (par niveau).' },
+  { id: 'wifi', e: '📶', kr: '공공 와이파이', fr: 'Wi-Fi public', k: 1.5, max: 5, mult: 2.2, desc: '+12 % d’étudiants et de gamers (par niveau).' },
+  { id: 'bike', e: '🚲', kr: '따릉이', fr: 'Vélos en libre-service', k: 2, max: 3, mult: 3, desc: '+25 % de chances qu’un client fasse une étape de plus dans sa soirée (par niveau).' },
+  { id: 'led', e: '📺', kr: '대형 전광판', fr: 'Écran LED géant', k: 2, max: 5, mult: 2.4, desc: '+15 % de buzz gagné sur les réseaux et +5 % de passants (par niveau).' },
+  { id: 'cctv', e: '📹', kr: 'CCTV', fr: 'Caméras de sécurité', k: 2, max: 3, mult: 3, desc: 'Réduit de 20 % (par niveau) l’impact des concurrents.' },
 ];
+for (const l in TRACK) for (const id of (TRACK[l].street || [])) {
+  const u = STREET.find(x => x.id === id);
+  u.L = +l;
+  u.base = Math.round(ECO.cost0 * Math.pow(ECO.costG, u.L - 1) * u.k);
+}
 
 // ───────────── Équipe ─────────────
 const TRAITS = {
@@ -259,29 +346,29 @@ const NEWS_FLAVOR = [
 
 // ───────────── Guide (s'affiche au fur et à mesure) ─────────────
 const GUIDE = [
-  { L: 1, t: '🧭 Le principe', x: 'Tu possèdes des commerces dans les étages des immeubles de ta rue. Les passants (les points colorés) sortent du métro ou de l’université, choisissent un commerce, y restent un moment puis <b>paient en sortant</b>.' },
-  { L: 1, t: '🎨 Les couleurs des clients', x: 'Chaque couleur est un type de client (voir la légende en haut à gauche de la carte). Chaque type a ses horaires et ses commerces préférés : les gamers adorent le PC방 la nuit, les salariés sortent après le travail, etc.' },
-  { L: 1, t: '🔗 Synergies (bien placer ses commerces)', x: 'Deux commerces <b>voisins</b> qui vont bien ensemble gagnent chacun un bonus de revenus (ex. PC방 + supérette = +25 %).<br><b>Voisins</b> = l’étage juste au-dessus ou juste en dessous dans le même immeuble, <b>ou</b> le même étage dans l’immeuble collé à gauche ou à droite. Une entrée (métro, université…) entre deux immeubles les sépare.<br>Quand tu choisis quoi ouvrir, le jeu affiche le bonus exact que tu obtiendras.' },
-  { L: 1, t: '🍻 2차, 3차 : la soirée qui s’enchaîne', x: 'En Corée, une soirée se fait en plusieurs étapes : 1차 (le resto), 2차 (le karaoké), 3차 (le bar)… Ici, un client qui enchaîne plusieurs de tes commerces <b>dépense de plus en plus à chaque étape</b>. Avoir des commerces variés et proches les uns des autres est donc très rentable.' },
-  { L: 1, t: '🕐 Heures de pointe & ouverture', x: 'Chaque commerce a ses heures d’ouverture et ses heures de pointe (le café le matin, le noraebang la nuit…). Une journée de jeu dure 2 minutes. Le vendredi soir, c’est le <b>회식 (hoesik)</b> : les salariés sortent en masse !' },
-  { L: 1, t: '⬆️ Niveaux & capacité', x: 'Chaque niveau augmente le prix payé (+32 %) et la capacité (+15 %). Un commerce plein affiche 만석 et refuse les clients : pense à l’agrandir.' },
-  { L: 1, t: '⭐ Satisfaction', x: 'Chaque commerce a une note sur 5 étoiles. Elle dépend de l’équipe, du confort et de l’affluence. Une bonne note attire plus de clients (bouche-à-oreille) et augmente les pourboires.' },
-  { L: 1, t: '💸 Loyers', x: 'Chaque nuit à minuit, tu paies le loyer de chaque étage occupé (les rez-de-chaussée et les emplacements près des entrées coûtent plus cher), ainsi que les salaires.' },
-  { L: 1, t: '💰 Les nombres coréens', x: 'Les Coréens comptent par paquets de 4 zéros :<br>만 = 10 000 · 억 = 100 millions · 조 = mille milliards · 경 = 10 millions de milliards · 해, 자, 양… pour encore plus gros.' },
-  { L: 1, t: '👑 Statut', x: 'Tes gains totaux font monter ton <b>niveau de statut</b>. Chaque niveau te donne un nouveau titre, +3 % de revenus et débloque de nouveaux commerces ou mécaniques.' },
-  { L: 2, t: '👥 Équipe & services', x: 'Recrute des employés et affecte-les à un commerce sur un service : 🌅 Matin (6h–14h), 🌇 Soir (14h–22h), 🌙 Nuit (22h–6h) ou un double service. Un commerce a besoin d’1 employé par service (2 au niveau 4, 3 au niveau 7…). Sans personne, il tourne à 40 %.' },
-  { L: 2, t: '😫 Fatigue', x: 'Un employé se fatigue en travaillant (surtout si le commerce est bondé) et récupère en dehors de son service. Au-delà de 60 % de fatigue, il est moins efficace. À 100 %, c’est le burnout : il est absent jusqu’au lendemain soir. Les doubles services fatiguent vite !' },
-  { L: 3, t: '🛣️ La rue', x: 'Améliore la rue elle-même : néons (attractivité), lampadaires (passants la nuit), passages piétons, Wi-Fi… Tu peux aussi ouvrir de nouvelles entrées (arrêt de bus, résidences) qui amènent de nouveaux clients.' },
-  { L: 3, t: '🌸 Saisons', x: 'Un mois dure 3 jours de jeu. Chaque mois a son événement coréen (Seollal, cerisiers, Chuseok, Halloween, Noël…) qui booste certains clients et certains commerces.' },
-  { L: 4, t: '📱 Réseaux sociaux', x: 'Chaque commerce a un <b>buzz</b> (0–100) qui augmente son attractivité, et des abonnés qui s’accumulent. Le buzz baisse chaque nuit : entretiens-le avec un employé « community manager » ou en postant une story (1 par jour et par commerce).' },
-  { L: 4, t: '📈 Tendances', x: 'Chaque type de commerce a une <b>hype</b> qui monte et descend. Quand le fil d’actus annonce une rumeur, le type concerné risque d’exploser le lendemain (×2,2 pendant 2 jours)… puis de s’effondrer. Ouvre au bon moment, reconvertis avant la chute !' },
-  { L: 4, t: '🏠 Acheter un immeuble', x: 'Acheter un immeuble supprime tous ses loyers et donne +5 % de revenus aux commerces qui s’y trouvent.' },
-  { L: 5, t: '🏦 Banque & usuriers', x: 'La banque te prête de l’argent contre des intérêts payés chaque nuit. Si tu ne peux pas payer tes charges à minuit, la différence est empruntée de force aux <b>사채업자 (usuriers)</b> : 10 % d’intérêts par jour. Si leur dette n’est pas remboursée en 3 nuits… <b>c’est la fin de la partie</b>.' },
-  { L: 5, t: '🤖 Planning auto ou manuel', x: 'Pour chaque commerce, tu peux laisser ton manager répartir l’équipe sur les services les plus chargés (gratuit, recalculé chaque nuit) ou gérer toi-même. En manuel, tes employés sont motivés : <b>+10 % d’efficacité</b>.' },
-  { L: 5, t: '🧬 Fusions', x: 'Deux commerces compatibles l’un au-dessus de l’autre, tous les deux niveau 5 ou plus, peuvent fusionner en un commerce combiné bien plus rentable (ex. PC방 + Café = PC café premium). L’étage du dessus est libéré.' },
-  { L: 6, t: '🚚 Déménager (prestige)', x: 'Revends tout ton quartier contre de la <b>réputation</b> (+10 % de revenus par point, pour toujours) et repars dans un quartier plus riche. Tu gardes ton statut, tes succès et tes commerces débloqués.' },
-  { L: 6, t: '🔄 Reconversion', x: 'Change le type d’un commerce pour la moitié du prix : il garde une partie de son niveau (−3).' },
-  { L: 7, t: '⚔️ Concurrents', x: 'Une franchise rivale peut s’installer et réduire l’attractivité d’un de tes types de commerce pendant 4 jours. Paie une contre-campagne pour la chasser, ou installe des caméras CCTV pour réduire l’impact.' },
+  { f: null, t: '🧭 Le principe', x: 'Tu possèdes des commerces dans les étages des immeubles de ta rue. Les passants (les points colorés) sortent du métro ou de l’université, choisissent un commerce, y restent un moment puis <b>paient en sortant</b>.' },
+  { f: null, t: '🎨 Les couleurs des clients', x: 'Chaque couleur est un type de client (bouton 🎨 Clients au-dessus de la carte). Chaque type a ses horaires et ses commerces préférés : les gamers adorent le PC방 la nuit, les salariés sortent après le travail, etc.' },
+  { f: 'synergy', t: '🔗 Synergies (bien placer ses commerces)', x: 'Deux commerces <b>voisins</b> qui vont bien ensemble gagnent chacun un bonus de revenus (ex. PC방 + supérette = +25 %).<br><b>Voisins</b> = l’étage juste au-dessus ou juste en dessous dans le même immeuble, <b>ou</b> le même étage dans l’immeuble collé à gauche ou à droite. Une entrée (métro, université…) entre deux immeubles les sépare.<br>Quand tu choisis quoi ouvrir, le jeu affiche le bonus exact que tu obtiendras.' },
+  { f: 'chain', t: '🍻 2차, 3차 : la soirée qui s’enchaîne', x: 'En Corée, une soirée se fait en plusieurs étapes : 1차 (le resto), 2차 (le karaoké), 3차 (le bar)… Ici, un client qui enchaîne plusieurs de tes commerces <b>dépense de plus en plus à chaque étape</b>. Avoir des commerces variés et proches les uns des autres est donc très rentable.' },
+  { f: null, t: '🕐 Heures de pointe & ouverture', x: 'Chaque commerce a ses heures d’ouverture et ses heures de pointe (le café le matin, le noraebang la nuit…). Une journée de jeu dure 2 minutes. ' },
+  { f: null, t: '⬆️ Niveaux & capacité', x: 'Chaque niveau augmente le prix payé (+32 %) et la capacité (+15 %). Un commerce plein affiche 만석 et refuse les clients : pense à l’agrandir.' },
+  { f: null, t: '⭐ Satisfaction', x: 'Chaque commerce a une note sur 5 étoiles. Elle dépend de l’équipe, du confort et de l’affluence. Une bonne note attire plus de clients (bouche-à-oreille) et augmente les pourboires.' },
+  { f: null, t: '💸 Loyers', x: 'Chaque nuit à minuit, tu paies le loyer de chaque étage occupé (les rez-de-chaussée et les emplacements près des entrées coûtent plus cher), ainsi que les salaires.' },
+  { f: null, t: '💰 Les nombres coréens', x: 'Les Coréens comptent par paquets de 4 zéros :<br>만 = 10 000 · 억 = 100 millions · 조 = mille milliards · 경 = 10 millions de milliards · 해, 자, 양… pour encore plus gros.' },
+  { f: null, t: '👑 Statut', x: 'Tes gains totaux font monter ton <b>niveau de statut</b>. Chaque niveau te donne un nouveau titre, +3 % de revenus et débloque de nouveaux commerces ou mécaniques.' },
+  { f: 'staff', t: '👥 Équipe & services', x: 'Recrute des employés et affecte-les à un commerce sur un service : 🌅 Matin (6h–14h), 🌇 Soir (14h–22h), 🌙 Nuit (22h–6h) ou un double service. Un commerce a besoin d’1 employé par service (2 au niveau 4, 3 au niveau 7…). Sans personne, il tourne à 40 %.' },
+  { f: 'fatigue', t: '😫 Fatigue', x: 'Un employé se fatigue en travaillant (surtout si le commerce est bondé) et récupère en dehors de son service. Au-delà de 60 % de fatigue, il est moins efficace. À 100 %, c’est le burnout : il est absent jusqu’au lendemain soir. Les doubles services fatiguent vite !' },
+  { f: 'street', t: '🛣️ La rue', x: 'Améliore la rue elle-même : néons (attractivité), lampadaires (passants la nuit), passages piétons, Wi-Fi… Tu peux aussi ouvrir de nouvelles entrées (arrêt de bus, résidences) qui amènent de nouveaux clients.' },
+  { f: 'seasons', t: '🌸 Saisons', x: 'Un mois dure 3 jours de jeu. Chaque mois a son événement coréen (Seollal, cerisiers, Chuseok, Halloween, Noël…) qui booste certains clients et certains commerces.' },
+  { f: 'social', t: '📱 Réseaux sociaux', x: 'Chaque commerce a un <b>buzz</b> (0–100) qui augmente son attractivité, et des abonnés qui s’accumulent. Le buzz baisse chaque nuit : entretiens-le avec un employé « community manager » ou en postant une story (1 par jour et par commerce).' },
+  { f: 'trends', t: '📈 Tendances', x: 'Chaque type de commerce a une <b>hype</b> qui monte et descend. Quand le fil d’actus annonce une rumeur, le type concerné risque d’exploser le lendemain (×2,2 pendant 2 jours)… puis de s’effondrer. Ouvre au bon moment, reconvertis avant la chute !' },
+  { f: 'buyBld', t: '🏠 Acheter un immeuble', x: 'Acheter un immeuble supprime tous ses loyers et donne +5 % de revenus aux commerces qui s’y trouvent.' },
+  { f: 'bank', t: '🏦 Banque & usuriers', x: 'La banque te prête de l’argent contre des intérêts payés chaque nuit. Si tu ne peux pas payer tes charges à minuit, la différence est empruntée de force aux <b>사채업자 (usuriers)</b> : 10 % d’intérêts par jour. Si leur dette n’est pas remboursée en 3 nuits… <b>c’est la fin de la partie</b>.' },
+  { f: 'auto', t: '🤖 Planning auto ou manuel', x: 'Pour chaque commerce, tu peux laisser ton manager répartir l’équipe sur les services les plus chargés (gratuit, recalculé chaque nuit) ou gérer toi-même. En manuel, tes employés sont motivés : <b>+10 % d’efficacité</b>.' },
+  { f: 'fusion', t: '🧬 Fusions', x: 'Deux commerces compatibles l’un au-dessus de l’autre, tous les deux niveau 5 ou plus, peuvent fusionner en un commerce combiné bien plus rentable (ex. PC방 + Café = PC café premium). L’étage du dessus est libéré.' },
+  { f: 'prestige', t: '🚚 Déménager (prestige)', x: 'Revends tout ton quartier contre de la <b>réputation</b> (+10 % de revenus par point, pour toujours) et repars dans un quartier plus riche. Tu gardes ton statut, tes succès et tes commerces débloqués.' },
+  { f: 'convert', t: '🔄 Reconversion', x: 'Change le type d’un commerce pour la moitié du prix : il garde une partie de son niveau (−3).' },
+  { f: 'rivals', t: '⚔️ Concurrents', x: 'Une franchise rivale peut s’installer et réduire l’attractivité d’un de tes types de commerce pendant 4 jours. Paie une contre-campagne pour la chasser, ou installe des caméras CCTV pour réduire l’impact.' },
 ];
 
 // ───────────── Succès ─────────────
@@ -295,7 +382,7 @@ function ach(id, e, name, desc, check) { ACH.push({ id, e, name, desc, check });
   COMBOS.forEach(b => ach('open_' + b.id, b.e, `Fusion : ${b.kr}`, `Créer un « ${b.fr} » par fusion.`, S => !!S.life.built[b.id]));
   [2, 5, 10, 15, 20, 30].forEach(n => ach('count' + n, '🏢', `${n} commerces`, `Posséder ${n} commerces en même temps.`, () => Sim.bizCount() >= n));
   ach('lvl5', '⬆️', 'Ça monte !', 'Amener un commerce au niveau 5.', () => Sim.maxBizLevel() >= 5);
-  ach('lvl10', '🌟', 'Niveau maximum', 'Amener un commerce au niveau 10.', () => Sim.maxBizLevel() >= 10);
+  ach('lvl10', '🌟', 'Commerce vedette', 'Amener un commerce au niveau 10.', () => Sim.maxBizLevel() >= 10);
   ach('maxups', '🛠️', 'Tout équipé', 'Monter les 3 améliorations d’un même commerce au maximum (5/5).', () => Sim.anyMaxUps());
   [2, 3, 4, 5].forEach(n => ach('chain' + n, '🍻', `${n}차 !`, `Un client enchaîne ${n} de tes commerces dans la même sortie.`, S => S.life.maxChain >= n));
   [1, 3, 6, 10].forEach(n => ach('syn' + n, '🔗', `${n} synergie${n > 1 ? 's' : ''}`, `Avoir ${n} paire${n > 1 ? 's' : ''} de commerces voisins en synergie en même temps.`, () => Sim.synergyPairs() >= n));
@@ -319,7 +406,7 @@ function ach(id, e, name, desc, check) { ACH.push({ id, e, name, desc, check });
   ach('convert', '🔄', 'Pivot !', 'Reconvertir un commerce.', S => S.life.converted >= 1);
   [1, 3, 5].forEach(n => ach('move' + n, '🚚', `Déménageur ×${n}`, `Déménager ${n} fois.`, S => S.life.relocations >= n));
   ach('allDistricts', '🗺️', 'Tour de Séoul', 'Avoir joué dans les 6 quartiers.', S => S.visited.length >= 6);
-  [5, 10, 15].forEach(n => ach('status' + n, '👑', titleOf(n).kr, `Atteindre le niveau de statut ${n} (${titleOf(n).fr}).`, S => statusLevel(S.lifetime) >= n));
+  [10, 25, 40].forEach(n => ach('status' + n, '👑', titleOf(n).kr, `Atteindre le niveau de statut ${n} (${titleOf(n).fr}).`, S => statusLevel(S.lifetime) >= n));
   ach('speed5', '⏩', 'Pressé', 'Jouer en vitesse ×5.', S => S.life.usedX5 >= 1);
   ach('group3', '👨‍👩‍👧', 'En bande', 'Attirer des groupes de 3 clients ou plus.', () => Sim.groupSize() >= 3);
 })();

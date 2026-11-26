@@ -2,14 +2,14 @@
 // ═════════════════════════════════════════════
 //  ÉTAT DU JEU & SAUVEGARDE
 // ═════════════════════════════════════════════
-const SAVE_KEY = 'dongne_save_v1';
+const SAVE_KEY = 'dongne_save_v2';
 let S = null;
 
 // Ce qui est conservé pour toujours (même après un déménagement)
 function newPersistent() {
   return {
     v: 1, lifetime: 0, rep: 0, ach: {}, visited: [], unlockShown: 1,
-    tut: { step: 0, shown: false, done: false }, seen: {}, ui: { legendOpen: typeof window === 'undefined' || window.innerWidth >= 900 }, speed: 1, gameOvers: 0,
+    tut: { step: 0, shown: false, done: false }, seen: {}, ui: { legendOpen: false, showGains: false }, missions: {}, speed: 1, gameOvers: 0,
     life: {
       flyerClicks: 0, maxChain: 0, hired: 0, burnouts: 0, rivalsBeaten: 0, loansTaken: 0, loansRepaid: 0,
       sachaeSurvived: 0, relocations: 0, daysPlayed: 0, buildingsBought: 0, usedX5: 0, fused: 0, converted: 0,

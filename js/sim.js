@@ -2,8 +2,8 @@
 // ═════════════════════════════════════════════
 //  SIMULATION : clients, économie, équipe, temps
 // ═════════════════════════════════════════════
-const LOT_W = 124, ENTRY_W = 92, FH = 44, MARGIN = 30;
-const WORLD_H = 420, GROUND_Y = WORLD_H - 64;
+const LOT_W = 132, ENTRY_W = 92, FH = 50, MARGIN = 30;
+const WORLD_H = 470, GROUND_Y = WORLD_H - 64;
 
 // ─── Multiplicateur de soirée (2차, 3차…) ───
 // stop = numéro de l'étape du client : 1 = premier commerce visité, 2 = deuxième (2차), etc.
@@ -52,22 +52,22 @@ const Sim = {
   anyMaxUps() { let r = false; this.each(s => { if (s.up.every(u => u >= 5)) r = true; }); return r; },
   anyFullBuilding() { return S.lots.some(l => l.kind === 'bld' && l.unlocked && l.slots.every(s => s)); },
   sumLevels() { let n = 0; this.each(s => n += s.lvl); return n; },
-  groupSize() { return 1 + Math.floor(this.sumLevels() / 10); },
+  groupSize() { return 1 + Math.floor(Math.sqrt(this.sumLevels() / 6)); },
   unlockedTypes() { const L = this.level(); return BIZ_LIST.filter(b => b.L <= L).map(b => b.id); },
   globalMult() { return (1 + 0.03 * (this.level() - 1)) * (1 + 0.1 * S.rep) * (1 + 0.01 * Object.keys(S.ach).length); },
-  lvlMult(l) { return Math.pow(1.32, l - 1); },
-  cap(s) { const d = BIZ[s.t]; return Math.round(d.cap * (1 + 0.15 * (s.lvl - 1))) + s.up[1] * Math.max(1, Math.round(d.cap / 5)); },
+  lvlMult(l) { return Math.pow(ECO.lvlPrice, l - 1); },
+  cap(s) { const d = BIZ[s.t]; return Math.round(d.cap * (1 + 0.1 * Math.min(s.lvl - 1, 30))) + s.up[1] * Math.max(1, Math.round(d.cap / 5)); },
   maxStaff() { return 2 * this.level(); },
 
   // ───────── Calendrier ─────────
   month() { return (2 + Math.floor(S.day / 3)) % 12; },
   weekday() { return S.day % 7; },
-  isHoesik() { return this.weekday() === 4 && S.hour >= 18; },
+  isHoesik() { return this.has('calendar') && this.weekday() === 4 && S.hour >= 18; },
   season() { return this.has('seasons') ? SEASONS[this.month()] : null; },
 
   // ───────── Coûts ─────────
   buildCost(t) { return BIZ[t].cost * this.dist().cost; },
-  levelCost(s) { return BIZ[s.t].cost * this.dist().cost * 0.6 * Math.pow(1.6, s.lvl - 1); },
+  levelCost(s) { return BIZ[s.t].cost * this.dist().cost * 0.6 * Math.pow(ECO.lvlCost, s.lvl - 1); },
   upCost(s, i) { return BIZ[s.t].cost * this.dist().cost * 0.5 * Math.pow(2.2, s.up[i]); },
   prox(li) {
     const a = S.lots[li - 1], b = S.lots[li + 1];
@@ -78,11 +78,12 @@ const Sim = {
   totalRent() { let r = 0; S.lots.forEach((l, li) => { if (l.kind === 'bld') r += this.bldRent(li); }); return r; },
   totalWages() { return S.staff.reduce((a, st) => a + st.wage, 0); },
   totalInterest() { return S.loans.reduce((a, L) => a + L.amt * L.rate, 0); },
-  unlockBldCost() { const n = S.lots.filter(l => l.kind === 'bld' && l.unlocked).length; return 8e4 * this.dist().cost * Math.pow(3, Math.max(0, n - 3)); },
-  unlockEntryCost() { const n = S.lots.filter(l => l.kind === 'entry' && l.wasLocked && !l.locked).length; return 5e5 * this.dist().cost * Math.pow(4, n); },
-  buyBldCost(li) { const l = S.lots[li]; return Math.max(l.floors * 3e5 * this.dist().cost * Math.pow(2.5, S.bldBought), this.bldRent(li) * 40); },
+  tierCost(L) { return ECO.cost0 * Math.pow(ECO.costG, L - 1) * this.dist().cost; },
+  unlockBldCost() { const n = S.lots.filter(l => l.kind === 'bld' && l.unlocked).length; return this.tierCost(FEAT.expand) * 2 * Math.pow(2.5, Math.max(0, n - 3)); },
+  unlockEntryCost() { const n = S.lots.filter(l => l.kind === 'entry' && l.wasLocked && !l.locked).length; return this.tierCost(FEAT.entries) * 3 * Math.pow(3, n); },
+  buyBldCost(li) { const l = S.lots[li]; return Math.max(l.floors * this.tierCost(FEAT.buyBld) * 2 * Math.pow(2.5, S.bldBought), this.bldRent(li) * 40); },
   streetCost(u) { return u.base * this.dist().cost * Math.pow(u.mult, S.street[u.id] || 0); },
-  rerollCost() { return Math.round(1e4 * Math.pow(1.7, this.level() - 1) * this.dist().cost); },
+  rerollCost() { return Math.round(this.tierCost(this.level()) * 0.15); },
   storyCost(s) { return Math.round(this.buildCost(s.t) * 0.05); },
   convertCost(t) { return this.buildCost(t) * 0.5; },
   rivalCost() { return S.rival ? this.buildCost(S.rival.t) * 2 : 0; },
@@ -182,7 +183,7 @@ const Sim = {
     let m = 1;
     const se = this.season();
     if (se && se.cust[t]) m *= se.cust[t];
-    if (this.weekday() >= 5) { if (t === 'office') m *= 0.5; else if (t !== 'ajumma') m *= 1.3; }
+    if (this.has('calendar') && this.weekday() >= 5) { if (t === 'office') m *= 0.5; else if (t !== 'ajumma') m *= 1.3; }
     if (this.isHoesik() && t === 'office') m *= 3;
     if (t === 'student' || t === 'gamer') m *= 1 + 0.12 * (S.street.wifi || 0);
     return m;
@@ -216,10 +217,11 @@ const Sim = {
     const c = {
       id: this.nid++, type, x: this.doorX(li) + U.rand(-10, 10), lane: U.randi(0, 3), st: 'walk',
       stops: 0, maxStops, vis: [], grp: this.groupSize(), target: null, tx: 0, timer: 0,
-      sp: U.rand(55, 80) * (1 + 0.1 * (S.street.crossing || 0)), ix: Math.random(), iy: Math.random(),
+      sp: U.rand(38, 52) * (1 + 0.1 * (S.street.crossing || 0)), ix: Math.random(), iy: Math.random(),
     };
-    this.cust.push(c);
     const k = this.choose(c, forced);
+    if (k == null && !forced && Math.random() > 0.25) return null; // moins de simples passants
+    this.cust.push(c);
     if (k != null) this.go(c, k); else this.leave(c, true);
     return c;
   },
@@ -309,9 +311,11 @@ const Sim = {
     s.todayRev += v; s.totalRev += v;
     S.today.rev += v; S.today.revHour[Math.floor(S.hour)] += v;
     this.tickEarn += v;
-    if (this.floaters.length < 35) {
-      const tag = stops >= 2 ? ` ${stops}차` : '';
-      this.floaters.push({ x: this.doorX(li), y: this.floorY(f) + 8, txt: '+' + fmt(v) + tag, t: 0, col: stops >= 2 ? '#ffd23f' : '#7CFFB2' });
+    const now = performance.now();
+    if (S.ui.showGains && this.floaters.length < 25) this.floaters.push({ x: this.doorX(li), y: this.floorY(f) + 10, txt: '+' + fmt(v), t: 0, col: stops >= 2 ? '#ffd23f' : '#7CFFB2' });
+    else if (!S.ui.showGains && stops >= 2 && this.has('chain') && now - (this.lastChainFx || 0) > 2500) {
+      this.lastChainFx = now;
+      this.floaters.push({ x: this.doorX(li), y: this.floorY(f) + 10, txt: stops + '차 !', t: 0, col: '#ffd23f' });
     }
   },
 
@@ -333,6 +337,7 @@ const Sim = {
         if (s) s.buzz = Math.min(100, s.buzz + st.skill * 0.8 *(st.trait === 'insta' ? 2 : 1) * (1 + 0.15 * (S.street.led || 0)) * this.fatFactor(st));
       }
       if (st.trait === 'tough') rate *= 0.5;
+      if (!this.has('fatigue')) { st.fat = 0; continue; }
       st.fat = U.clamp(working ? st.fat + rate : st.fat - 6, 0, 100);
       if (st.fat >= 100) {
         st.out = 2; S.life.burnouts++;
@@ -340,10 +345,9 @@ const Sim = {
         UI.hint('burnout');
       }
     }
-    if (h === 18 && this.weekday() === 4) {
+    if (h === 18 && this.isHoesik()) {
       S.life.hoesiks++;
       addNews('🍶 Vendredi soir : c’est le 회식 ! Les salariés envahissent les rues (×3).');
-      UI.hint('hoesik');
     }
     this.recalcEff();
   },
@@ -460,7 +464,7 @@ const Sim = {
     const skill = +U.wpick({ 1: .25, 2: .35, 3: .25, 4: .11, 5: .04 });
     const trait = U.pick(Object.keys(TRAITS));
     const [fk, fr] = U.pick(FAMILY), [gk, gr] = U.pick(GIVEN);
-    const wage = Math.round(2000 * Math.pow(skill, 1.3) * Math.pow(1.7, this.level() - 1) * Math.sqrt(this.dist().cost) * (trait === 'lazy' ? .6 : 1) / 100) * 100;
+    const wage = Math.round(ECO.cost0 * Math.pow(ECO.costG, this.level() - 1) * 0.03 * Math.pow(skill, 1.3) * Math.sqrt(this.dist().cost) * (trait === 'lazy' ? .6 : 1) / 100) * 100;
     return { name: `${fr} ${gr}`, kr: fk + gk, e: U.pick(AVATARS), skill, trait, wage };
   },
   autoPlan() {
@@ -494,7 +498,7 @@ const Sim = {
     let w = this.typeWeights(E, S.hour);
     if (!U.wpick(w)) w = E.mix;
     this.spawn(li, U.wpick(w), true);
-    this.floaters.push({ x: this.doorX(li), y: GROUND_Y - 10, txt: '📣', t: 0, col: '#fff' });
+    if (this.floaters.length < 6) this.floaters.push({ x: this.doorX(li), y: GROUND_Y - 10, txt: '📣', t: 0, col: '#fff' });
   },
   build(li, f, t) {
     const l = S.lots[li];
@@ -508,7 +512,7 @@ const Sim = {
   },
   levelUp(k) {
     const s = this.slot(k);
-    if (!s || s.lvl >= 10) return;
+    if (!s || s.lvl >= MAX_LVL) return;
     const g = this.groupSize();
     if (!this.pay$(this.levelCost(s))) return;
     s.lvl++;
@@ -573,7 +577,7 @@ const Sim = {
   },
   unlockBuilding(li) {
     const l = S.lots[li];
-    if (!l || l.kind !== 'bld' || l.unlocked) return;
+    if (!l || l.kind !== 'bld' || l.unlocked || !this.has('expand')) return;
     if (!this.pay$(this.unlockBldCost())) return;
     l.unlocked = true;
     UI.toast('🏗️ Nouvel immeuble disponible !');
@@ -671,16 +675,18 @@ const Sim = {
     addNews(`📣 Ta contre-campagne a fait fuir « ${S.rival.name} » !`);
     S.rival = null; S.life.rivalsBeaten++;
   },
-  repGain() { return Math.floor(Math.sqrt(S.runEarnings / 1e6)); },
+  repGain() { return Math.floor(3 * Math.pow(S.runEarnings / levelThreshold(FEAT.prestige), 0.35)); },
   canRelocate() { return this.has('prestige') && this.repGain() >= 1 && S.loans.length === 0 && S.sachae.debt <= 0; },
   relocate(did) {
     if (!this.canRelocate()) return;
     const newRep = S.rep + this.repGain();
     if (DISTRICTS[did].rep > newRep) return;
+    const capital = S.runEarnings * 0.02; // capital de départ : 2 % des gains du quartier quitté
     S.rep = newRep;
     S.life.relocations++;
     if (!S.visited.includes(did)) S.visited.push(did);
     Object.assign(S, newRun(did, S.rep));
+    S.money = Math.max(S.money, capital);
     this.init();
     R.rebuild();
     UI.sel = null;

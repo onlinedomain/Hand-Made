@@ -1,0 +1,592 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lueur</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#06070e; --txt:#ece9ff; --dim:#8b88aa; --line:rgba(255,255,255,.08);
+  --glass:rgba(16,17,34,.55); --gold:#ffd27a; --shadow:#b49cff; --ok:#9cf0c0;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{background:radial-gradient(ellipse at 32% 45%,#15163a 0%,#090a18 45%,#05060c 100%);color:var(--txt);
+  font-family:Outfit,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+canvas{position:fixed;inset:0;z-index:0;pointer-events:none}
+#veil{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:5;transition:opacity .9s ease}
+body.eclipsing #veil{opacity:.92}
+
+#app{position:relative;z-index:1;display:grid;grid-template-columns:1fr minmax(340px,430px);height:100vh;gap:24px;padding:24px}
+#left{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:0}
+#amount{font-size:clamp(38px,6vw,68px);font-weight:200;letter-spacing:.01em;text-shadow:0 0 28px rgba(255,210,122,.35);font-variant-numeric:tabular-nums}
+#amount small{font-size:.32em;color:var(--dim);margin-left:.3em;letter-spacing:.1em}
+#rate{color:var(--dim);font-size:15px;font-variant-numeric:tabular-nums}
+#orbwrap{position:relative;margin:28px 0;display:grid;place-items:center}
+#orb{width:170px;height:170px;border-radius:50%;position:relative;transition:transform .5s cubic-bezier(.2,.9,.3,1.4);
+  background:radial-gradient(circle at 38% 35%,#fffbe8 0%,#ffe29a 22%,#ffb067 48%,#ff7b4f 68%,rgba(255,100,60,0) 72%);
+  filter:drop-shadow(0 0 40px rgba(255,170,90,.55)) drop-shadow(0 0 90px rgba(255,140,80,.25));
+  animation:breathe 4s ease-in-out infinite}
+#orb::after{content:"";position:absolute;inset:-30px;border-radius:50%;border:1px solid rgba(255,210,140,.12);animation:ring 4s ease-in-out infinite}
+#orb:active{transform:scale(var(--os,1)) scale(.93)}
+body.sun #orb{background:radial-gradient(circle at 40% 38%,#fff 0%,#fff6c9 30%,#ffd76a 55%,#ff9d3c 68%,rgba(255,140,40,0) 72%);
+  filter:drop-shadow(0 0 60px rgba(255,220,120,.8)) drop-shadow(0 0 160px rgba(255,180,80,.45))}
+@keyframes breathe{50%{filter:drop-shadow(0 0 55px rgba(255,170,90,.7)) drop-shadow(0 0 120px rgba(255,140,80,.3))}}
+@keyframes ring{50%{inset:-42px;opacity:.4}}
+#story{min-height:1.4em;color:var(--dim);font-style:italic;font-weight:300;text-align:center;max-width:420px;transition:opacity .8s}
+.float{position:fixed;pointer-events:none;z-index:4;color:var(--gold);font-weight:400;font-size:15px;text-shadow:0 0 10px rgba(255,200,120,.6);animation:up 1s ease-out forwards}
+@keyframes up{to{transform:translateY(-60px);opacity:0}}
+
+#panel{background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);
+  border-radius:22px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+#tabs{display:flex;padding:8px;gap:4px;border-bottom:1px solid var(--line)}
+#tabs button{flex:1;padding:10px 6px;border-radius:12px;color:var(--dim);font-size:14px;position:relative;transition:.2s}
+#tabs button.on{color:var(--txt);background:rgba(255,255,255,.06)}
+#tabs button i{position:absolute;top:8px;right:10px;width:6px;height:6px;border-radius:50%;background:var(--gold);box-shadow:0 0 8px var(--gold);display:none}
+#tabs button.dot i{display:block}
+#tabs button[data-t=ecl] i{background:var(--shadow);box-shadow:0 0 8px var(--shadow)}
+.view{display:none;overflow-y:auto;padding:10px;flex:1;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.12) transparent}
+.view.on{display:block}
+.bar{display:flex;justify-content:space-between;align-items:center;padding:4px 6px 10px}
+.muted{color:var(--dim)} .small{font-size:13px}
+.seg{display:flex;background:rgba(255,255,255,.04);border-radius:10px;padding:3px}
+.seg button{padding:5px 12px;border-radius:8px;font-size:13px;color:var(--dim)}
+.seg button.on{background:rgba(255,255,255,.1);color:var(--txt)}
+
+.gen{display:grid;grid-template-columns:12px 1fr auto;align-items:center;gap:14px;padding:13px 14px 15px;border-radius:14px;cursor:pointer;
+  position:relative;transition:background .15s,opacity .2s;opacity:.42}
+.gen.can{opacity:1}
+.gen.can:hover{background:rgba(255,255,255,.05)}
+.gen:active{transform:scale(.99)}
+.gen .dot{width:10px;height:10px;border-radius:50%;background:currentColor;box-shadow:0 0 12px currentColor}
+.gen .nm{color:var(--txt);font-size:15px}
+.gen .nm b{font-weight:600;margin-left:6px}
+.gen .sub{color:var(--dim);font-size:12.5px;margin-top:2px}
+.gen .cost{color:var(--txt);font-size:14px;text-align:right;font-variant-numeric:tabular-nums}
+.gen .cost small{display:block;color:var(--dim);font-size:11px}
+.gen .prog{position:absolute;left:40px;right:14px;bottom:6px;height:2px;background:var(--line);border-radius:2px;overflow:hidden}
+.gen .prog b{display:block;height:100%;background:currentColor;opacity:.7;transition:width .3s}
+.gen.locked{opacity:.25;cursor:default}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
+.card{padding:12px 14px;border-radius:14px;border:1px solid var(--line);cursor:pointer;opacity:.45;transition:.2s;text-align:left}
+.card.can{opacity:1;border-color:rgba(255,210,122,.35);background:rgba(255,210,122,.05)}
+.card.can:hover{background:rgba(255,210,122,.1)}
+.card .t{font-size:14px}
+.card .d{font-size:12.5px;color:var(--dim);margin:3px 0 8px}
+.card .c{font-size:13px;color:var(--gold)}
+.card.final{grid-column:1/-1;text-align:center;border-color:rgba(255,240,180,.4)}
+.card.final .t{font-size:18px;font-weight:300;letter-spacing:.05em}
+
+.ecl-head{text-align:center;padding:14px 10px 18px}
+.ecl-head .big{font-size:44px;font-weight:200;color:var(--shadow);text-shadow:0 0 24px rgba(180,156,255,.5)}
+.primary{margin:16px auto 12px;display:block;padding:12px 26px;border-radius:999px;border:1px solid rgba(180,156,255,.4);
+  background:rgba(180,156,255,.08);transition:.2s;line-height:1.3}
+.primary small{color:var(--dim);font-size:12px}
+.primary:not(:disabled):hover{background:rgba(180,156,255,.18);box-shadow:0 0 30px rgba(180,156,255,.25)}
+.primary:disabled{opacity:.35;cursor:default}
+.ecl-head p{max-width:330px;margin:0 auto}
+.sup .dot{color:var(--shadow)}
+.sup .cost{color:var(--shadow)}
+#autolbl{display:flex;gap:8px;align-items:center;justify-content:center;padding:10px;font-size:13px;color:var(--dim);cursor:pointer}
+
+#echogrid{display:grid;grid-template-columns:repeat(10,1fr);gap:8px;padding:8px 6px 4px}
+.echo{aspect-ratio:1;border-radius:50%;border:1px solid var(--line);transition:.4s}
+.echo.on{background:var(--gold);border-color:transparent;box-shadow:0 0 10px rgba(255,210,122,.6)}
+#echoinfo{min-height:1.4em;text-align:center;padding:10px 0 4px}
+#stats{display:grid;grid-template-columns:1fr auto;gap:8px 12px;padding:16px 8px;font-size:14px;border-top:1px solid var(--line);margin-top:10px}
+#stats span:nth-child(odd){color:var(--dim)}
+.ghost{display:block;margin:6px auto 8px;font-size:12px;color:var(--dim);padding:6px 12px;border-radius:8px}
+.ghost:hover{color:#ff8a8a}
+
+#toasts{position:fixed;left:24px;bottom:24px;z-index:6;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{background:var(--glass);backdrop-filter:blur(10px);border:1px solid var(--line);padding:10px 14px;border-radius:12px;font-size:13px;
+  animation:tin .4s ease-out, tout .6s ease-in 3.4s forwards;max-width:300px}
+.toast b{color:var(--gold);font-weight:400}
+@keyframes tin{from{transform:translateY(10px);opacity:0}}
+@keyframes tout{to{opacity:0;transform:translateY(-6px)}}
+
+#modal{position:fixed;inset:0;z-index:8;display:grid;place-items:center;background:rgba(5,5,10,.7);backdrop-filter:blur(6px);padding:16px}
+#modal[hidden]{display:none}
+#modal .box{max-width:440px;text-align:center;padding:36px 30px;border-radius:24px;background:var(--glass);border:1px solid rgba(255,230,160,.25)}
+#modal h2{font-weight:200;font-size:30px;margin-bottom:14px;color:#fff3c4}
+#modal p{color:var(--dim);line-height:1.6;margin-bottom:12px}
+
+@media (max-width:820px){
+  #app{grid-template-columns:1fr;grid-template-rows:auto 1fr;gap:12px;padding:16px}
+  #orbwrap{margin:16px 0}
+  #orb{width:120px;height:120px}
+  #story{font-size:13px}
+  #toasts{left:16px;right:16px;bottom:auto;top:16px}
+  #echogrid{grid-template-columns:repeat(8,1fr)}
+}
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+<div id="veil"></div>
+
+<main id="app">
+  <section id="left">
+    <div id="amount">0</div>
+    <div id="rate">0 / s</div>
+    <div id="orbwrap"><button id="orb" aria-label="Toucher la lueur"></button></div>
+    <div id="story"></div>
+  </section>
+
+  <aside id="panel">
+    <nav id="tabs">
+      <button data-t="gens" class="on">Sources<i></i></button>
+      <button data-t="ups">Savoirs<i></i></button>
+      <button data-t="ecl" hidden>Éclipse<i></i></button>
+      <button data-t="echo">Échos<i></i></button>
+    </nav>
+
+    <div id="view-gens" class="view on">
+      <div class="bar"><span class="muted small">Acheter</span>
+        <div class="seg" id="buymode"><button data-m="1">×1</button><button data-m="10">×10</button><button data-m="max">Max</button></div>
+      </div>
+      <div id="genlist"></div>
+    </div>
+
+    <div id="view-ups" class="view">
+      <div id="uplist" class="cards"></div>
+      <p id="upsdone" class="muted small" style="text-align:center;padding:14px"></p>
+    </div>
+
+    <div id="view-ecl" class="view">
+      <div class="ecl-head">
+        <div class="big" id="shadows">0</div>
+        <div class="muted small">ombres · <span id="shbonus"></span></div>
+        <button id="doecl" class="primary">Provoquer une éclipse<br><small id="eclgain"></small></button>
+        <p class="muted small">L'éclipse efface ta lueur, tes sources et tes savoirs. Chaque ombre jamais gagnée renforce toute lumière de 10 %, pour toujours.</p>
+      </div>
+      <div id="suplist"></div>
+      <label id="autolbl" hidden><input type="checkbox" id="autoon"> Automate actif</label>
+    </div>
+
+    <div id="view-echo" class="view">
+      <div id="echogrid"></div>
+      <div id="echoinfo" class="muted small"></div>
+      <div id="stats"></div>
+      <button class="ghost" id="reset">Tout effacer</button>
+    </div>
+  </aside>
+</main>
+
+<div id="toasts"></div>
+<div id="modal" hidden><div class="box">
+  <h2>Le Soleil se rallume</h2>
+  <p>Ce qui n'était qu'une braise est devenu un astre. Le vide recule, et pour la première fois depuis longtemps, il fait jour.</p>
+  <p id="endstats"></p>
+  <button class="primary" id="closemodal">Continuer à briller</button>
+</div></div>
+
+<script>
+/*CORE-START*/
+const GENS = [
+  {name:'Étincelle',  plural:'Étincelles',  cost:12, prod:0.25, color:'#ffd27a'},
+  {name:'Luciole',    plural:'Lucioles',    cost:110, prod:1.8, color:'#c6ff8a'},
+  {name:'Lanterne',   plural:'Lanternes',   cost:1.3e3, prod:11, color:'#ffb36b'},
+  {name:'Foyer',      plural:'Foyers',      cost:1.6e4, prod:70, color:'#ff8a5c'},
+  {name:'Phare',      plural:'Phares',      cost:2.2e5, prod:420, color:'#7ae0ff'},
+  {name:'Comète',     plural:'Comètes',     cost:3e6, prod:2.6e3, color:'#9fb4ff'},
+  {name:'Étoile',     plural:'Étoiles',     cost:4.5e7, prod:1.7e4, color:'#fff3b0'},
+  {name:'Nébuleuse',  plural:'Nébuleuses',  cost:7e8, prod:1.1e5, color:'#e39bff'},
+  {name:'Galaxie',    plural:'Galaxies',    cost:1.1e10, prod:7.5e5, color:'#ff9bd2'},
+  {name:'Quasar',     plural:'Quasars',     cost:2e11, prod:5e6, color:'#ffffff'},
+];
+
+const SUF = ['','K','M','B','T','Qa','Qi','Sx','Sp','Oc','No','Dc','UDc','DDc','TDc'];
+function fmt(n){
+  if (!isFinite(n)) return '∞';
+  if (n < 1000) return n < 100 && n % 1 ? n.toFixed(1) : Math.floor(n).toString();
+  const e = Math.floor(Math.log10(n) / 3);
+  if (e < SUF.length) { const v = n / Math.pow(1000, e); return (v < 10 ? v.toFixed(2) : v < 100 ? v.toFixed(1) : Math.floor(v)) + ' ' + SUF[e]; }
+  return n.toExponential(2).replace('e+', 'e');
+}
+
+// --- Savoirs (améliorations ponctuelles) ---
+const TIER_NAMES = ['Éveil', 'Ferveur', 'Embrasement', 'Transcendance'];
+const UPS = [];
+GENS.forEach((g, i) => [[10, 25, 2], [40, 600, 2], [100, 3e6, 3], [200, 5e12, 5]].forEach(([n, cm, m], k) =>
+  UPS.push({id:'g'+i+'_'+k, name:TIER_NAMES[k]+' · '+g.name, desc:g.plural+' ×'+m+'  (requiert '+n+')', cost:g.cost*cm, gen:i, mult:m, req:S=>S.gens[i]>=n})));
+UPS.push(
+  {id:'c1', name:'Paume tiède',      desc:'Toucher ×2',                         cost:50,   click:2,   req:S=>S.clicks>=10},
+  {id:'c2', name:'Paume ardente',    desc:'Toucher ×3',                         cost:5e3,  click:3,   req:S=>S.clicks>=80},
+  {id:'c3', name:'Contact',          desc:'Toucher +2 % de ta lueur/s',         cost:1e5,  pct:.02,   req:S=>S.runTotal>=3e4},
+  {id:'c4', name:'Fusion',           desc:'Toucher +5 % de ta lueur/s',         cost:1e9,  pct:.05,   req:S=>S.runTotal>=1e8},
+  {id:'c5', name:'Main stellaire',   desc:'Toucher +10 % de ta lueur/s',        cost:1e15, pct:.10,   req:S=>S.runTotal>=1e14},
+  {id:'p1', name:'Prisme',           desc:'Toute la lueur ×1.5',                cost:1e4,  glob:1.5,  req:S=>S.runTotal>=3e3},
+  {id:'p2', name:'Constellation',    desc:'+10 % par type de source possédé',   cost:5e6,             req:S=>S.runTotal>=1e6},
+  {id:'p3', name:'Aurore',           desc:'Toute la lueur ×2',                  cost:1e11, glob:2,    req:S=>S.runTotal>=1e10},
+  {id:'p4', name:'Zénith',           desc:'Toute la lueur ×3',                  cost:1e17, glob:3,    req:S=>S.runTotal>=1e16},
+  {id:'p5', name:'Firmament',        desc:'Toute la lueur ×5',                  cost:1e24, glob:5,    req:S=>S.runTotal>=1e23},
+  {id:'p6', name:'Infini',           desc:'Toute la lueur ×10',                 cost:1e32, glob:10,   req:S=>S.runTotal>=1e31},
+  {id:'sun',name:'Rallumer le Soleil', desc:'La fin… ou un commencement.',      cost:1e36, final:true,req:S=>S.runTotal>=1e33 && !S.sun},
+);
+UPS.sort((a, b) => a.cost - b.cost);
+
+// --- Améliorations d'ombre (permanentes, à niveaux) ---
+const SUPS = [
+  {id:'echo',     name:'Écho persistant', desc:'+25 % de lueur par niveau',             base:1,  f:2.5, max:Infinity},
+  {id:'fingers',  name:"Doigts d'ombre",  desc:'Toucher ×2 par niveau',                 base:1,  f:3,   max:15},
+  {id:'auto',     name:'Automate',        desc:'Achète les sources tout seul',          base:4,  f:1,   max:1},
+  {id:'dream',    name:'Rêve',            desc:'+2 h de progression hors-ligne',        base:2,  f:3,   max:5},
+  {id:'discount', name:'Rabais nocturne', desc:'Croissance des coûts −0.003',           base:6,  f:4,   max:5},
+  {id:'dawn',     name:'Aube précoce',    desc:'Chaque cycle commence avec 10^(3·niv) lueur', base:8, f:6, max:6},
+  {id:'memory',   name:'Souvenir',        desc:'Les savoirs survivent aux éclipses',    base:40, f:1,   max:1},
+  {id:'shard',    name:"Éclat d'ombre",   desc:'Ombres gagnées ×1.5 par niveau',        base:15, f:5,   max:8},
+];
+
+// --- Échos (succès, +3 % chacun) ---
+const ECHOS = [];
+GENS.forEach((g, i) => [1, 50, 150].forEach(n => ECHOS.push({id:'e'+i+'_'+n, name:n+' '+(n > 1 ? g.plural : g.name), test:S=>S.gens[i]>=n})));
+for (let e = 3; e <= 39; e += 3) ECHOS.push({id:'l'+e, name:fmt(Math.pow(10, e))+' lueur en un cycle', test:S=>S.runTotal>=Math.pow(10, e)});
+[100, 1000, 10000].forEach(n => ECHOS.push({id:'k'+n, name:n+' touchers', test:S=>S.clicks>=n}));
+[1, 3, 10, 25].forEach(n => ECHOS.push({id:'x'+n, name:n+' éclipse'+(n > 1 ? 's' : ''), test:S=>S.eclipses>=n}));
+
+function freshState(){
+  return {light:0, runTotal:0, allTotal:0, gens:GENS.map(()=>0), ups:{}, shadows:0, shadowsTotal:0, sups:{}, echos:{},
+          clicks:0, eclipses:0, time:0, runTime:0, sun:false, autoOn:true, buyMode:1, story:-1, last:Date.now()};
+}
+const slv = (S, id) => S.sups[id] || 0;
+const growth = S => 1.12 - 0.003 * slv(S, 'discount');
+const genCost = (S, i) => GENS[i].cost * Math.pow(growth(S), S.gens[i]);
+function bulkCost(S, i, k){ const g = growth(S); return genCost(S, i) * (Math.pow(g, k) - 1) / (g - 1); }
+function maxAfford(S, i){ const g = growth(S); return Math.max(0, Math.floor(Math.log(S.light * (g - 1) / genCost(S, i) + 1) / Math.log(g))); }
+function buyGen(S, i, mode){
+  const k = mode === 'max' ? maxAfford(S, i) : mode;
+  if (k <= 0) return 0;
+  const c = bulkCost(S, i, k);
+  if (c > S.light * (1 + 1e-9)) return 0;
+  S.light = Math.max(0, S.light - c); S.gens[i] += k; return k;
+}
+function genMult(S, i){
+  let m = Math.pow(2, Math.floor(S.gens[i] / 25));
+  for (const u of UPS) if (u.gen === i && S.ups[u.id]) m *= u.mult;
+  return m;
+}
+const typesOwned = S => S.gens.filter(x => x > 0).length;
+const echoCount = S => Object.keys(S.echos).length;
+function globalMult(S){
+  let m = 1;
+  for (const u of UPS) if (u.glob && S.ups[u.id]) m *= u.glob;
+  if (S.ups.p2) m *= 1 + 0.1 * typesOwned(S);
+  m *= 1 + 0.1 * S.shadowsTotal;
+  m *= 1 + 0.25 * slv(S, 'echo');
+  m *= 1 + 0.03 * echoCount(S);
+  if (S.sun) m *= 10;
+  return m;
+}
+const genRate = (S, i) => GENS[i].prod * S.gens[i] * genMult(S, i);
+function totalRate(S){ let r = 0; for (let i = 0; i < GENS.length; i++) r += genRate(S, i); return r * globalMult(S); }
+function clickPower(S){
+  let b = 1, pct = 0;
+  for (const u of UPS) if (S.ups[u.id]) { if (u.click) b *= u.click; if (u.pct) pct += u.pct; }
+  b *= Math.pow(2, slv(S, 'fingers'));
+  return b * (1 + 0.03 * echoCount(S)) + totalRate(S) * pct;
+}
+function addLight(S, x){ S.light += x; S.runTotal += x; S.allTotal += x; }
+function buyUp(S, u){
+  if (S.ups[u.id] || !u.req(S) || S.light < u.cost) return false;
+  S.light -= u.cost;
+  if (u.final) S.sun = true; else S.ups[u.id] = 1;
+  return true;
+}
+const supCost = (S, s) => s.base * Math.pow(s.f, slv(S, s.id));
+function buySup(S, s){
+  const c = supCost(S, s);
+  if (slv(S, s.id) >= s.max || S.shadows < c) return false;
+  S.shadows -= c; S.sups[s.id] = slv(S, s.id) + 1; return true;
+}
+
+// Courbe de gain d'ombres : combien d'ombres vaut un cycle qui a produit `runTotal` lueur ?
+// TODO(human): concevoir cette courbe. Valeur actuelle = version provisoire équilibrée par simulation
+// (1ʳᵉ éclipse ≈ 2 h, Soleil ≈ 21 h). Doit renvoyer 0 sous le seuil, et une valeur croissante au-delà.
+function shadowCurve(runTotal){
+  if (runTotal < 1e9) return 0;
+  return Math.pow(runTotal / 1e9, 0.4);
+}
+const shadowGain = S => Math.floor(shadowCurve(S.runTotal) * Math.pow(1.5, slv(S, 'shard')));
+
+function eclipse(S){
+  const g = shadowGain(S);
+  if (g < 1) return 0;
+  S.shadows += g; S.shadowsTotal += g; S.eclipses++;
+  S.light = slv(S, 'dawn') ? Math.pow(10, 3 * slv(S, 'dawn')) : 0;
+  S.runTotal = 0; S.runTime = 0; S.gens = GENS.map(() => 0);
+  if (!slv(S, 'memory')) S.ups = {};
+  return g;
+}
+function autobuy(S){ for (let i = GENS.length - 1; i >= 0; i--) buyGen(S, i, 'max'); }
+function tick(S, dt){
+  addLight(S, totalRate(S) * dt);
+  S.time += dt; S.runTime += dt;
+  if (slv(S, 'auto') && S.autoOn) autobuy(S);
+}
+function checkEchos(S){ const out = []; for (const e of ECHOS) if (!S.echos[e.id] && e.test(S)) { S.echos[e.id] = 1; out.push(e); } return out; }
+/*CORE-END*/
+
+// ================= Interface =================
+const $ = id => document.getElementById(id);
+const SAVE_KEY = 'lueur-save-v1';
+const STORY = [
+  [0,    "Il ne reste qu'une braise dans le vide. Effleure-la."],
+  [40,   "Elle répond à ton contact."],
+  [800,  "Des lucioles s'approchent, curieuses."],
+  [1e5,  "Le noir recule d'un pas."],
+  [1e7,  "Quelque part, quelqu'un lève les yeux."],
+  [1e9,  "Trop de lumière appelle l'ombre."],
+  [1e15, "Les étoiles se souviennent de leurs noms."],
+  [1e21, "Les nébuleuses chantent à basse fréquence."],
+  [1e27, "Le ciel entier converge vers toi."],
+  [1e30, "Un soleil éteint attend, quelque part au centre."],
+  [1e33, "Il est temps de le rallumer."],
+];
+
+function load(){
+  const S = freshState();
+  try { const d = JSON.parse(localStorage.getItem(SAVE_KEY)); if (d) Object.assign(S, d); } catch (e) {}
+  while (S.gens.length < GENS.length) S.gens.push(0);
+  return S;
+}
+function save(){ S.last = Date.now(); try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) {} }
+
+let S = load();
+S.story = -1; // force l'affichage de la phrase courante au chargement
+
+// Progression hors-ligne
+(() => {
+  const away = (Date.now() - S.last) / 1000;
+  const cap = 7200 * (1 + slv(S, 'dream'));
+  if (away > 30 && totalRate(S) > 0) {
+    const t = Math.min(away, cap), gained = totalRate(S) * t;
+    addLight(S, gained); S.time += t; S.runTime += t;
+    setTimeout(() => toast('Pendant ton absence : <b>+' + fmt(gained) + '</b> lueur'), 600);
+  }
+})();
+
+function toast(html){
+  const d = document.createElement('div'); d.className = 'toast'; d.innerHTML = html;
+  const box = $('toasts'); box.appendChild(d); setTimeout(() => d.remove(), 4100);
+  while (box.children.length > 4) box.firstChild.remove();
+}
+
+// ---------- Ciel (canvas) ----------
+const cv = $('sky'), cx = cv.getContext('2d');
+let W, H;
+function resize(){ const dpr = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+addEventListener('resize', resize); resize();
+const dust = Array.from({length:150}, () => ({x:Math.random(), y:Math.random(), r:Math.random() * 1 + .2, p:Math.random() * 6.3, s:.3 + Math.random()}));
+const stars = GENS.map(() => []);
+const parts = [];
+function orbCenter(){ const r = $('orb').getBoundingClientRect(); return {x:r.left + r.width / 2, y:r.top + r.height / 2}; }
+function syncStars(){
+  const o = orbCenter();
+  GENS.forEach((g, i) => {
+    const want = Math.min(S.gens[i], 30), arr = stars[i];
+    while (arr.length < want) arr.push({sx:o.x, sy:o.y, tx:Math.random(), ty:Math.random(), t:0, r:.8 + i * .14 + Math.random() * .8, p:Math.random() * 6.3});
+    if (arr.length > want) arr.length = want;
+  });
+}
+function burst(x, y, n, color){
+  for (let k = 0; k < n; k++) { const a = Math.random() * 6.3, v = 1 + Math.random() * 3.5;
+    parts.push({x, y, vx:Math.cos(a) * v, vy:Math.sin(a) * v, life:1, c:color, r:1 + Math.random() * 2}); }
+}
+let tPrev = performance.now();
+function frame(now){
+  const dt = Math.min(.05, (now - tPrev) / 1000); tPrev = now;
+  cx.clearRect(0, 0, W, H);
+  cx.globalCompositeOperation = 'lighter';
+  const T = now / 1000;
+  for (const d of dust) { cx.globalAlpha = .25 + .25 * Math.sin(T * d.s + d.p); cx.fillStyle = '#aab'; cx.fillRect(d.x * W, d.y * H, d.r, d.r); }
+  stars.forEach((arr, i) => {
+    const col = GENS[i].color; let prev = null;
+    for (const s of arr) {
+      s.t = Math.min(1, s.t + dt * .7);
+      const e = 1 - Math.pow(1 - s.t, 3);
+      const x = s.sx + (s.tx * W - s.sx) * e, y = s.sy + (s.ty * H - s.sy) * e;
+      if (prev && s.t === 1) { cx.globalAlpha = .05; cx.strokeStyle = col; cx.beginPath(); cx.moveTo(prev.x, prev.y); cx.lineTo(x, y); cx.stroke(); }
+      const tw = .6 + .4 * Math.sin(T * 1.3 + s.p);
+      cx.fillStyle = col;
+      cx.globalAlpha = .12 * tw; cx.beginPath(); cx.arc(x, y, s.r * 4, 0, 6.3); cx.fill();
+      cx.globalAlpha = .9 * tw; cx.beginPath(); cx.arc(x, y, s.r, 0, 6.3); cx.fill();
+      if (s.t === 1) prev = {x, y};
+    }
+  });
+  for (let k = parts.length - 1; k >= 0; k--) {
+    const p = parts[k]; p.x += p.vx; p.y += p.vy; p.vx *= .96; p.vy *= .96; p.life -= dt * 1.4;
+    if (p.life <= 0) { parts.splice(k, 1); continue; }
+    cx.globalAlpha = p.life; cx.fillStyle = p.c; cx.beginPath(); cx.arc(p.x, p.y, p.r * p.life, 0, 6.3); cx.fill();
+  }
+  cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over';
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+// ---------- Toucher ----------
+function touch(x, y){
+  const g = clickPower(S); addLight(S, g); S.clicks++;
+  burst(x, y, 7, '#ffd27a');
+  const f = document.createElement('div'); f.className = 'float'; f.textContent = '+' + fmt(g);
+  f.style.left = (x - 20 + Math.random() * 40) + 'px'; f.style.top = (y - 30) + 'px';
+  document.body.appendChild(f); setTimeout(() => f.remove(), 1000);
+  render();
+}
+$('orb').addEventListener('pointerdown', e => touch(e.clientX, e.clientY));
+addEventListener('keydown', e => { if (e.code === 'Space' && !e.repeat) { e.preventDefault(); const o = orbCenter(); touch(o.x, o.y); } });
+
+// ---------- Onglets ----------
+let tab = 'gens';
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => {
+  tab = b.dataset.t;
+  document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x === b));
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === 'view-' + tab));
+  render(true);
+});
+document.querySelectorAll('#buymode button').forEach(b => b.onclick = () => {
+  S.buyMode = b.dataset.m === 'max' ? 'max' : +b.dataset.m; render(true);
+});
+
+// ---------- Sources ----------
+const genRows = GENS.map((g, i) => {
+  const r = document.createElement('div'); r.className = 'gen'; r.style.color = g.color;
+  r.innerHTML = '<div class="dot"></div><div><div class="nm"></div><div class="sub"></div></div><div class="cost"></div><div class="prog"><b></b></div>';
+  r.onclick = () => {
+    if (!isUnlocked(i)) return;
+    const n = buyGen(S, i, S.buyMode);
+    if (n) { const rc = r.getBoundingClientRect(); burst(rc.left + 20, rc.top + rc.height / 2, 5, g.color); syncStars(); render(); }
+  };
+  $('genlist').appendChild(r); return r;
+});
+const isUnlocked = i => S.gens[i] > 0 || (i === 0 ? true : S.gens[i - 1] > 0 && S.allTotal >= GENS[i].cost * .4);
+
+// ---------- Rendu ----------
+let upsKey = '', supsKey = '';
+function render(force){
+  $('amount').innerHTML = fmt(S.light) + '<small>LUEUR</small>';
+  const rate = totalRate(S);
+  $('rate').textContent = fmt(rate) + ' / s  ·  toucher : ' + fmt(clickPower(S));
+  $('orb').style.transform = 'scale(' + (1 + Math.min(.35, Math.log10(S.runTotal + 1) / 115)) + ')';
+
+  // sources
+  let shownLocked = false;
+  GENS.forEach((g, i) => {
+    const r = genRows[i], un = isUnlocked(i);
+    if (!un) { r.hidden = shownLocked; shownLocked = true; r.className = 'gen locked';
+      r.children[1].children[0].textContent = '???'; r.children[1].children[1].textContent = 'Encore dans l\'ombre';
+      r.children[2].textContent = ''; r.children[3].firstChild.style.width = '0'; return; }
+    r.hidden = false;
+    const mode = S.buyMode, k = mode === 'max' ? Math.max(1, maxAfford(S, i)) : mode;
+    const cost = bulkCost(S, i, k);
+    r.className = 'gen' + (S.light >= cost ? ' can' : '');
+    r.children[1].children[0].innerHTML = g.name + '<b>' + S.gens[i] + '</b>';
+    const each = GENS[i].prod * genMult(S, i) * globalMult(S);
+    r.children[1].children[1].textContent = fmt(each) + '/s chacune · ' + (S.gens[i] ? Math.round(genRate(S, i) * globalMult(S) / Math.max(rate, 1e-9) * 100) + ' %' : '×2 tous les 25');
+    r.children[2].innerHTML = fmt(cost) + (k > 1 ? '<small>×' + k + '</small>' : '');
+    r.children[3].firstChild.style.width = (S.gens[i] % 25) / 25 * 100 + '%';
+  });
+  document.querySelectorAll('#buymode button').forEach(b => b.classList.toggle('on', String(S.buyMode) === b.dataset.m));
+
+  // savoirs
+  const avail = UPS.filter(u => !S.ups[u.id] && u.req(S) && !(u.final && S.sun)).slice(0, 12);
+  const key = avail.map(u => u.id).join();
+  if (key !== upsKey || force) {
+    upsKey = key; $('uplist').innerHTML = '';
+    avail.forEach(u => {
+      const c = document.createElement('button'); c.className = 'card' + (u.final ? ' final' : ''); c.dataset.id = u.id;
+      c.innerHTML = '<div class="t">' + u.name + '</div><div class="d">' + u.desc + '</div><div class="c">' + fmt(u.cost) + '</div>';
+      c.onclick = () => { if (buyUp(S, u)) { toast('Savoir acquis : <b>' + u.name + '</b>'); if (u.final) ending(); render(true); } };
+      $('uplist').appendChild(c);
+    });
+  }
+  let anyUp = false;
+  $('uplist').querySelectorAll('.card').forEach(c => { const u = UPS.find(x => x.id === c.dataset.id); const ok = S.light >= u.cost; c.classList.toggle('can', ok); anyUp = anyUp || ok; });
+  const nb = Object.keys(S.ups).length;
+  $('upsdone').textContent = (avail.length ? '' : 'Aucun savoir pour l\'instant. Continue de briller. ') + (nb ? nb + ' savoir' + (nb > 1 ? 's' : '') + ' acquis' : '');
+  tabDot('ups', anyUp);
+
+  // éclipse
+  const eclOpen = S.allTotal >= 1e8 || S.eclipses > 0;
+  document.querySelector('[data-t=ecl]').hidden = !eclOpen;
+  const gain = shadowGain(S);
+  $('shadows').textContent = fmt(S.shadows);
+  $('shbonus').textContent = '+' + fmt(S.shadowsTotal * 10) + ' % de lueur';
+  $('doecl').disabled = gain < 1;
+  $('eclgain').textContent = gain < 1 ? 'Atteins ' + fmt(1e9) + ' lueur dans ce cycle' : '+' + fmt(gain) + ' ombres';
+  tabDot('ecl', gain >= Math.max(1, S.shadowsTotal) || SUPS.some(s => slv(S, s.id) < s.max && S.shadows >= supCost(S, s)));
+  const sk = SUPS.map(s => slv(S, s.id)).join();
+  if (sk !== supsKey || force) { supsKey = sk; buildSups(); }
+  $('suplist').querySelectorAll('.gen').forEach((r, j) => { const s = SUPS[j]; r.classList.toggle('can', slv(S, s.id) < s.max && S.shadows >= supCost(S, s)); });
+  $('autolbl').hidden = !slv(S, 'auto'); $('autoon').checked = S.autoOn;
+
+  // échos
+  if (tab === 'echo' || force) {
+    document.querySelectorAll('.echo').forEach((d, j) => d.classList.toggle('on', !!S.echos[ECHOS[j].id]));
+    const st = [['Échos', echoCount(S) + ' / ' + ECHOS.length + '  (+' + echoCount(S) * 3 + ' %)'], ['Lueur totale', fmt(S.allTotal)], ['Ce cycle', fmt(S.runTotal)],
+      ['Touchers', fmt(S.clicks)], ['Éclipses', S.eclipses], ['Temps de jeu', dur(S.time)], ['Cycle actuel', dur(S.runTime)]];
+    $('stats').innerHTML = st.map(([a, b]) => '<span>' + a + '</span><span>' + b + '</span>').join('');
+  }
+}
+function tabDot(t, on){ document.querySelector('[data-t=' + t + ']').classList.toggle('dot', on && tab !== t); }
+function dur(s){ s = Math.floor(s); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return h ? h + ' h ' + m + ' min' : m ? m + ' min ' + (s % 60) + ' s' : s + ' s'; }
+
+function buildSups(){
+  $('suplist').innerHTML = '';
+  SUPS.forEach(s => {
+    const r = document.createElement('div'); r.className = 'gen sup';
+    const lv = slv(S, s.id), maxed = lv >= s.max;
+    r.innerHTML = '<div class="dot"></div><div><div class="nm">' + s.name + (s.max > 1 ? '<b>' + lv + '</b>' : '') + '</div><div class="sub">' + s.desc + '</div></div><div class="cost">' + (maxed ? '✓' : fmt(supCost(S, s))) + '</div>';
+    r.onclick = () => { if (buySup(S, s)) { toast('Ombre tissée : <b>' + s.name + '</b>'); render(true); } };
+    $('suplist').appendChild(r);
+  });
+}
+ECHOS.forEach(e => { const d = document.createElement('div'); d.className = 'echo';
+  d.onmouseenter = d.onclick = () => $('echoinfo').textContent = (S.echos[e.id] ? '✦ ' : '○ ') + e.name;
+  $('echogrid').appendChild(d); });
+
+$('doecl').onclick = () => {
+  const g = shadowGain(S); if (g < 1) return;
+  document.body.classList.add('eclipsing');
+  setTimeout(() => { eclipse(S); syncStars(); render(true); toast('Éclipse. <b>+' + fmt(g) + '</b> ombres.'); }, 900);
+  setTimeout(() => document.body.classList.remove('eclipsing'), 1500);
+};
+$('autoon').onchange = e => { S.autoOn = e.target.checked; };
+$('reset').onclick = () => { if (confirm('Effacer toute ta progression ? C\'est définitif.')) { localStorage.removeItem(SAVE_KEY); S = freshState(); stars.forEach(a => a.length = 0); render(true); } };
+
+function ending(){
+  document.body.classList.add('sun');
+  $('endstats').textContent = 'Temps de jeu : ' + dur(S.time) + ' · ' + S.eclipses + ' éclipses · ' + fmt(S.clicks) + ' touchers. La lueur est désormais ×10.';
+  $('modal').hidden = false;
+}
+$('closemodal').onclick = () => $('modal').hidden = true;
+if (S.sun) document.body.classList.add('sun');
+
+function updateStory(){
+  let idx = 0; STORY.forEach(([t], j) => { if (S.allTotal >= t) idx = j; });
+  if (idx !== S.story) { S.story = idx; const el = $('story'); el.style.opacity = 0; setTimeout(() => { el.textContent = STORY[idx][1]; el.style.opacity = 1; }, 400); }
+}
+
+// ---------- Boucle ----------
+let last = Date.now(), saveT = 0;
+setInterval(() => {
+  const now = Date.now(), dt = Math.min(86400, (now - last) / 1000); last = now;
+  const before = S.gens.join();
+  tick(S, dt);
+  if (S.gens.join() !== before) syncStars();
+  checkEchos(S).forEach(e => toast('Écho : <b>' + e.name + '</b>'));
+  updateStory();
+  render();
+  if ((saveT += dt) > 10) { saveT = 0; save(); }
+}, 100);
+addEventListener('beforeunload', save);
+document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
+syncStars(); render(true);
+</script>
+</body>
+</html>

@@ -26,6 +26,11 @@ body.eclipsing #veil{opacity:.92}
 #amount{font-size:clamp(38px,6vw,68px);font-weight:200;letter-spacing:.01em;text-shadow:0 0 28px rgba(255,210,122,.35);font-variant-numeric:tabular-nums}
 #amount small{font-size:.32em;color:var(--dim);margin-left:.3em;letter-spacing:.1em}
 #rate{color:var(--dim);font-size:15px;font-variant-numeric:tabular-nums}
+#left{touch-action:none}
+#weave{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;color:var(--dim);margin-top:4px}
+#weave em{color:#fff3c4;font-style:normal}
+#filbar{width:180px;height:3px;border-radius:3px;background:var(--line);overflow:hidden}
+#filbar b{display:block;height:100%;background:linear-gradient(90deg,#ffd27a,#e39bff);transition:width .3s}
 #orbwrap{position:relative;margin:28px 0;display:grid;place-items:center}
 #orb{width:170px;height:170px;border-radius:50%;position:relative;transition:transform .5s cubic-bezier(.2,.9,.3,1.4);
   background:radial-gradient(circle at 38% 35%,#fffbe8 0%,#ffe29a 22%,#ffb067 48%,#ff7b4f 68%,rgba(255,100,60,0) 72%);
@@ -134,6 +139,7 @@ body.sun #orb{background:radial-gradient(circle at 40% 38%,#fff 0%,#fff6c9 30%,#
   <section id="left">
     <div id="amount">0</div>
     <div id="rate">0 / s</div>
+    <div id="weave" hidden><div id="filbar"><b></b></div><span id="filtxt"></span></div>
     <div id="orbwrap"><button id="orb" aria-label="Toucher la lueur"></button></div>
     <div id="story"></div>
   </section>
@@ -163,7 +169,7 @@ body.sun #orb{background:radial-gradient(circle at 40% 38%,#fff 0%,#fff6c9 30%,#
         <div class="big" id="shadows">0</div>
         <div class="muted small">ombres · <span id="shbonus"></span></div>
         <button id="doecl" class="primary">Provoquer une éclipse<br><small id="eclgain"></small></button>
-        <p class="muted small">L'éclipse efface ta lueur, tes sources et tes savoirs. Chaque ombre jamais gagnée renforce toute lumière de 10 %, pour toujours.</p>
+        <p class="muted small">L'éclipse efface ta lueur, tes sources et tes savoirs. Les ombres accumulées renforcent toute lumière, pour toujours. Le ciel renaît : nouveaux astres, nouvelles constellations à tisser.</p>
       </div>
       <div id="suplist"></div>
       <label id="autolbl" hidden><input type="checkbox" id="autoon"> Automate actif</label>
@@ -222,7 +228,13 @@ UPS.push(
   {id:'c4', name:'Fusion',           desc:'Toucher +5 % de ta lueur/s',         cost:1e9,  pct:.05,   req:S=>S.runTotal>=1e8},
   {id:'c5', name:'Main stellaire',   desc:'Toucher +10 % de ta lueur/s',        cost:1e15, pct:.10,   req:S=>S.runTotal>=1e14},
   {id:'p1', name:'Prisme',           desc:'Toute la lueur ×1.5',                cost:1e4,  glob:1.5,  req:S=>S.runTotal>=3e3},
-  {id:'p2', name:'Constellation',    desc:'+10 % par type de source possédé',   cost:5e6,             req:S=>S.runTotal>=1e6},
+  {id:'p2', name:'Panorama',         desc:'+10 % par type de source possédé',   cost:5e6,             req:S=>S.runTotal>=1e6},
+  {id:'f1', name:'Fil de soie',      desc:'Réserve de fil +0.6',                cost:2e4,  fil:.6,    req:S=>S.astres.length>=3},
+  {id:'f2', name:"Fil d'argent",     desc:'Réserve de fil +0.8',                cost:5e8,  fil:.8,    req:S=>S.runTotal>=1e8},
+  {id:'f3', name:"Fil d'or",         desc:'Réserve de fil +1.2',                cost:1e15, fil:1.2,   req:S=>S.runTotal>=1e14},
+  {id:'f4', name:'Fil de comète',    desc:'Réserve de fil +1.6',                cost:1e23, fil:1.6,   req:S=>S.runTotal>=1e22},
+  {id:'w1', name:'Harmonie',         desc:'Fils entre couleurs : +50 % → +100 %', cost:1e12, req:S=>linkStats(S).cycles>=1 && S.runTotal>=1e11},
+  {id:'w2', name:'Voûte',            desc:'Chaque constellation : +50 % → +100 %',   cost:1e20, req:S=>linkStats(S).cycles>=2 && S.runTotal>=1e19},
   {id:'p3', name:'Aurore',           desc:'Toute la lueur ×2',                  cost:1e11, glob:2,    req:S=>S.runTotal>=1e10},
   {id:'p4', name:'Zénith',           desc:'Toute la lueur ×3',                  cost:1e17, glob:3,    req:S=>S.runTotal>=1e16},
   {id:'p5', name:'Firmament',        desc:'Toute la lueur ×5',                  cost:1e24, glob:5,    req:S=>S.runTotal>=1e23},
@@ -241,6 +253,7 @@ const SUPS = [
   {id:'dawn',     name:'Aube précoce',    desc:'Chaque cycle commence avec 10^(3·niv) lueur', base:8, f:6, max:6},
   {id:'memory',   name:'Souvenir',        desc:'Les savoirs survivent aux éclipses',    base:40, f:1,   max:1},
   {id:'shard',    name:"Éclat d'ombre",   desc:'Ombres gagnées ×1.5 par niveau',        base:15, f:5,   max:8},
+  {id:'weave',    name:"Fil d'ombre",     desc:'Réserve de fil +0.4 par niveau',        base:2,  f:2.5, max:6},
 ];
 
 // --- Échos (succès, +3 % chacun) ---
@@ -249,10 +262,76 @@ GENS.forEach((g, i) => [1, 50, 150].forEach(n => ECHOS.push({id:'e'+i+'_'+n, nam
 for (let e = 3; e <= 39; e += 3) ECHOS.push({id:'l'+e, name:fmt(Math.pow(10, e))+' lueur en un cycle', test:S=>S.runTotal>=Math.pow(10, e)});
 [100, 1000, 10000].forEach(n => ECHOS.push({id:'k'+n, name:n+' touchers', test:S=>S.clicks>=n}));
 [1, 3, 10, 25].forEach(n => ECHOS.push({id:'x'+n, name:n+' éclipse'+(n > 1 ? 's' : ''), test:S=>S.eclipses>=n}));
+[1, 3, 6].forEach(n => ECHOS.push({id:'o'+n, name:n+' constellation'+(n > 1 ? 's' : '')+' en même temps', test:S=>linkStats(S).cycles>=n}));
+ECHOS.push({id:'rainbow', name:'Un fil de chaque couleur', test:S=>linkStats(S).ends.every((e, i) => e > 0 || !S.gens[i]) && S.gens[9] > 0});
 
 function freshState(){
   return {light:0, runTotal:0, allTotal:0, gens:GENS.map(()=>0), ups:{}, shadows:0, shadowsTotal:0, sups:{}, echos:{},
-          clicks:0, eclipses:0, time:0, runTime:0, sun:false, autoOn:true, buyMode:1, story:-1, last:Date.now()};
+          clicks:0, eclipses:0, time:0, runTime:0, sun:false, autoOn:true, buyMode:1, story:-1, last:Date.now(),
+          astres:[], fils:[], linkVer:0};
+}
+
+// ============ Constellations ============
+// Un astre naît tous les 10 exemplaires d'une source. Coordonnées abstraites dans [-1,1]²,
+// centrées sur l'orbe. Les fils coûtent leur longueur ; les boucles fermées sont des constellations.
+const ASTRE_STEP = 25, ASTRE_MAX = 8;
+function placeAstre(S){
+  for (let t = 0; t < 200; t++) {
+    const x = Math.random() * 1.84 - .92, y = Math.random() * 1.84 - .92;
+    if (Math.hypot(x, y) < .42) continue;                       // l'orbe
+    if (Math.abs(x) < .75 && y < -.3) continue;                // le compteur
+    if (Math.abs(x) < .65 && y > .36 && y < .6) continue;      // la phrase
+    if (S.astres.every(a => Math.hypot(a.x - x, a.y - y) > .13)) return {x, y};
+  }
+  return {x:Math.random() * 1.84 - .92, y:.92};
+}
+function spawnAstres(S){
+  const counts = GENS.map(() => 0); S.astres.forEach(a => counts[a.g]++);
+  let born = 0;
+  GENS.forEach((g, i) => {
+    const want = Math.min(ASTRE_MAX, Math.floor(S.gens[i] / ASTRE_STEP));
+    while (counts[i] < want) { S.astres.push({g:i, ...placeAstre(S)}); counts[i]++; born++; }
+  });
+  if (born) S.linkVer++;
+  return born;
+}
+const filLen = (S, f) => { const a = S.astres[f[0]], b = S.astres[f[1]]; return Math.hypot(a.x - b.x, a.y - b.y); };
+const filUsed = S => S.fils.reduce((s, f) => s + filLen(S, f), 0);
+function filBudget(S){
+  let b = 1.3 + .4 * slv(S, 'weave');
+  for (const u of UPS) if (u.fil && S.ups[u.id]) b += u.fil;
+  return b;
+}
+function canTie(S, a, b){
+  if (a === b || S.fils.some(f => (f[0] === a && f[1] === b) || (f[0] === b && f[1] === a))) return false;
+  return filUsed(S) + filLen(S, [a, b]) <= filBudget(S) + 1e-9;
+}
+function tie(S, a, b){ if (!canTie(S, a, b)) return false; S.fils.push([a, b]); S.linkVer++; return true; }
+function cut(S, k){ S.fils.splice(k, 1); S.linkVer++; }
+let _ls = {ver:-1, S:null, ups:'', v:null};
+function linkStats(S){
+  const upk = (S.ups.w1 ? 1 : 0) + (S.ups.w2 ? 2 : 0);
+  if (_ls.S === S && _ls.ver === S.linkVer && _ls.ups === upk) return _ls.v;
+  const ends = GENS.map(() => 0), cross = S.ups.w1 ? 2 : 1;
+  const par = S.astres.map((_, i) => i);
+  const find = i => par[i] === i ? i : (par[i] = find(par[i]));
+  const used = new Set();
+  for (const [a, b] of S.fils) {
+    const ga = S.astres[a].g, gb = S.astres[b].g, w = ga === gb ? 1 : 2 * cross;
+    ends[ga] += w; ends[gb] += w; used.add(a); used.add(b);
+    par[find(a)] = find(b);
+  }
+  const comps = new Set([...used].map(find)).size;
+  const cycles = Math.max(0, S.fils.length - used.size + comps);
+  // un fil est dans une boucle si ses bouts restent reliés sans lui
+  const inLoop = S.fils.map((f, k) => {
+    const p = S.astres.map((_, i) => i), fd = i => p[i] === i ? i : (p[i] = fd(p[i]));
+    S.fils.forEach((g, j) => { if (j !== k) p[fd(g[0])] = fd(g[1]); });
+    return fd(f[0]) === fd(f[1]);
+  });
+  const v = {ends, cycles, inLoop, loopMult:1 + (S.ups.w2 ? 1 : .5) * cycles};
+  _ls = {ver:S.linkVer, S, ups:upk, v};
+  return v;
 }
 const slv = (S, id) => S.sups[id] || 0;
 const growth = S => 1.12 - 0.003 * slv(S, 'discount');
@@ -269,17 +348,19 @@ function buyGen(S, i, mode){
 function genMult(S, i){
   let m = Math.pow(2, Math.floor(S.gens[i] / 25));
   for (const u of UPS) if (u.gen === i && S.ups[u.id]) m *= u.mult;
-  return m;
+  return m * (1 + .25 * linkStats(S).ends[i]);
 }
+const shadowMult = S => Math.pow(1 + 0.1 * S.shadowsTotal, 0.8);
 const typesOwned = S => S.gens.filter(x => x > 0).length;
 const echoCount = S => Object.keys(S.echos).length;
 function globalMult(S){
   let m = 1;
   for (const u of UPS) if (u.glob && S.ups[u.id]) m *= u.glob;
   if (S.ups.p2) m *= 1 + 0.1 * typesOwned(S);
-  m *= 1 + 0.1 * S.shadowsTotal;
+  m *= shadowMult(S);
   m *= 1 + 0.25 * slv(S, 'echo');
   m *= 1 + 0.03 * echoCount(S);
+  m *= linkStats(S).loopMult;
   if (S.sun) m *= 10;
   return m;
 }
@@ -320,6 +401,7 @@ function eclipse(S){
   S.shadows += g; S.shadowsTotal += g; S.eclipses++;
   S.light = slv(S, 'dawn') ? Math.pow(10, 3 * slv(S, 'dawn')) : 0;
   S.runTotal = 0; S.runTime = 0; S.gens = GENS.map(() => 0);
+  S.astres = []; S.fils = []; S.linkVer++;
   if (!slv(S, 'memory')) S.ups = {};
   return g;
 }
@@ -328,6 +410,7 @@ function tick(S, dt){
   addLight(S, totalRate(S) * dt);
   S.time += dt; S.runTime += dt;
   if (slv(S, 'auto') && S.autoOn) autobuy(S);
+  return spawnAstres(S);
 }
 function checkEchos(S){ const out = []; for (const e of ECHOS) if (!S.echos[e.id] && e.test(S)) { S.echos[e.id] = 1; out.push(e); } return out; }
 /*CORE-END*/
@@ -339,6 +422,7 @@ const STORY = [
   [0,    "Il ne reste qu'une braise dans le vide. Effleure-la."],
   [40,   "Elle répond à ton contact."],
   [800,  "Des lucioles s'approchent, curieuses."],
+  [3e3,  "Toutes les 25 sources, un astre s'allume. Relie-les."],
   [1e5,  "Le noir recule d'un pas."],
   [1e7,  "Quelque part, quelqu'un lève les yeux."],
   [1e9,  "Trop de lumière appelle l'ombre."],
@@ -389,7 +473,7 @@ function orbCenter(){ const r = $('orb').getBoundingClientRect(); return {x:r.le
 function syncStars(){
   const o = orbCenter();
   GENS.forEach((g, i) => {
-    const want = Math.min(S.gens[i], 30), arr = stars[i];
+    const want = Math.min(S.gens[i], 10), arr = stars[i];
     while (arr.length < want) arr.push({sx:o.x, sy:o.y, tx:Math.random(), ty:Math.random(), t:0, r:.8 + i * .14 + Math.random() * .8, p:Math.random() * 6.3});
     if (arr.length > want) arr.length = want;
   });
@@ -406,19 +490,18 @@ function frame(now){
   const T = now / 1000;
   for (const d of dust) { cx.globalAlpha = .25 + .25 * Math.sin(T * d.s + d.p); cx.fillStyle = '#aab'; cx.fillRect(d.x * W, d.y * H, d.r, d.r); }
   stars.forEach((arr, i) => {
-    const col = GENS[i].color; let prev = null;
+    const col = GENS[i].color;
     for (const s of arr) {
       s.t = Math.min(1, s.t + dt * .7);
       const e = 1 - Math.pow(1 - s.t, 3);
       const x = s.sx + (s.tx * W - s.sx) * e, y = s.sy + (s.ty * H - s.sy) * e;
-      if (prev && s.t === 1) { cx.globalAlpha = .05; cx.strokeStyle = col; cx.beginPath(); cx.moveTo(prev.x, prev.y); cx.lineTo(x, y); cx.stroke(); }
       const tw = .6 + .4 * Math.sin(T * 1.3 + s.p);
       cx.fillStyle = col;
-      cx.globalAlpha = .12 * tw; cx.beginPath(); cx.arc(x, y, s.r * 4, 0, 6.3); cx.fill();
-      cx.globalAlpha = .9 * tw; cx.beginPath(); cx.arc(x, y, s.r, 0, 6.3); cx.fill();
-      if (s.t === 1) prev = {x, y};
+      cx.globalAlpha = .07 * tw; cx.beginPath(); cx.arc(x, y, s.r * 3, 0, 6.3); cx.fill();
+      cx.globalAlpha = .45 * tw; cx.beginPath(); cx.arc(x, y, s.r * .8, 0, 6.3); cx.fill();
     }
   });
+  drawWeave(T);
   for (let k = parts.length - 1; k >= 0; k--) {
     const p = parts[k]; p.x += p.vx; p.y += p.vy; p.vx *= .96; p.vy *= .96; p.life -= dt * 1.4;
     if (p.life <= 0) { parts.splice(k, 1); continue; }
@@ -428,6 +511,91 @@ function frame(now){
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
+
+// ---------- Tissage des constellations ----------
+let AP = [];                 // positions écran des astres (recalculées à chaque image)
+let drag = null, hover = -1, born = [];
+function skyBox(){
+  const L = $('left').getBoundingClientRect(), o = orbCenter();
+  return {o, hw:Math.min(o.x - L.left, L.right - o.x) - 26, hh:Math.min(o.y - L.top, L.bottom - o.y) - 26};
+}
+function drawWeave(T){
+  if (S.astres.length < born.length) born = [];
+  const {o, hw, hh} = skyBox(), now = performance.now();
+  AP = S.astres.map((a, i) => {
+    if (born[i] === undefined) born[i] = now;
+    const e = Math.min(1, (now - born[i]) / 1400), k = 1 - Math.pow(1 - e, 3);
+    return {x:o.x + a.x * hw * k, y:o.y + a.y * hh * k, k};
+  });
+  const ls = linkStats(S);
+  // fils
+  S.fils.forEach((f, j) => {
+    const p = AP[f[0]], q = AP[f[1]]; if (!p || !q) return;
+    const ca = GENS[S.astres[f[0]].g].color, cb = GENS[S.astres[f[1]].g].color;
+    const gr = cx.createLinearGradient(p.x, p.y, q.x, q.y); gr.addColorStop(0, ca); gr.addColorStop(1, cb);
+    cx.strokeStyle = gr;
+    if (ls.inLoop[j]) { cx.globalAlpha = .18 + .06 * Math.sin(T * 2); cx.lineWidth = 9; cx.beginPath(); cx.moveTo(p.x, p.y); cx.lineTo(q.x, q.y); cx.stroke(); }
+    cx.globalAlpha = .75; cx.lineWidth = ls.inLoop[j] ? 2.4 : 1.6;
+    cx.beginPath(); cx.moveTo(p.x, p.y); cx.lineTo(q.x, q.y); cx.stroke();
+    const u = (T * .35 + j * .37) % 1;              // perle de lumière qui circule
+    cx.globalAlpha = .9; cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(p.x + (q.x - p.x) * u, p.y + (q.y - p.y) * u, 1.6, 0, 6.3); cx.fill();
+  });
+  // fil en cours
+  if (drag) {
+    const p = AP[drag.a], tgt = hover >= 0 && hover !== drag.a ? AP[hover] : drag;
+    const ok = hover >= 0 && hover !== drag.a ? canTie(S, drag.a, hover) : true;
+    cx.globalAlpha = .8; cx.lineWidth = 1.5; cx.setLineDash([5, 6]);
+    cx.strokeStyle = ok ? '#ffffff' : '#ff6b6b';
+    cx.beginPath(); cx.moveTo(p.x, p.y); cx.lineTo(tgt.x, tgt.y); cx.stroke(); cx.setLineDash([]);
+  }
+  // astres
+  AP.forEach((p, i) => {
+    const col = GENS[S.astres[i].g].color, tw = .8 + .2 * Math.sin(T * 1.7 + i);
+    const big = i === hover || (drag && drag.a === i) ? 1.5 : 1;
+    cx.fillStyle = col;
+    cx.globalAlpha = .16 * tw; cx.beginPath(); cx.arc(p.x, p.y, 16 * big * p.k, 0, 6.3); cx.fill();
+    cx.globalAlpha = 1; cx.beginPath(); cx.arc(p.x, p.y, 4.2 * big * p.k, 0, 6.3); cx.fill();
+    cx.globalAlpha = .35; cx.strokeStyle = col; cx.lineWidth = 1; cx.beginPath(); cx.arc(p.x, p.y, 9 * big * p.k, 0, 6.3); cx.stroke();
+  });
+}
+function astreAt(x, y){
+  let best = -1, bd = 24;
+  AP.forEach((p, i) => { const d = Math.hypot(p.x - x, p.y - y); if (d < bd) { bd = d; best = i; } });
+  return best;
+}
+function filAt(x, y){
+  let best = -1, bd = 9;
+  S.fils.forEach((f, j) => {
+    const p = AP[f[0]], q = AP[f[1]]; if (!p || !q) return;
+    const dx = q.x - p.x, dy = q.y - p.y, t = Math.max(0, Math.min(1, ((x - p.x) * dx + (y - p.y) * dy) / (dx * dx + dy * dy)));
+    const d = Math.hypot(p.x + dx * t - x, p.y + dy * t - y); if (d < bd) { bd = d; best = j; }
+  });
+  return best;
+}
+$('left').addEventListener('pointerdown', e => {
+  if (e.target.id === 'orb') return;
+  const a = astreAt(e.clientX, e.clientY);
+  if (a >= 0) { drag = {a, x:e.clientX, y:e.clientY}; $('left').setPointerCapture(e.pointerId); return; }
+  const f = filAt(e.clientX, e.clientY);
+  if (f >= 0) { cut(S, f); toast('Fil coupé. Réserve rendue.'); render(); }
+});
+$('left').addEventListener('pointermove', e => {
+  hover = astreAt(e.clientX, e.clientY);
+  if (drag) { drag.x = e.clientX; drag.y = e.clientY; }
+  $('left').style.cursor = hover >= 0 ? 'grab' : filAt(e.clientX, e.clientY) >= 0 ? 'not-allowed' : '';
+});
+$('left').addEventListener('pointerup', e => {
+  if (!drag) return;
+  const b = astreAt(e.clientX, e.clientY);
+  if (b >= 0 && b !== drag.a) {
+    const before = linkStats(S).cycles;
+    if (tie(S, drag.a, b)) {
+      const p = AP[b]; burst(p.x, p.y, 10, GENS[S.astres[b].g].color);
+      if (linkStats(S).cycles > before) toast('✦ Constellation formée ! Toute la lueur <b>+' + (S.ups.w2 ? 100 : 50) + ' %</b>');
+    } else if (!S.fils.some(f => (f[0] === drag.a && f[1] === b) || (f[1] === drag.a && f[0] === b))) toast('Pas assez de fil pour cette distance.');
+  }
+  drag = null; render();
+});
 
 // ---------- Toucher ----------
 function touch(x, y){
@@ -472,7 +640,14 @@ function render(force){
   $('amount').innerHTML = fmt(S.light) + '<small>LUEUR</small>';
   const rate = totalRate(S);
   $('rate').textContent = fmt(rate) + ' / s  ·  toucher : ' + fmt(clickPower(S));
-  $('orb').style.transform = 'scale(' + (1 + Math.min(.35, Math.log10(S.runTotal + 1) / 115)) + ')';
+  const ls = linkStats(S), used = filUsed(S), bud = filBudget(S);
+  $('weave').hidden = !S.astres.length;
+  $('filbar').firstChild.style.width = Math.min(100, used / bud * 100) + '%';
+  $('filtxt').innerHTML = S.astres.length < 2 ? 'Un astre est né. Il en faut deux pour tisser.'
+    : !S.fils.length ? 'Glisse d\'un astre à l\'autre pour tendre un fil'
+    : 'Fil ' + used.toFixed(2) + ' / ' + bud.toFixed(1) + ' · ' + S.fils.length + ' fil' + (S.fils.length > 1 ? 's' : '') +
+      (ls.cycles ? ' · <em>' + ls.cycles + ' constellation' + (ls.cycles > 1 ? 's' : '') + ' ×' + fmt(ls.loopMult) + '</em>' : ' · ferme une boucle !');
+  $('orb').style.transform ='scale(' + (1 + Math.min(.35, Math.log10(S.runTotal + 1) / 115)) + ')';
 
   // sources
   let shownLocked = false;
@@ -487,7 +662,8 @@ function render(force){
     r.className = 'gen' + (S.light >= cost ? ' can' : '');
     r.children[1].children[0].innerHTML = g.name + '<b>' + S.gens[i] + '</b>';
     const each = GENS[i].prod * genMult(S, i) * globalMult(S);
-    r.children[1].children[1].textContent = fmt(each) + '/s chacune · ' + (S.gens[i] ? Math.round(genRate(S, i) * globalMult(S) / Math.max(rate, 1e-9) * 100) + ' %' : '×2 tous les 25');
+    r.children[1].children[1].textContent = fmt(each) + '/s chacune · ' + (S.gens[i] ? Math.round(genRate(S, i) * globalMult(S) / Math.max(rate, 1e-9) * 100) + ' %' : '×2 tous les 25') +
+      (ls.ends[i] ? ' · fils ×' + (1 + .25 * ls.ends[i]).toFixed(2).replace(/\.?0+$/, '') : '');
     r.children[2].innerHTML = fmt(cost) + (k > 1 ? '<small>×' + k + '</small>' : '');
     r.children[3].firstChild.style.width = (S.gens[i] % 25) / 25 * 100 + '%';
   });
@@ -516,7 +692,7 @@ function render(force){
   document.querySelector('[data-t=ecl]').hidden = !eclOpen;
   const gain = shadowGain(S);
   $('shadows').textContent = fmt(S.shadows);
-  $('shbonus').textContent = '+' + fmt(S.shadowsTotal * 10) + ' % de lueur';
+  $('shbonus').textContent = '×' + fmt(shadowMult(S)) + ' lueur';
   $('doecl').disabled = gain < 1;
   $('eclgain').textContent = gain < 1 ? 'Atteins ' + fmt(1e9) + ' lueur dans ce cycle' : '+' + fmt(gain) + ' ombres';
   tabDot('ecl', gain >= Math.max(1, S.shadowsTotal) || SUPS.some(s => slv(S, s.id) < s.max && S.shadows >= supCost(S, s)));
@@ -577,7 +753,8 @@ let last = Date.now(), saveT = 0;
 setInterval(() => {
   const now = Date.now(), dt = Math.min(86400, (now - last) / 1000); last = now;
   const before = S.gens.join();
-  tick(S, dt);
+  const born = tick(S, dt);
+  if (born && S.astres.length === born && !S.eclipses && !S.seenAstre) { S.seenAstre = 1; toast('Un <b>astre</b> est né dans le ciel. Relie les astres entre eux pour tisser des constellations.'); }
   if (S.gens.join() !== before) syncStars();
   checkEchos(S).forEach(e => toast('Écho : <b>' + e.name + '</b>'));
   updateStory();

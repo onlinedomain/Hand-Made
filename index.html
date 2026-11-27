@@ -187,20 +187,27 @@ const ITEMS = [
   plan:[['📜','Lire le cahier des charges'],['🛏️','Installer les lits'],['🚪','Placer les armoires'],['🛋️','Disposer les canapés'],['🧵','Tentures en soie'],['✨','Dorures à la feuille'],['👑','Inspection royale']]},
 ];
 const ITEM_BY = {}; ITEMS.forEach((it,i)=>{ it.idx=i; ITEM_BY[it.id]=it; });
+// Coût de revient de base ≈ 30 % du prix : matériaux bruts + fournitures de finition (vernis, quincaillerie…)
+ITEMS.forEach(it=>{
+  it.rawBase=0; it.compBase=0;
+  for (const k in it.recipe){ if (MATS[k]) it.rawBase+=it.recipe[k]*MATS[k].price; else it.compBase+=it.recipe[k]*ITEM_BY[k].baseCost; }
+  it.premium=Math.max(0, 0.3*it.price - it.rawBase - it.compBase);
+  it.baseCost=it.rawBase+it.compBase+it.premium;
+});
 
 const CITIES = [
- {name:'Bourg-les-Copeaux', type:'Village',      icon:'🏡', market:1,  goal:2e9},
- {name:'Saint-Rabot',       type:'Bourg',        icon:'🏘️', market:2,  goal:1e12},
- {name:'Clouville',         type:'Petite ville', icon:'⛪', market:4,  goal:2.5e14},
- {name:'Vissac-sur-Loire',  type:'Ville',        icon:'🏙️', market:8,  goal:3e15},
- {name:'Port-Chevron',      type:'Grande ville', icon:'⚓', market:15, goal:3e16},
- {name:'Mégapole-sur-Scie', type:'Métropole',    icon:'🌆', market:25, goal:1.5e18},
- {name:'Nova-Ébène',        type:'Mégapole',     icon:'🌃', market:40, goal:3e19},
+ {name:'Bourg-les-Copeaux', type:'Village',      icon:'🏡', market:1,  goal:6e9},
+ {name:'Saint-Rabot',       type:'Bourg',        icon:'🏘️', market:2,  goal:4e12},
+ {name:'Clouville',         type:'Petite ville', icon:'⛪', market:4,  goal:1.8e15},
+ {name:'Vissac-sur-Loire',  type:'Ville',        icon:'🏙️', market:8,  goal:7e16},
+ {name:'Port-Chevron',      type:'Grande ville', icon:'⚓', market:15, goal:8e17},
+ {name:'Mégapole-sur-Scie', type:'Métropole',    icon:'🌆', market:25, goal:3.5e19},
+ {name:'Nova-Ébène',        type:'Mégapole',     icon:'🌃', market:40, goal:5e20},
  {name:'Capitale Royale',   type:'Capitale',     icon:'🏰', market:60, goal:Infinity},
 ];
 
 // Commande finale du Palais (dernière ville)
-const PROJECT = {items:{suite:1200, dressing:2400, cuisine:4500, salle:7500, armoire:12000, canape:15000}, money:8e19};
+const PROJECT = {items:{suite:1200, dressing:2400, cuisine:4500, salle:7500, armoire:12000, canape:15000}, money:7e20};
 
 const UPGRADES = [
  {id:'gants',     icon:'🧤', name:'Gants de travail',      desc:'Clics ×2',                                   cost:40,    eff:{click:2}},
@@ -228,23 +235,23 @@ const UPGRADES = [
 const UPG_BY = {}; UPGRADES.forEach(u=>UPG_BY[u.id]=u);
 
 const LEVELED = [
- {id:'qualite', icon:'✨', name:'Finitions',    desc:'Prix de vente ×1,15',              base:500,  growth:1.9, val:1.15},
- {id:'pub',     icon:'📣', name:'Publicité',    desc:'Taille du marché ×1,2',            base:300,  growth:1.8, val:1.2},
- {id:'fidel',   icon:'🤝', name:'Fidélisation', desc:'La demande remonte ×1,12 plus vite', base:1500, growth:2.0, val:1.12},
+ {id:'qualite', icon:'✨', name:'Finitions',    desc:'Prix de vente ×1,15 (les matériaux montent aussi en gamme, un peu moins vite)', base:500,  growth:1.9, val:1.15},
+ {id:'pub',     icon:'📣', name:'Publicité',    desc:'Nouveaux clients : +20 % de clients par seconde',  base:300,  growth:1.8, val:1.2},
+ {id:'fidel',   icon:'🤝', name:'Fidélisation', desc:'Les clients reviennent : +12 % de clients par seconde', base:1500, growth:2.0, val:1.12},
 ];
 
 const PERKS = [
  {id:'mains',     icon:'🙌', name:"Mains d'or",               desc:'Clics ×5',                                         cost:2},
  {id:'stockp',    icon:'📋', name:'Carnet de fournisseurs',   desc:'Gestionnaire de stock acquis dès le départ',       cost:3},
  {id:'team',      icon:'🧑‍💼', name:'Équipe fidèle',          desc:'Commence chaque boutique avec 2 vendeurs',         cost:3},
- {id:'heritage',  icon:'💰', name:'Héritage',                 desc:'Capital de départ : 2 000 € × (n° de ville)⁴',     cost:5},
+ {id:'heritage',  icon:'💰', name:'Héritage',                 desc:'Capital de départ : +2 000 € × (n° de ville)⁴',     cost:5},
  {id:'aimant',    icon:'🧲', name:'Clé Allen aimantée',       desc:'Les clés dorées apparaissent 2× plus souvent',     cost:5},
  {id:'archives',  icon:'🗂️', name:'Plans archivés',           desc:'Les plans coûtent 75 % moins cher',                cost:6},
  {id:'secretp',   icon:'☎️', name:'Secrétaire fidèle',        desc:'Secrétaire acquise dès le départ',                 cost:8},
  {id:'renom',     icon:'📰', name:'Renommée',                 desc:'Garde 50 % de la réputation en déménageant',       cost:10},
  {id:'vip',       icon:'💎', name:'Clientèle VIP',            desc:'Récompenses des commandes ×2',                     cost:12},
- {id:'chefp',     icon:'👷', name:"Chef d'atelier de confiance", desc:"Chef d'atelier acquis dès le départ",           cost:15},
- {id:'dirp',      icon:'🎩', name:'Directeur de confiance',   desc:'Directeur général acquis dès le départ',           cost:25},
+ {id:'chefp',     icon:'👷', name:"Chef d'atelier de confiance", desc:"Chef d'atelier acquis dès le départ",           cost:20},
+ {id:'dirp',      icon:'🎩', name:'Directeur de confiance',   desc:'Directeur général acquis dès le départ',           cost:40},
 ];
 
 const CLIENTS = ['Mme Dupin','M. Lacroix','La famille Martin','Le café du coin','Mme Rossignol','L\'hôtel des Pins','M. Kowalski','La crèche Les Lutins',
@@ -270,25 +277,28 @@ const ACHIEVEMENTS = [
 ];
 
 // Paramètres d'équilibrage (calibrés par simulation pour ~18 h de jeu)
-const TUNE = {machineMax:25, machineGrowth:9, machineMult:2, hireGrowth:1.15, recov:0.04};
+const TUNE = {machineMax:25, machineGrowth:9, machineMult:2, hireGrowth:1.15,
+  demand:0.01,      // clients/s par point de marché
+  queueSecs:120,    // les clients attendent au plus ~2 min de flux
+  storeSecs:300,    // entrepôt = ~5 min de clients
+  matExp:1,         // le coût des matériaux suit la montée en gamme
+  dump:0.4};        // le soldeur rachète à 40 % du prix
 let MAX_MACHINE = TUNE.machineMax;
 function lvlMult(S,id){ const l=LEVELED.find(x=>x.id===id); return Math.pow(l.val,S.lvl[id]); }
 
 // ---------- état ----------
 function defaultState(){
-  const S = {v:1, money:0, totalEarned:0, time:0, city:0, copeaux:0, copeauxTotal:0, perks:{}, mastered:{}, ach:{},
-    stats:{crafted:0, sold:0, orders:0, failed:0, clicks:0, keys:0, moves:0, matSpent:0},
-    sellThreshold:0.5, finished:false, finishTime:0, rep:0, incomeRate:0, earnAcc:0, secAcc:0, lastSave:Date.now()};
+  const S = {v:2, money:0, totalEarned:0, time:0, city:0, copeaux:0, copeauxTotal:0, perks:{}, mastered:{}, ach:{},
+    stats:{crafted:0, sold:0, dumped:0, orders:0, failed:0, clicks:0, keys:0, moves:0, matSpent:0},
+    finished:false, finishTime:0, rep:0, incomeRate:0, earnAcc:0, secAcc:0, lastSave:Date.now()};
   newRun(S);
   return S;
 }
 function newRun(S){
   const p = S.perks;
-  S.money = p.heritage ? 2000*Math.pow(S.city+1,4) : 20;
-  if (S.city===0 && !p.heritage) S.money = 20;
   S.runEarned = 0; S.runTime = 0;
   S.lines = {};
-  for (const it of ITEMS) S.lines[it.id] = {unlocked:false, workers:0, machine:0, prog:0, stock:0, demand:1, autoSell:true, autoHire:true, blocked:null, reserve:0, made:0};
+  for (const it of ITEMS) S.lines[it.id] = {unlocked:false, workers:0, machine:0, prog:0, stock:0, queue:5, autoSell:true, autoDump:false, autoHire:true, blocked:null, reserve:0, made:0};
   S.lines.tabouret.unlocked = true;
   S.mats = {}; for (const m of MAT_IDS) S.mats[m] = 0;
   S.mats.bois = 12; S.mats.vis = 30;
@@ -307,7 +317,10 @@ function newRun(S){
   S.project = {}; for (const k in PROJECT.items) S.project[k] = 0;
   S.projectMoney = 0; S.autoProject = true;
   S.chefOn = true;
+  // capital de départ indexé sur le prix des matériaux (sinon impossible de démarrer avec le bonus des copeaux)
+  S.money = startMoney(S);
 }
+function startMoney(S){ return 20*matScale(S) + (S.perks.heritage ? 2000*Math.pow(S.city+1,4) : 0); }
 
 // ---------- multiplicateurs ----------
 const has = (S,u)=>!!S.upg[u];
@@ -319,15 +332,28 @@ function priceMult(S){ return upgMult(S,'price')*lvlMult(S,'qualite')*repMult(S)
 function speedMult(S){ return upgMult(S,'speed')*copeauxMult(S)*(S.frenzy.left>0?S.frenzy.mult:1); }
 function machineMult(S,it){ return Math.pow(TUNE.machineMult,S.lines[it.id].machine); }
 function lineRate(S,it){ const L=S.lines[it.id]; return L.workers*machineMult(S,it)*speedMult(S)/it.time; }
-function marketSize(S,it){ return it.market*CITIES[S.city].market*lvlMult(S,'pub'); }
-function recov(S){ return TUNE.recov*lvlMult(S,'fidel'); }
-function stockCap(S,it){ const L=S.lines[it.id]; return Math.max(25, L.reserve + lineRate(S,it)*60); }
-function itemPrice(S,it,d){ return it.price*priceMult(S)*(d==null?S.lines[it.id].demand:d); }
+// clients par seconde qui viennent acheter ce meuble
+function demandRate(S,it){ return it.market*CITIES[S.city].market*TUNE.demand*lvlMult(S,'pub')*lvlMult(S,'fidel'); }
+function queueMax(S,it){ return Math.max(5, demandRate(S,it)*TUNE.queueSecs); }
+// capacité de l'entrepôt pour ce meuble (hors stock réservé aux autres lignes / commandes)
+function stockCap(S,it){ return Math.max(50, Math.ceil(demandRate(S,it)*TUNE.storeSecs)); }
+function freeStock(S,it){ const L=S.lines[it.id]; return Math.max(0, L.stock-L.reserve); }
+function itemPrice(S,it){ return it.price*priceMult(S); }
+function dumpPrice(S,it){ return itemPrice(S,it)*TUNE.dump; }
 function sellCap(S){ return S.sellers*0.5*upgMult(S,'seller')*copeauxMult(S); }
 function clickPower(S){ return upgMult(S,'click')*(S.perks.mains?5:1)*copeauxMult(S); }
-function matPrice(S,m){ return MATS[m].price*upgMult(S,'mat'); }
+// les matériaux montent en gamme avec tes meubles ; les contrats fournisseurs les font baisser
+function matScale(S){ return upgMult(S,'mat')*Math.pow(priceMult(S),TUNE.matExp); }
+function matPrice(S,m){ return MATS[m].price*matScale(S); }
+function premiumCost(S,it){ return it.premium*matScale(S); }
 function autoFee(S){ return has(S,'grossiste')?0:0.15; }
 function autoOn(S,m){ return has(S,'stock') && S.autoBuy[m]; }
+// coût de revient d'une unité (matériaux au prix actuel + fournitures + composants)
+function unitCost(S,it){
+  let c=premiumCost(S,it);
+  for (const k in it.recipe) c += it.recipe[k]*(MATS[k] ? matPrice(S,k)*(autoOn(S,k)?1+autoFee(S):1) : unitCost(S,ITEM_BY[k]));
+  return c;
+}
 function hireCost(S,it,n){ n=n==null?S.lines[it.id].workers:n; return it.price*2*Math.pow(TUNE.hireGrowth,n); }
 function machineCost(S,it){ return it.price*40*Math.pow(TUNE.machineGrowth,S.lines[it.id].machine); }
 function unlockCost(S,it){ return it.idx===0?0:it.price*25*(S.perks.archives?0.25:1); }
@@ -345,8 +371,8 @@ function craftable(S,it,want){
   let n = want;
   for (const k in it.recipe){ if (!(MATS[k] && autoOn(S,k))) n = Math.min(n, Math.floor(haveOf(S,k)/it.recipe[k])); }
   if (n<=0) return 0;
-  const fee = 1+autoFee(S);
-  const cost = x=>{ let c=0; for (const k in it.recipe) if (MATS[k] && autoOn(S,k)) c += Math.max(0, x*it.recipe[k]-S.mats[k])*matPrice(S,k)*fee; return c; };
+  const fee = 1+autoFee(S), prem = premiumCost(S,it);
+  const cost = x=>{ let c=x*prem; for (const k in it.recipe) if (MATS[k] && autoOn(S,k)) c += Math.max(0, x*it.recipe[k]-S.mats[k])*matPrice(S,k)*fee; return c; };
   if (cost(n)<=S.money) return n;
   let lo=0, hi=n;
   while (lo<hi){ const mid=Math.ceil((lo+hi)/2); if (cost(mid)<=S.money) lo=mid; else hi=mid-1; }
@@ -354,6 +380,7 @@ function craftable(S,it,want){
 }
 function consume(S,it,n){
   const fee = 1+autoFee(S);
+  const p = premiumCost(S,it)*n; S.money-=p; S.stats.matSpent+=p;
   for (const k in it.recipe){
     const need = it.recipe[k]*n;
     if (MATS[k]){
@@ -363,6 +390,7 @@ function consume(S,it,n){
   }
 }
 function missing(S,it){
+  if (S.money < premiumCost(S,it)) return 'argent';
   for (const k in it.recipe){
     const need=it.recipe[k];
     if (haveOf(S,k)>=need) continue;
@@ -373,12 +401,17 @@ function missing(S,it){
 }
 function produce(S,it,add){
   const L=S.lines[it.id];
+  // l'entrepôt est une vraie limite : on ne dépasse jamais la capacité
+  const room = Math.floor(stockCap(S,it) + L.reserve - L.stock);
+  if (room<1){ L.prog=Math.min(L.prog+add,0.9999); L.blocked='plein'; return 0; }
   L.prog += add;
-  const want = Math.floor(L.prog);
+  const want = Math.min(Math.floor(L.prog), room);
   if (want<=0){ L.blocked = L.prog>0.999 ? missing(S,it) : null; return 0; }
   const n = craftable(S,it,want);
   if (n>0){ consume(S,it,n); L.stock+=n; L.made+=n; S.stats.crafted+=n; L.prog-=n; }
-  if (n<want){ L.prog=Math.min(L.prog,0.9999); L.blocked=missing(S,it); } else L.blocked=null;
+  if (n<want){ L.prog=Math.min(L.prog,0.9999); L.blocked=missing(S,it); }
+  else if (n===room && L.prog>=1){ L.prog=0.9999; L.blocked='plein'; }
+  else L.blocked=null;
   return n;
 }
 function clickLine(S,id){
@@ -388,21 +421,25 @@ function clickLine(S,id){
 }
 
 // ---------- ventes ----------
-function sellBatch(S,it,maxN,th){
+// vente au prix plein, une unité par client présent
+function sellBatch(S,it,maxN){
   const L=S.lines[it.id];
-  maxN=Math.floor(Math.min(maxN,L.stock));
-  if (maxN<1) return {n:0,rev:0};
-  const M=marketSize(S,it);
-  const nThr = L.demand>=th ? Math.floor((L.demand-th)*M)+1 : 0;
-  const n=Math.min(maxN,nThr);
-  if (n<=0) return {n:0,rev:0};
-  const P=it.price*priceMult(S);
-  const rev=Math.max(0,P*(n*L.demand - n*(n-1)/(2*M)));
-  L.demand=Math.max(0.05, L.demand-n/M);
-  L.stock-=n; earn(S,rev); S.stats.sold+=n;
+  const n=Math.floor(Math.min(maxN,L.stock,L.queue));
+  if (n<1) return {n:0,rev:0};
+  const rev=n*itemPrice(S,it);
+  L.queue-=n; L.stock-=n; earn(S,rev); S.stats.sold+=n;
   return {n,rev};
 }
-function manualSell(S,id,n){ return sellBatch(S,ITEM_BY[id],n,0.06); }
+function manualSell(S,id,n){ return sellBatch(S,ITEM_BY[id],n); }
+// le soldeur rachète n'importe quelle quantité, mais à 40 % du prix
+function dumpSell(S,id,n){
+  const it=ITEM_BY[id], L=S.lines[id];
+  n=Math.floor(Math.min(n, L.stock-L.reserve));
+  if (n<1) return {n:0,rev:0};
+  const rev=n*dumpPrice(S,it);
+  L.stock-=n; earn(S,rev); S.stats.dumped+=n;
+  return {n,rev};
+}
 
 function computeReserves(S){
   for (const it of ITEMS) S.lines[it.id].reserve=0;
@@ -424,11 +461,11 @@ function autoSell(S,dt){
                   .sort((a,b)=>itemPrice(S,b)-itemPrice(S,a));
   let leftover=false;
   for (const it of list){
-    if (avail<=0){ leftover=true; break; }
     const L=S.lines[it.id];
-    const {n}=sellBatch(S,it,Math.min(avail,L.stock-L.reserve),S.sellThreshold);
+    if (avail<=0){ if (L.queue>=1) leftover=true; continue; }
+    const {n}=sellBatch(S,it,Math.min(avail,L.stock-L.reserve));
     avail-=n;
-    if (avail<=0 && L.stock-L.reserve>=1 && L.demand>=S.sellThreshold) leftover=true;
+    if (avail<=0 && L.stock-L.reserve>=1 && L.queue>=1) leftover=true;
   }
   S.sellAcc-=(start-avail);
   S.sellSat = S.sellSat*0.9 + (leftover?0.1:0);
@@ -441,9 +478,8 @@ function genOrder(S){
   const pool=cands.slice(-4);
   const it=pool[Math.floor(Math.random()*pool.length)];
   const r=lineRate(S,it);
-  // taille liée au marché (pas à la production) pour ne pas court-circuiter l'économie
-  const M=marketSize(S,it);
-  let qty=Math.max(1,Math.round(M*(0.08+Math.random()*0.22)));
+  // taille liée au flux de clients (pas à la production) pour ne pas court-circuiter l'économie
+  let qty=Math.max(1,Math.round(demandRate(S,it)*(20+Math.random()*55)));
   if (r>0.02) qty=Math.min(qty, Math.max(1,Math.round(r*(60+Math.random()*60))));
   else qty=Math.min(qty, 1+Math.floor(Math.random()*3));
   const limit = r>0.02 ? Math.min(300,Math.max(60,qty/r*2.2+30)) : Math.min(300,it.time*qty*3/clickPower(S)+60);
@@ -498,8 +534,9 @@ function lineNeeds(S,it){
   if (L.reserve>0 && L.stock<L.reserve) return true;
   if (S.city===CITIES.length-1 && S.autoProject && projectNeed(S,it.id)>0) return true;
   if (S.orders.some(o=>o.item===it.id && o.qty>L.stock)) return true;
-  const surplus=L.stock-L.reserve;
-  return L.autoSell && L.demand>0.72 && surplus < Math.max(5,lineRate(S,it)*10);
+  // des clients attendent et le stock ne suffit pas : la production est trop faible
+  const free=L.stock-L.reserve;
+  return L.autoSell && L.queue > queueMax(S,it)*0.25 && free < L.queue && lineRate(S,it) < demandRate(S,it)*1.1;
 }
 function chefAct(S,budgetFrac){
   const budget=S.money*budgetFrac;
@@ -529,12 +566,11 @@ function directorAct(S,frac){
 function tick(S,dt){
   S.time+=dt; S.runTime+=dt;
   if (S.frenzy.left>0) S.frenzy.left-=dt;
-  const r=recov(S), f=Math.exp(-r*dt);
-  for (const it of ITEMS){ const L=S.lines[it.id]; if (L.demand<1) L.demand=1-(1-L.demand)*f; }
+  // arrivée des clients (la file ne dépasse pas ~2 min d'attente)
+  for (const it of ITEMS){ const L=S.lines[it.id]; if (!cityAvailable(S,it)) continue; const q=queueMax(S,it); if (L.queue<q) L.queue=Math.min(q, L.queue+demandRate(S,it)*dt); }
   for (const it of ITEMS){
     const L=S.lines[it.id];
     if (!lineActive(S,it) || L.workers<=0) continue;
-    if (L.stock>=stockCap(S,it)) { L.blocked='plein'; continue; }
     produce(S,it,lineRate(S,it)*dt);
   }
   computeReserves(S);
@@ -543,12 +579,17 @@ function tick(S,dt){
   }
   tickOrders(S,dt);
   autoSell(S,dt);
+  // soldeur automatique : ne garde que la moitié de l'entrepôt quand il déborde
+  for (const it of ITEMS){ const L=S.lines[it.id]; if (L.autoDump && freeStock(S,it)>=stockCap(S,it)*0.9) dumpSell(S,it.id, freeStock(S,it)-Math.floor(stockCap(S,it)*0.5)); }
   S.secAcc+=dt;
   if (S.secAcc>=1){
     S.incomeRate = S.incomeRate*0.85 + (S.earnAcc/S.secAcc)*0.15;
     S.earnAcc=0; S.secAcc=0;
     // filet de sécurité : jamais bloqué sans argent ni stock
-    if (S.money<5 && ITEMS.every(it=>S.lines[it.id].stock-S.lines[it.id].reserve<1)) { S.money=10; if (S.onEvent) S.onEvent('loan'); }
+    const loan=3*unitCost(S,ITEMS[0]);
+    const broke = S.money<unitCost(S,ITEMS[0]);
+    const stuck = ITEMS.every(it=>S.lines[it.id].stock-S.lines[it.id].reserve<1) || S.incomeRate<unitCost(S,ITEMS[0])*0.02;
+    if (broke && stuck) { S.money+=loan; if (S.onEvent) S.onEvent('loan',loan); }
     if (has(S,'chef') && S.chefOn) chefAct(S,0.1);
     if (has(S,'directeur') && S.dirOn) directorAct(S,0.25);
     if (S.city===CITIES.length-1 && S.autoProject && !S.finished && Object.keys(PROJECT.items).every(k=>projectNeed(S,k)<=0)) projectPay(S,S.money*0.02);
@@ -561,13 +602,26 @@ function goldenReward(S){
   S.stats.keys++;
   const roll=Math.random();
   if (roll<0.4){ const g=Math.max(50, S.incomeRate*120); earn(S,g); return {type:'cash', amount:g}; }
-  if (roll<0.7){ for (const it of ITEMS) S.lines[it.id].demand=Math.max(S.lines[it.id].demand,1.6); return {type:'rush'}; }
+  if (roll<0.7){ for (const it of ITEMS) S.lines[it.id].queue=Math.max(S.lines[it.id].queue, queueMax(S,it)*2); return {type:'rush'}; }
   S.frenzy={left:40, mult:7}; return {type:'frenzy'};
+}
+
+// ---------- migration des anciennes sauvegardes ----------
+// v1 → v2 : la « demande en % » devient une file de clients ; tout le reste est conservé
+function migrate(S){
+  const from=S.v||1;
+  if (from<2){
+    for (const it of ITEMS){ const L=S.lines[it.id]; delete L.demand; L.queue=queueMax(S,it); if (L.autoDump==null) L.autoDump=false; }
+    delete S.sellThreshold;
+    if (S.stats.dumped==null) S.stats.dumped=0;
+    S.v=2;
+  }
+  return from;
 }
 
 const CORE = {TUNE,setMaxMachine:v=>{MAX_MACHINE=v;},MATS,MAT_IDS,ITEMS,ITEM_BY,CITIES,PROJECT,UPGRADES,LEVELED,PERKS,ACHIEVEMENTS,defaultState,newRun,tick,clickLine,manualSell,
   hire,buyMachine,unlockLine,master,hireSeller,buyUpgrade,buyLevel,buyMat,buyPerk,canMove,moveGain,doMove,projectDeliver,projectPay,projectNeed,
-  chefAct,lineRate,marketSize,priceMult,hireCost,machineCost,unlockCost,sellerCost,lvlCost,lineActive,cityAvailable,sellCap,recov,itemPrice};
+  chefAct,lineRate,demandRate,queueMax,stockCap,unitCost,dumpSell,priceMult,hireCost,machineCost,unlockCost,sellerCost,lvlCost,lineActive,cityAvailable,sellCap,itemPrice,migrate};
 </script>
 
 <!-- ===================================================== -->
@@ -596,8 +650,19 @@ function ingName(k){ return MATS[k]? MATS[k].icon+' '+MATS[k].name : ITEM_BY[k].
 
 // ---------- sauvegarde ----------
 function mergeDeep(base,src){ for (const k in src){ if (src[k] && typeof src[k]==='object' && !Array.isArray(src[k]) && base[k] && typeof base[k]==='object') mergeDeep(base[k],src[k]); else base[k]=src[k]; } return base; }
+let migratedFrom=null;
 function load(){
-  try{ const raw=localStorage.getItem(SAVE_KEY); if(!raw) return null; return mergeDeep(defaultState(), JSON.parse(raw)); }catch(e){ return null; }
+  try{
+    const raw=localStorage.getItem(SAVE_KEY); if(!raw) return null;
+    const data=JSON.parse(raw);
+    const v=data.v||1;
+    // copie de secours avant toute migration, au cas où
+    if (v<2) localStorage.setItem(SAVE_KEY+'-backup-v'+v, raw);
+    const st=mergeDeep(defaultState(), data);
+    st.v=v; migrate(st);
+    if (v<2) migratedFrom=v;
+    return st;
+  }catch(e){ console.error('Chargement de la sauvegarde impossible', e); return null; }
 }
 function save(){ try{ S.lastSave=Date.now(); const o=Object.assign({},S); delete o.onEvent; localStorage.setItem(SAVE_KEY, JSON.stringify(o)); }catch(e){} }
 
@@ -623,7 +688,7 @@ function onEvent(type,o){
   else if (type==='orderFail') toast(`😞 ${esc(o.client)} est parti·e sans sa commande. Réputation −2`,'bad');
   else if (type==='ach') toast(`🏆 Succès : <b>${o.icon} ${o.name}</b> (+2 % prix)`,'gold');
   else if (type==='finish') setTimeout(showEnding,300);
-  else if (type==='loan') toast('🏦 La banque t\'avance 10 € pour racheter des matériaux.','');
+  else if (type==='loan') toast(`🏦 La banque t'avance ${eur(o)} pour racheter des matériaux.`,'');
 }
 
 // ---------- système de liaisons ----------
@@ -636,12 +701,12 @@ function BAR(fn,cls){ return `<div class="bar ${cls||''}"><div id="${B(el=>{cons
 
 const views=[
   {el:'#tabs', key:()=>tab+'|'+(canMove(S)?1:0)+'|'+S.city, build:buildTabs},
-  {el:'#side', key:()=>[S.city, has(S,'stock'), S.sellers>0, usedMats().join(), MAT_IDS.map(m=>S.autoBuy[m]?1:0).join(''), S.sellThreshold].join('|'), build:buildSide},
+  {el:'#side', key:()=>[S.city, has(S,'stock'), S.sellers>0, usedMats().join(), MAT_IDS.map(m=>S.autoBuy[m]?1:0).join('')].join('|'), build:buildSide},
   {el:'#orders', key:()=>S.orders.map(o=>o.id).join(',')+'|'+has(S,'secretaire'), build:buildOrders},
   {el:'#main', key:mainKey, build:buildMain},
 ];
 function mainKey(){
-  if (tab==='atelier') return 'a|'+S.city+'|'+ITEMS.map(it=>(S.lines[it.id].unlocked?1:0)+''+(S.mastered[it.id]?1:0)+(S.lines[it.id].autoSell?1:0)+(S.lines[it.id].autoHire?1:0)).join('')+'|'+has(S,'chef')+'|'+S.sellers;
+  if (tab==='atelier') return 'a|'+S.city+'|'+ITEMS.map(it=>(S.lines[it.id].unlocked?1:0)+''+(S.mastered[it.id]?1:0)+(S.lines[it.id].autoSell?1:0)+(S.lines[it.id].autoHire?1:0)+(S.lines[it.id].autoDump?1:0)).join('')+'|'+has(S,'chef')+'|'+(S.sellers>0)+'|'+has(S,'stock');
   if (tab==='upg') return 'u|'+Object.keys(S.upg).join()+'|'+nextUpgrades().map(u=>u.id).join()+'|'+S.chefOn+'|'+S.dirOn;
   if (tab==='ville') return 'v|'+S.city+'|'+Object.keys(S.perks).join()+'|'+S.autoProject+'|'+S.finished;
   if (tab==='stats') return 's|'+Object.keys(S.ach).length;
@@ -668,11 +733,13 @@ function tip(){
   const L=S.lines.tabouret;
   if (!S.mastered.tabouret) return 'Bienvenue ! Ouvre le plan du tabouret et monte ton premier prototype.';
   if (S.stats.crafted<4 && L.workers===0) return 'Clique sur « Monter » pour fabriquer des tabourets (il faut du bois et des vis).';
-  if (S.stats.sold<1) return 'Vends un tabouret ! Plus la demande est haute, meilleur est le prix.';
+  if (S.stats.sold<1) return 'Vends un tabouret à un client qui attend ! Chaque meuble a sa propre file de clients.';
   if (L.workers<1) return 'Embauche un monteur : il fabriquera des tabourets tout seul.';
   if (S.sellers<1) return 'Embauche un vendeur (panneau Vente) pour vendre automatiquement.';
   if (!has(S,'stock')) return 'Achète le « Gestionnaire de stock » (Améliorations) : il commandera bois et vis pour toi.';
-  if (!S.lines.etagere.unlocked) return 'Chaque marché sature : quand la demande baisse, le prix aussi. Achète le plan de l\'étagère pour diversifier.';
+  if (!S.lines.etagere.unlocked && lineRate(S,ITEM_BY.tabouret)>=demandRate(S,ITEM_BY.tabouret)*0.8) return 'Tu fabriques presque autant de tabourets qu\'il n\'y a de clients. Achète le plan de l\'étagère pour toucher de nouveaux clients.';
+  const over=ITEMS.find(it=>lineActive(S,it) && S.lines[it.id].blocked==='plein' && !S.lines[it.id].autoDump);
+  if (over) return `Entrepôt plein pour ${over.name.toLowerCase()} : tu produis plus que la demande. Vends au soldeur, monte la Publicité, ou réaffecte tes efforts sur un autre meuble.`;
   if (canMove(S)) return 'Objectif atteint : tu peux déménager dans une ville plus grande (onglet Ville) pour gagner des Copeaux d\'Or !';
   if (!has(S,'chef') && S.runEarned>20000) return 'Vise le « Chef d\'atelier » : il embauche monteurs, machines et vendeurs tout seul.';
   if (S.city===0 && S.stats.moves===0 && S.runEarned>5000) return `Objectif du village : gagner ${eur(CITIES[0].goal)} pour déménager (onglet Ville).`;
@@ -698,12 +765,8 @@ function buildSide(){
   h+=`</div>`;
   h+=`<div class="panel"><h3>🧑‍💼 Vente</h3>
     <div class="row between"><span>Vendeurs : <b>${T(()=>S.sellers)}</b> · ${T(()=>fmt(sellCap(S)))} ventes/s</span>${BTN('Embaucher '+H(()=>eur(sellerCost(S))),'hireSeller','',()=>S.money<sellerCost(S),'small')}</div>`;
-  if (S.sellers>0){
-    h+=`<div class="sep"></div><div class="muted" style="font-size:12px">Les vendeurs ne vendent que si la demande est ≥ au seuil (50 % = revenu max à long terme).</div>
-      <div class="row between"><span>Seuil de demande</span><b>${T(()=>pct(S.sellThreshold))}</b></div>
-      <input type="range" min="10" max="100" step="5" value="${Math.round(S.sellThreshold*100)}" id="thr">
-      ${H(()=>S.sellSat>0.4?'<div class="warn">Les vendeurs sont débordés : embauches-en d\'autres !</div>':'')}`;
-  }
+  h+=`<div class="sep"></div><div class="muted" style="font-size:12px">Chaque meuble a sa file de <b>clients en attente</b> : ils paient le prix plein. Les vendeurs servent d'abord les meubles les plus chers. Le surplus peut partir chez le <b>soldeur</b> (${Math.round(TUNE.dump*100)} % du prix, sans limite).</div>
+    ${H(()=>S.sellSat>0.4?'<div class="warn">Des clients attendent mais tes vendeurs sont débordés : embauches-en d\'autres !</div>':'')}`;
   h+=`</div>`;
   return h;
 }
@@ -754,9 +817,10 @@ function buildAtelier(){
     const chef=has(S,'chef');
     h+=`<div class="card">
       <div class="row between"><div class="title"><span class="ic">${it.icon}</span>${it.name}</div><div style="text-align:right"><div class="big-num">${T(()=>fmt(L.stock))}</div><div class="muted" style="font-size:11px">en stock${H(()=>L.reserve>0?' · '+fmt(L.reserve)+' réservés':'')}</div></div></div>
-      <div class="chips">${Object.entries(it.recipe).map(([k,q])=>`<span class="chip" id="${B(el=>{const miss=haveOf(S,k)<q && !(MATS[k]&&autoOn(S,k)); el.classList.toggle('miss',miss);})}">${q} ${ingName(k)}</span>`).join('')}</div>
+      <div class="chips">${Object.entries(it.recipe).map(([k,q])=>`<span class="chip" id="${B(el=>{const miss=haveOf(S,k)<q && !(MATS[k]&&autoOn(S,k)); el.classList.toggle('miss',miss);})}">${q} ${ingName(k)}</span>`).join('')}${it.premium>0?`<span class="chip" title="Vernis, quincaillerie, tissus de finition… payés à chaque fabrication">🎨 Finitions ${T(()=>eur(premiumCost(S,it)))}</span>`:''}</div>
+      <div class="row between" style="font-size:12px"><span>Coût de revient : <b>${T(()=>eur(unitCost(S,it)))}</b></span><span>Marge : ${H(()=>{const m=1-unitCost(S,it)/itemPrice(S,it); return `<b class="${m>0.15?'price-up':'price-down'}">${Math.round(m*100)} %</b>`;})}</span></div>
       <div class="row" style="gap:8px">${BTN('🔨 Monter','craft',it.id,null,'')}<div style="flex:1">${BAR(()=>L.prog)}</div></div>
-      <div class="warn">${H(()=>!L.blocked?'': L.blocked==='plein'?'📦 Entrepôt plein : la production attend que tu vendes' : L.blocked==='argent'?'⚠️ Pas assez d\'argent pour les matériaux':'⚠️ Manque : '+ingName(L.blocked))}</div>
+      <div class="warn">${H(()=>!L.blocked?'': L.blocked==='plein'?'📦 Entrepôt plein : la production est en pause' : L.blocked==='argent'?'⚠️ Pas assez d\'argent pour les matériaux':'⚠️ Manque : '+ingName(L.blocked))}</div>
       <div class="kv">
         <span class="lbl">Monteurs</span><span><b>${T(()=>L.workers)}</b> · ${T(()=>fmt(lineRate(S,it)*60))}/min</span>
         <span class="row">${BTN('+1 '+H(()=>eur(hireCost(S,it))),'hire',it.id,()=>S.money<hireCost(S,it),'small')}${BTN('+10','hire10',it.id,()=>S.money<hireCost(S,it),'small ghost')}</span>
@@ -764,11 +828,18 @@ function buildAtelier(){
         <span>${BTN(H(()=>L.machine>=MAX_MACHINE?'Max':'⚙️ '+eur(machineCost(S,it))),'machine',it.id,()=>L.machine>=MAX_MACHINE||S.money<machineCost(S,it),'small')}</span>
       </div>
       <div class="sep"></div>
-      <div class="row between"><span>Prix : <b>${T(()=>eur(itemPrice(S,it)))}</b></span><span class="muted">Demande ${T(()=>pct(L.demand))}</span></div>
-      ${BAR(()=>L.demand/1.6,'demand')}
-      <div class="row" style="margin-top:6px">${BTN('Vendre 1','sell',it.id+':1',()=>L.stock<1,'small')}${BTN('Vendre 10','sell',it.id+':10',()=>L.stock<1,'small ghost')}${BTN('Tout','sell',it.id+':1e15',()=>L.stock<1,'small ghost')}
-        <span style="flex:1"></span>
-        ${S.sellers>0?`<button class="small ${L.autoSell?'on':'off'}" data-act="autoSell" data-id="${it.id}" title="Les vendeurs vendent ce meuble">Vente auto ${L.autoSell?'✓':'✗'}</button>`:''}
+      <div class="row between"><span>Prix : <b>${T(()=>eur(itemPrice(S,it)))}</b></span><span class="muted">Production ${T(()=>fmt(lineRate(S,it)*60))}/min · Clients ${T(()=>fmt(demandRate(S,it)*60))}/min</span></div>
+      <div class="row between" style="font-size:12px;margin-top:4px"><span>🧍 Clients en attente</span><span>${T(()=>fmt(Math.floor(L.queue))+' / '+fmt(Math.floor(queueMax(S,it))))}</span></div>
+      ${BAR(()=>L.queue/queueMax(S,it),'demand')}
+      <div class="row between" style="font-size:12px;margin-top:4px"><span>📦 Entrepôt</span><span>${T(()=>fmt(Math.max(0,L.stock-L.reserve))+' / '+fmt(stockCap(S,it)))}</span></div>
+      ${BAR(()=>Math.max(0,L.stock-L.reserve)/stockCap(S,it),'time')}
+      ${H(()=>lineRate(S,it)>demandRate(S,it)*1.15 && L.autoSell?'<div class="muted" style="font-size:11px">ℹ️ Tu produis plus que la demande : le surplus va s\'accumuler.</div>':'')}
+      <div class="row" style="margin-top:6px">${BTN('Vendre 1','sell',it.id+':1',()=>L.stock<1||L.queue<1,'small')}${BTN('Servir tous','sell',it.id+':1e15',()=>L.stock<1||L.queue<1,'small ghost')}
+        ${BTN('🏷️ Soldeur ×10 '+H(()=>'('+eur(dumpPrice(S,it))+'/u)'),'dump',it.id+':10',()=>L.stock-L.reserve<1,'small ghost')}${BTN('Tout solder','dump',it.id+':1e15',()=>L.stock-L.reserve<1,'small ghost')}
+      </div>
+      <div class="row" style="margin-top:6px">
+        ${S.sellers>0?`<button class="small ${L.autoSell?'on':'off'}" data-act="autoSell" data-id="${it.id}" title="Les vendeurs servent les clients de ce meuble">Vente auto ${L.autoSell?'✓':'✗'}</button>`:''}
+        <button class="small ${L.autoDump?'on':'off'}" data-act="autoDump" data-id="${it.id}" title="Quand l'entrepôt est plein, le surplus part chez le soldeur à ${Math.round(TUNE.dump*100)} % du prix">Soldeur auto ${L.autoDump?'✓':'✗'}</button>
         ${chef?`<button class="small ${L.autoHire?'on':'off'}" data-act="autoHire" data-id="${it.id}" title="Le chef d'atelier gère cette ligne">Chef ${L.autoHire?'✓':'✗'}</button>`:''}
       </div>
     </div>`;
@@ -837,6 +908,7 @@ function buildStats(){
    <span class="lbl">Argent gagné (total)</span>${T(()=>eur(S.totalEarned))}
    <span class="lbl">Meubles fabriqués</span>${T(()=>fmt(S.stats.crafted))}
    <span class="lbl">Meubles vendus</span>${T(()=>fmt(S.stats.sold))}
+   <span class="lbl">Meubles soldés</span>${T(()=>fmt(S.stats.dumped||0))}
    <span class="lbl">Commandes livrées / ratées</span>${T(()=>S.stats.orders+' / '+S.stats.failed)}
    <span class="lbl">Dépensé en matériaux</span>${T(()=>eur(S.stats.matSpent))}
    <span class="lbl">Clics</span>${T(()=>fmt(S.stats.clicks))}
@@ -857,7 +929,8 @@ function buildOpt(){
     <ul class="muted">
       <li>Chaque nouveau meuble se monte d'abord à la main en suivant son <b>plan</b>. Ensuite tu le maîtrises pour toujours.</li>
       <li>Les <b>monteurs</b> fabriquent en continu, les <b>machines</b> doublent leur vitesse.</li>
-      <li>Chaque meuble a sa <b>demande</b> : vendre la fait baisser (et le prix avec), elle remonte avec le temps. Diversifie !</li>
+      <li>Chaque meuble a sa <b>file de clients</b> qui arrivent à un certain rythme et paient le prix plein. Produire plus vite que les clients n'arrivent remplit l'entrepôt : diversifie, fais de la Publicité, ou envoie le surplus au <b>soldeur</b> (40 % du prix).</li>
+      <li>Surveille la <b>marge</b> : les matériaux montent en gamme avec tes meubles. Les contrats fournisseurs les font baisser.</li>
       <li>Automatise : <b>Gestionnaire de stock</b> (matériaux), <b>vendeurs</b> (ventes), <b>secrétaire</b> (commandes), <b>chef d'atelier</b> (embauches).</li>
       <li>Attrape les <b>🔑 clés Allen dorées</b> qui apparaissent parfois : bonus surprise !</li>
       <li>Déménage de ville en ville jusqu'à la Capitale et meuble le <b>Palais royal</b> pour finir le jeu (~18 h).</li>
@@ -925,7 +998,7 @@ function clickGolden(e){
   $('#golden').style.display='none'; goldenLeft=0;
   const r=goldenReward(S);
   if (r.type==='cash') toast(`🔑 Clé Allen dorée ! Un collectionneur t'achète des plans : <b>+${eur(r.amount)}</b>`,'gold');
-  else if (r.type==='rush') toast('🔑 Clé Allen dorée ! <b>Ruée des clients</b> : demande à 160 % sur tous les meubles.','gold');
+  else if (r.type==='rush') toast('🔑 Clé Allen dorée ! <b>Ruée des clients</b> : files d\'attente doublées sur tous les meubles.','gold');
   else toast('🔑 Clé Allen dorée ! <b>Frénésie de montage</b> : vitesse ×7 pendant 40 s.','gold');
 }
 
@@ -937,6 +1010,8 @@ const ACTIONS={
   hire:id=>hire(S,id,1), hire10:id=>hire(S,id,10), machine:id=>buyMachine(S,id),
   unlock:id=>{ if (unlockLine(S,id)) openPlan(id); },
   plan:id=>openPlan(id), planStep:i=>planStep(+i), closeModal,
+  dump:(arg,el,e)=>{ const [id,q]=arg.split(':'); const r=dumpSell(S,id,+q); if (r.n>0) floaty(e.clientX-10,e.clientY-20,'+'+eur(r.rev)); },
+  autoDump:id=>{ S.lines[id].autoDump=!S.lines[id].autoDump; },
   autoSell:id=>{ S.lines[id].autoSell=!S.lines[id].autoSell; }, autoHire:id=>{ S.lines[id].autoHire=!S.lines[id].autoHire; },
   autoBuy:m=>{ S.autoBuy[m]=!S.autoBuy[m]; },
   buyMat:arg=>{ const [m,q]=arg.split(':'); buyMat(S,m,+q); },
@@ -958,7 +1033,6 @@ document.addEventListener('click',e=>{
   const t=e.target.closest('[data-act]'); if (!t || t.disabled) return;
   const f=ACTIONS[t.dataset.act]; if (f){ f(t.dataset.id,t,e); render(); }
 });
-document.addEventListener('input',e=>{ if (e.target.id==='thr') S.sellThreshold=+e.target.value/100; });
 
 // ---------- boucle principale ----------
 let last=performance.now(), saveT=0;
@@ -974,6 +1048,7 @@ function loop(){
 setInterval(loop,100);
 window.addEventListener('beforeunload',save);
 render();
+if (migratedFrom) { save(); toast('🛠️ Mise à jour du jeu : ta progression est conservée (copie de secours gardée). Les ventes fonctionnent maintenant avec des files de clients.','gold'); }
 if (offlineMsg) toast('🌙 '+offlineMsg,'gold');
 if (!S.mastered.tabouret) setTimeout(()=>openPlan('tabouret'),400);
 </script>

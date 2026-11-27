@@ -1,769 +1,981 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Lueur</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;600&display=swap" rel="stylesheet">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L'Atelier des Meubles</title>
 <style>
 :root{
-  --bg:#06070e; --txt:#ece9ff; --dim:#8b88aa; --line:rgba(255,255,255,.08);
-  --glass:rgba(16,17,34,.55); --gold:#ffd27a; --shadow:#b49cff; --ok:#9cf0c0;
+  --bg:#efe3cd; --bg2:#e6d5b8; --card:#fffaf1; --card2:#f7eedd; --line:#d8c4a2;
+  --text:#3a2a1a; --muted:#8a7258; --accent:#b8642a; --accent2:#8f4a1b;
+  --good:#3f8f4a; --bad:#c0442f; --gold:#d9a21b; --blue:#3c76a8;
+  --shadow:0 2px 0 rgba(90,60,30,.15), 0 4px 14px rgba(90,60,30,.10);
 }
-*{box-sizing:border-box;margin:0;padding:0}
-[hidden]{display:none!important}
-html,body{height:100%}
-body{background:radial-gradient(ellipse at 32% 45%,#15163a 0%,#090a18 45%,#05060c 100%);color:var(--txt);
-  font-family:Outfit,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-tap-highlight-color:transparent}
-button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
-canvas{position:fixed;inset:0;z-index:0;pointer-events:none}
-#veil{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:5;transition:opacity .9s ease}
-body.eclipsing #veil{opacity:.92}
-
-#app{position:relative;z-index:1;display:grid;grid-template-columns:1fr minmax(340px,430px);height:100vh;gap:24px;padding:24px}
-#left{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:0}
-#amount{font-size:clamp(38px,6vw,68px);font-weight:200;letter-spacing:.01em;text-shadow:0 0 28px rgba(255,210,122,.35);font-variant-numeric:tabular-nums}
-#amount small{font-size:.32em;color:var(--dim);margin-left:.3em;letter-spacing:.1em}
-#rate{color:var(--dim);font-size:15px;font-variant-numeric:tabular-nums}
-#left{touch-action:none}
-#weave{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;color:var(--dim);margin-top:4px}
-#weave em{color:#fff3c4;font-style:normal}
-#filbar{width:180px;height:3px;border-radius:3px;background:var(--line);overflow:hidden}
-#filbar b{display:block;height:100%;background:linear-gradient(90deg,#ffd27a,#e39bff);transition:width .3s}
-#orbwrap{position:relative;margin:28px 0;display:grid;place-items:center}
-#orb{width:170px;height:170px;border-radius:50%;position:relative;transition:transform .5s cubic-bezier(.2,.9,.3,1.4);
-  background:radial-gradient(circle at 38% 35%,#fffbe8 0%,#ffe29a 22%,#ffb067 48%,#ff7b4f 68%,rgba(255,100,60,0) 72%);
-  filter:drop-shadow(0 0 40px rgba(255,170,90,.55)) drop-shadow(0 0 90px rgba(255,140,80,.25));
-  animation:breathe 4s ease-in-out infinite}
-#orb::after{content:"";position:absolute;inset:-30px;border-radius:50%;border:1px solid rgba(255,210,140,.12);animation:ring 4s ease-in-out infinite}
-#orb:active{transform:scale(var(--os,1)) scale(.93)}
-body.sun #orb{background:radial-gradient(circle at 40% 38%,#fff 0%,#fff6c9 30%,#ffd76a 55%,#ff9d3c 68%,rgba(255,140,40,0) 72%);
-  filter:drop-shadow(0 0 60px rgba(255,220,120,.8)) drop-shadow(0 0 160px rgba(255,180,80,.45))}
-@keyframes breathe{50%{filter:drop-shadow(0 0 55px rgba(255,170,90,.7)) drop-shadow(0 0 120px rgba(255,140,80,.3))}}
-@keyframes ring{50%{inset:-42px;opacity:.4}}
-#story{min-height:1.4em;color:var(--dim);font-style:italic;font-weight:300;text-align:center;max-width:420px;transition:opacity .8s}
-.float{position:fixed;pointer-events:none;z-index:4;color:var(--gold);font-weight:400;font-size:15px;text-shadow:0 0 10px rgba(255,200,120,.6);animation:up 1s ease-out forwards}
-@keyframes up{to{transform:translateY(-60px);opacity:0}}
-
-#panel{background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);
-  border-radius:22px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
-#tabs{display:flex;padding:8px;gap:4px;border-bottom:1px solid var(--line)}
-#tabs button{flex:1;padding:10px 6px;border-radius:12px;color:var(--dim);font-size:14px;position:relative;transition:.2s}
-#tabs button.on{color:var(--txt);background:rgba(255,255,255,.06)}
-#tabs button i{position:absolute;top:8px;right:10px;width:6px;height:6px;border-radius:50%;background:var(--gold);box-shadow:0 0 8px var(--gold);display:none}
-#tabs button.dot i{display:block}
-#tabs button[data-t=ecl] i{background:var(--shadow);box-shadow:0 0 8px var(--shadow)}
-.view{display:none;overflow-y:auto;padding:10px;flex:1;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.12) transparent}
-.view.on{display:block}
-.bar{display:flex;justify-content:space-between;align-items:center;padding:4px 6px 10px}
-.muted{color:var(--dim)} .small{font-size:13px}
-.seg{display:flex;background:rgba(255,255,255,.04);border-radius:10px;padding:3px}
-.seg button{padding:5px 12px;border-radius:8px;font-size:13px;color:var(--dim)}
-.seg button.on{background:rgba(255,255,255,.1);color:var(--txt)}
-
-.gen{display:grid;grid-template-columns:12px 1fr auto;align-items:center;gap:14px;padding:13px 14px 15px;border-radius:14px;cursor:pointer;
-  position:relative;transition:background .15s,opacity .2s;opacity:.42}
-.gen.can{opacity:1}
-.gen.can:hover{background:rgba(255,255,255,.05)}
-.gen:active{transform:scale(.99)}
-.gen .dot{width:10px;height:10px;border-radius:50%;background:currentColor;box-shadow:0 0 12px currentColor}
-.gen .nm{color:var(--txt);font-size:15px}
-.gen .nm b{font-weight:600;margin-left:6px}
-.gen .sub{color:var(--dim);font-size:12.5px;margin-top:2px}
-.gen .cost{color:var(--txt);font-size:14px;text-align:right;font-variant-numeric:tabular-nums}
-.gen .cost small{display:block;color:var(--dim);font-size:11px}
-.gen .prog{position:absolute;left:40px;right:14px;bottom:6px;height:2px;background:var(--line);border-radius:2px;overflow:hidden}
-.gen .prog b{display:block;height:100%;background:currentColor;opacity:.7;transition:width .3s}
-.gen.locked{opacity:.25;cursor:default}
-
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
-.card{padding:12px 14px;border-radius:14px;border:1px solid var(--line);cursor:pointer;opacity:.45;transition:.2s;text-align:left}
-.card.can{opacity:1;border-color:rgba(255,210,122,.35);background:rgba(255,210,122,.05)}
-.card.can:hover{background:rgba(255,210,122,.1)}
-.card .t{font-size:14px}
-.card .d{font-size:12.5px;color:var(--dim);margin:3px 0 8px}
-.card .c{font-size:13px;color:var(--gold)}
-.card.final{grid-column:1/-1;text-align:center;border-color:rgba(255,240,180,.4)}
-.card.final .t{font-size:18px;font-weight:300;letter-spacing:.05em}
-
-.ecl-head{text-align:center;padding:14px 10px 18px}
-.ecl-head .big{font-size:44px;font-weight:200;color:var(--shadow);text-shadow:0 0 24px rgba(180,156,255,.5)}
-.primary{margin:16px auto 12px;display:block;padding:12px 26px;border-radius:999px;border:1px solid rgba(180,156,255,.4);
-  background:rgba(180,156,255,.08);transition:.2s;line-height:1.3}
-.primary small{color:var(--dim);font-size:12px}
-.primary:not(:disabled):hover{background:rgba(180,156,255,.18);box-shadow:0 0 30px rgba(180,156,255,.25)}
-.primary:disabled{opacity:.35;cursor:default}
-.ecl-head p{max-width:330px;margin:0 auto}
-.sup .dot{color:var(--shadow)}
-.sup .cost{color:var(--shadow)}
-#autolbl{display:flex;gap:8px;align-items:center;justify-content:center;padding:10px;font-size:13px;color:var(--dim);cursor:pointer}
-
-#echogrid{display:grid;grid-template-columns:repeat(10,1fr);gap:8px;padding:8px 6px 4px}
-.echo{aspect-ratio:1;border-radius:50%;border:1px solid var(--line);transition:.4s}
-.echo.on{background:var(--gold);border-color:transparent;box-shadow:0 0 10px rgba(255,210,122,.6)}
-#echoinfo{min-height:1.4em;text-align:center;padding:10px 0 4px}
-#stats{display:grid;grid-template-columns:1fr auto;gap:8px 12px;padding:16px 8px;font-size:14px;border-top:1px solid var(--line);margin-top:10px}
-#stats span:nth-child(odd){color:var(--dim)}
-.ghost{display:block;margin:6px auto 8px;font-size:12px;color:var(--dim);padding:6px 12px;border-radius:8px}
-.ghost:hover{color:#ff8a8a}
-
-#toasts{position:fixed;left:24px;bottom:24px;z-index:6;display:flex;flex-direction:column;gap:8px;pointer-events:none}
-.toast{background:var(--glass);backdrop-filter:blur(10px);border:1px solid var(--line);padding:10px 14px;border-radius:12px;font-size:13px;
-  animation:tin .4s ease-out, tout .6s ease-in 3.4s forwards;max-width:300px}
-.toast b{color:var(--gold);font-weight:400}
-@keyframes tin{from{transform:translateY(10px);opacity:0}}
-@keyframes tout{to{opacity:0;transform:translateY(-6px)}}
-
-#modal{position:fixed;inset:0;z-index:8;display:grid;place-items:center;background:rgba(5,5,10,.7);backdrop-filter:blur(6px);padding:16px}
-#modal[hidden]{display:none}
-#modal .box{max-width:440px;text-align:center;padding:36px 30px;border-radius:24px;background:var(--glass);border:1px solid rgba(255,230,160,.25)}
-#modal h2{font-weight:200;font-size:30px;margin-bottom:14px;color:#fff3c4}
-#modal p{color:var(--dim);line-height:1.6;margin-bottom:12px}
-
-@media (max-width:820px){
-  #app{grid-template-columns:1fr;grid-template-rows:auto 1fr;gap:12px;padding:16px}
-  #orbwrap{margin:16px 0}
-  #orb{width:120px;height:120px}
-  #story{font-size:13px}
-  #toasts{left:16px;right:16px;bottom:auto;top:16px}
-  #echogrid{grid-template-columns:repeat(8,1fr)}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#1c1611; --bg2:#241c15; --card:#2b2119; --card2:#33281e; --line:#4a3a2b;
+    --text:#f1e4cf; --muted:#b39c80; --accent:#e08a45; --accent2:#f0a465;
+    --good:#6cc078; --bad:#e8705c; --gold:#f0c040; --blue:#79aee0;
+    --shadow:0 2px 0 rgba(0,0,0,.3), 0 4px 14px rgba(0,0,0,.25);
+  }
 }
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg);
+  background-image:repeating-linear-gradient(90deg, transparent 0 46px, rgba(120,80,40,.04) 46px 48px),
+                   repeating-linear-gradient(0deg, transparent 0 7px, rgba(120,80,40,.025) 7px 8px);
+  color:var(--text); font:14px/1.4 "Segoe UI",system-ui,-apple-system,sans-serif;
+  min-height:100vh;
+}
+button{font:inherit;cursor:pointer;border:none;border-radius:8px;padding:6px 10px;
+  background:var(--accent);color:#fff;font-weight:600;box-shadow:0 2px 0 var(--accent2);transition:transform .05s, filter .15s}
+button:hover:not(:disabled){filter:brightness(1.08)}
+button:active:not(:disabled){transform:translateY(2px);box-shadow:none}
+button:disabled{background:var(--line);color:var(--muted);box-shadow:none;cursor:not-allowed}
+button.ghost{background:var(--card2);color:var(--text);box-shadow:0 2px 0 var(--line)}
+button.small{padding:3px 7px;font-size:12px}
+button.big{padding:10px 16px;font-size:16px}
+button.on{background:var(--good);box-shadow:0 2px 0 #2b6a33}
+button.off{background:var(--card2);color:var(--muted);box-shadow:0 2px 0 var(--line)}
+header{position:sticky;top:0;z-index:20;background:linear-gradient(#6b3f1e,#5a3417);color:#fbe9d0;
+  display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;padding:8px 16px;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+header h1{font-size:18px;margin:0 10px 0 0;letter-spacing:.5px}
+.hstat{display:flex;flex-direction:column;line-height:1.15}
+.hstat b{font-size:16px}
+.hstat small{opacity:.75;font-size:11px}
+#tip{background:var(--gold);color:#3a2a10;padding:6px 16px;font-weight:600;font-size:13px}
+#tip:empty{display:none}
+.layout{display:grid;grid-template-columns:330px 1fr;gap:14px;padding:14px 16px;max-width:1500px;margin:0 auto}
+@media (max-width:900px){.layout{grid-template-columns:1fr}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:12px;box-shadow:var(--shadow)}
+.panel h3{margin:0 0 8px;font-size:15px;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.muted{color:var(--muted)}
+.row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.between{justify-content:space-between}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button{background:var(--card2);color:var(--text);box-shadow:0 2px 0 var(--line)}
+.tabs button.active{background:var(--accent);color:#fff;box-shadow:0 2px 0 var(--accent2)}
+.tabs .badge{background:var(--bad);color:#fff;border-radius:10px;padding:0 6px;font-size:11px;margin-left:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;box-shadow:var(--shadow);position:relative}
+.card.locked{opacity:.75;background:var(--card2)}
+.card .title{display:flex;align-items:center;gap:8px;font-weight:700;font-size:16px}
+.card .ic{font-size:28px;filter:drop-shadow(0 2px 1px rgba(0,0,0,.15))}
+.chips{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0}
+.chip{background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:1px 8px;font-size:12px;white-space:nowrap}
+.chip.miss{border-color:var(--bad);color:var(--bad)}
+.bar{height:10px;background:var(--bg2);border-radius:6px;overflow:hidden;border:1px solid var(--line)}
+.bar>div{height:100%;background:linear-gradient(90deg,var(--accent),var(--gold));width:0;transition:width .1s linear}
+.bar.demand>div{background:linear-gradient(90deg,var(--bad),var(--gold),var(--good))}
+.bar.time>div{background:var(--blue)}
+.kv{display:grid;grid-template-columns:auto 1fr auto;gap:4px 8px;align-items:center;margin-top:6px}
+.kv .lbl{color:var(--muted);font-size:12px}
+.sep{border-top:1px dashed var(--line);margin:8px 0}
+.warn{color:var(--bad);font-size:12px;font-weight:600;min-height:16px}
+.mat{display:grid;grid-template-columns:24px 1fr auto;gap:2px 6px;align-items:center;padding:4px 0;border-bottom:1px dashed var(--line)}
+.mat:last-child{border-bottom:none}
+.mat .btns{grid-column:2 / 4;display:flex;gap:4px;flex-wrap:wrap}
+.order{border:1px solid var(--line);border-radius:10px;padding:6px 8px;margin-bottom:6px;background:var(--card2)}
+.upg{display:grid;grid-template-columns:36px 1fr auto;gap:8px;align-items:center;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--card2);margin-bottom:6px}
+.upg .ic{font-size:24px;text-align:center}
+.upg.owned{opacity:.55}
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:1100px){.cols2{grid-template-columns:1fr}}
+.ach{display:inline-flex;flex-direction:column;align-items:center;width:110px;padding:8px;margin:4px;border-radius:10px;border:1px solid var(--line);background:var(--card2);text-align:center;font-size:12px;vertical-align:top}
+.ach .ic{font-size:26px}
+.ach.no{opacity:.35;filter:grayscale(1)}
+.modal-bg{position:fixed;inset:0;background:rgba(20,10,0,.55);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.modal{background:var(--card);border-radius:16px;max-width:760px;width:100%;max-height:92vh;overflow:auto;padding:18px;box-shadow:0 10px 40px rgba(0,0,0,.4);border:2px solid var(--line)}
+.modal h2{margin:0 0 6px}
+.plan{display:flex;flex-wrap:wrap;gap:8px;background:#fff;border:2px solid #333;border-radius:10px;padding:10px;margin:10px 0;color:#222}
+.step{width:88px;height:96px;border:2px solid #333;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;background:#fafafa}
+.step .n{position:absolute;top:2px;left:6px;font-weight:800;font-size:16px}
+.step .si{font-size:34px}
+.step.done{background:#d9f2d9;border-color:#3f8f4a}
+.step.cur{border-color:#e08a45;box-shadow:0 0 0 3px #e08a4555;animation:pulse 1s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 6px #e08a4522}}
+.pieces{display:flex;flex-wrap:wrap;gap:6px}
+.pieces button{background:var(--card2);color:var(--text);box-shadow:0 2px 0 var(--line)}
+.pieces button.used{visibility:hidden}
+.shake{animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+#golden{position:fixed;z-index:40;font-size:44px;cursor:pointer;user-select:none;filter:drop-shadow(0 0 10px gold);animation:float 2s ease-in-out infinite;display:none}
+@keyframes float{50%{transform:translateY(-10px) rotate(15deg)}}
+#toasts{position:fixed;right:14px;bottom:14px;z-index:60;display:flex;flex-direction:column;gap:6px;max-width:340px}
+.toast{background:var(--card);border-left:5px solid var(--accent);border-radius:8px;padding:8px 12px;box-shadow:var(--shadow);animation:in .25s}
+.toast.good{border-color:var(--good)} .toast.bad{border-color:var(--bad)} .toast.gold{border-color:var(--gold)}
+@keyframes in{from{opacity:0;transform:translateX(30px)}}
+.floaty{position:fixed;pointer-events:none;font-weight:800;color:var(--good);z-index:45;animation:up 1s forwards}
+@keyframes up{to{transform:translateY(-40px);opacity:0}}
+.city-hero{font-size:44px;text-align:center}
+.big-num{font-size:22px;font-weight:800}
+input[type=range]{width:100%}
+textarea{width:100%;min-height:80px;font:12px monospace;background:var(--card2);color:var(--text);border:1px solid var(--line);border-radius:8px}
+.pill{display:inline-block;padding:0 6px;border-radius:6px;background:var(--bg2);font-size:11px}
+.price-up{color:var(--good)} .price-down{color:var(--bad)}
 </style>
 </head>
 <body>
-<canvas id="sky"></canvas>
-<div id="veil"></div>
-
-<main id="app">
-  <section id="left">
-    <div id="amount">0</div>
-    <div id="rate">0 / s</div>
-    <div id="weave" hidden><div id="filbar"><b></b></div><span id="filtxt"></span></div>
-    <div id="orbwrap"><button id="orb" aria-label="Toucher la lueur"></button></div>
-    <div id="story"></div>
-  </section>
-
-  <aside id="panel">
-    <nav id="tabs">
-      <button data-t="gens" class="on">Sources<i></i></button>
-      <button data-t="ups">Savoirs<i></i></button>
-      <button data-t="ecl" hidden>Éclipse<i></i></button>
-      <button data-t="echo">Échos<i></i></button>
-    </nav>
-
-    <div id="view-gens" class="view on">
-      <div class="bar"><span class="muted small">Acheter</span>
-        <div class="seg" id="buymode"><button data-m="1">×1</button><button data-m="10">×10</button><button data-m="max">Max</button></div>
-      </div>
-      <div id="genlist"></div>
-    </div>
-
-    <div id="view-ups" class="view">
-      <div id="uplist" class="cards"></div>
-      <p id="upsdone" class="muted small" style="text-align:center;padding:14px"></p>
-    </div>
-
-    <div id="view-ecl" class="view">
-      <div class="ecl-head">
-        <div class="big" id="shadows">0</div>
-        <div class="muted small">ombres · <span id="shbonus"></span></div>
-        <button id="doecl" class="primary">Provoquer une éclipse<br><small id="eclgain"></small></button>
-        <p class="muted small">L'éclipse efface ta lueur, tes sources et tes savoirs. Les ombres accumulées renforcent toute lumière, pour toujours. Le ciel renaît : nouveaux astres, nouvelles constellations à tisser.</p>
-      </div>
-      <div id="suplist"></div>
-      <label id="autolbl" hidden><input type="checkbox" id="autoon"> Automate actif</label>
-    </div>
-
-    <div id="view-echo" class="view">
-      <div id="echogrid"></div>
-      <div id="echoinfo" class="muted small"></div>
-      <div id="stats"></div>
-      <button class="ghost" id="reset">Tout effacer</button>
-    </div>
+<header>
+  <h1>🔨 L'Atelier des Meubles</h1>
+  <div class="hstat"><small>Trésorerie</small><b id="h-money">0 €</b></div>
+  <div class="hstat"><small>Revenus</small><b id="h-rate">0 €/s</b></div>
+  <div class="hstat"><small>Réputation</small><b id="h-rep">0</b></div>
+  <div class="hstat"><small>Ville</small><b id="h-city">—</b></div>
+  <div class="hstat"><small>Copeaux d'Or</small><b id="h-cop">0</b></div>
+  <div class="hstat"><small>Temps de jeu</small><b id="h-time">0 min</b></div>
+</header>
+<div id="tip"></div>
+<div class="layout">
+  <aside>
+    <div id="side"></div>
+    <div id="orders"></div>
   </aside>
-</main>
-
+  <main>
+    <div class="tabs" id="tabs"></div>
+    <div id="main"></div>
+  </main>
+</div>
+<div id="golden" data-act="golden">🔑</div>
 <div id="toasts"></div>
-<div id="modal" hidden><div class="box">
-  <h2>Le Soleil se rallume</h2>
-  <p>Ce qui n'était qu'une braise est devenu un astre. Le vide recule, et pour la première fois depuis longtemps, il fait jour.</p>
-  <p id="endstats"></p>
-  <button class="primary" id="closemodal">Continuer à briller</button>
-</div></div>
+<div id="modal"></div>
 
-<script>
-/*CORE-START*/
-const GENS = [
-  {name:'Étincelle',  plural:'Étincelles',  cost:12, prod:0.25, color:'#ffd27a'},
-  {name:'Luciole',    plural:'Lucioles',    cost:110, prod:1.8, color:'#c6ff8a'},
-  {name:'Lanterne',   plural:'Lanternes',   cost:1.3e3, prod:11, color:'#ffb36b'},
-  {name:'Foyer',      plural:'Foyers',      cost:1.6e4, prod:70, color:'#ff8a5c'},
-  {name:'Phare',      plural:'Phares',      cost:2.2e5, prod:420, color:'#7ae0ff'},
-  {name:'Comète',     plural:'Comètes',     cost:3e6, prod:2.6e3, color:'#9fb4ff'},
-  {name:'Étoile',     plural:'Étoiles',     cost:4.5e7, prod:1.7e4, color:'#fff3b0'},
-  {name:'Nébuleuse',  plural:'Nébuleuses',  cost:7e8, prod:1.1e5, color:'#e39bff'},
-  {name:'Galaxie',    plural:'Galaxies',    cost:1.1e10, prod:7.5e5, color:'#ff9bd2'},
-  {name:'Quasar',     plural:'Quasars',     cost:2e11, prod:5e6, color:'#ffffff'},
+<!-- ===================================================== -->
+<!--  CŒUR DU JEU : logique pure, sans DOM (testable)      -->
+<!-- ===================================================== -->
+<script id="core">
+'use strict';
+const MATS = {
+  bois:  {name:'Bois',  icon:'🪵', price:1},
+  vis:   {name:'Vis',   icon:'🔩', price:0.05},
+  colle: {name:'Colle', icon:'🧴', price:2},
+  metal: {name:'Métal', icon:'⚙️', price:6},
+  tissu: {name:'Tissu', icon:'🧵', price:4},
+  verre: {name:'Verre', icon:'🪟', price:10},
+};
+const MAT_IDS = Object.keys(MATS);
+
+const ITEMS = [
+ {id:'tabouret', name:'Tabouret', icon:'🪑', time:3, price:15, market:60, city:0, recipe:{bois:2, vis:4},
+  plan:[['🔄',"Retourner l'assise"],['🦵','Visser les 4 pieds'],['➖','Fixer la traverse'],['🔧','Serrer à la clé Allen'],['⬆️',"Remettre à l'endroit"]]},
+ {id:'etagere', name:'Étagère murale', icon:'🗄️', time:5, price:35, market:50, city:0, recipe:{bois:3, vis:6},
+  plan:[['📏','Mesurer et tracer'],['🕳️','Percer le mur'],['🔩','Poser les chevilles'],['📐','Fixer les équerres'],['🪵','Poser la planche'],['🫧','Vérifier le niveau']]},
+ {id:'chaise', name:'Chaise', icon:'💺', time:8, price:70, market:45, city:0, recipe:{bois:4, vis:8, colle:1},
+  plan:[['🪵','Assembler le cadre'],['🧴','Encoller les tourillons'],['🦵','Emboîter les pieds'],['🪜','Monter le dossier'],['💺',"Visser l'assise"],['🗜️','Serrer au serre-joint']]},
+ {id:'tablebasse', name:'Table basse', icon:'☕', time:12, price:160, market:40, city:0, recipe:{bois:6, vis:10, colle:2},
+  plan:[['🔄',"Plateau à l'envers"],['🧴','Encoller les tasseaux'],['🦵','Fixer les 4 pieds'],['🗄️',"Insérer l'étagère basse"],['🔧','Serrer'],['⬆️','Retourner la table']]},
+ {id:'bureau', name:'Bureau', icon:'🖥️', time:20, price:380, market:35, city:1, recipe:{bois:10, vis:16, metal:2},
+  plan:[['📦','Trier les pièces'],['⚙️','Monter le piètement'],['🪵','Fixer le plateau'],['🗃️','Monter le caisson'],['🧲','Glisser les tiroirs'],['🔌','Poser le passe-câbles'],['🔧','Serrer tout']]},
+ {id:'table', name:'Table à manger', icon:'🍽️', time:30, price:900, market:30, city:1, recipe:{bois:14, vis:20, colle:4},
+  plan:[['🪵','Assembler la ceinture'],['🧴','Encoller les angles'],['🦵','Visser les pieds'],['📐',"Contrôler l'équerrage"],['🍽️','Poser le plateau'],['🔧','Serrage final']]},
+ {id:'biblio', name:'Bibliothèque', icon:'📚', time:45, price:2100, market:28, city:2, recipe:{bois:20, vis:30, verre:2},
+  plan:[['📦','Déballer les montants'],['🪵','Monter les côtés'],['📚','Insérer les tablettes'],['🔙','Clouer le fond'],['🪟','Poser les portes vitrées'],['🧷','Fixer au mur']]},
+ {id:'canape', name:'Canapé', icon:'🛋️', time:60, price:5000, market:25, city:2, recipe:{bois:12, tissu:10, vis:20},
+  plan:[['🪵','Monter le châssis'],['🌀','Poser les ressorts'],['🧽','Ajouter la mousse'],['🧵','Tendre le tissu'],['💪','Fixer les accoudoirs'],['🟫','Placer les coussins']]},
+ {id:'lit', name:'Lit double', icon:'🛏️', time:90, price:12000, market:22, city:3, recipe:{bois:25, tissu:8, metal:4},
+  plan:[['🪵','Assembler les côtés'],['⚙️','Fixer les équerres'],['🪜','Poser les lattes'],['🧠','Monter la tête de lit'],['🧵','Habiller la tête de lit'],['🛏️','Poser le sommier'],['🔧','Serrage final']]},
+ {id:'armoire', name:'Armoire', icon:'🚪', time:120, price:30000, market:20, city:4, recipe:{bois:40, vis:60, metal:6, verre:4},
+  plan:[['📦','Vérifier les 87 pièces'],['🪵','Monter le caisson'],['🔙','Clouer le fond'],['➖','Poser la tringle'],['🚪','Accrocher les portes'],['🪞','Fixer le miroir'],['🧷','Fixer au mur'],['🎚️','Régler les charnières']]},
+ {id:'salle', name:'Salle à manger', icon:'🍷', time:150, price:70000, market:18, city:5, recipe:{table:2, chaise:8, colle:10},
+  plan:[['🍽️','Placer la table'],['💺','Aligner les chaises'],['🧴','Retoucher les joints'],['🧽','Lustrer le bois'],['🍷','Dresser la table']]},
+ {id:'cuisine', name:'Cuisine équipée', icon:'🍳', time:240, price:180000, market:16, city:5, recipe:{bois:80, metal:40, verre:20, vis:200},
+  plan:[['📏','Relever les cotes'],['📦','Monter les caissons'],['🪵','Poser le plan de travail'],['🚰',"Raccorder l'évier"],['🪟','Poser la crédence'],['🚪','Fixer les façades'],['🎚️','Régler les portes']]},
+ {id:'dressing', name:'Dressing', icon:'👗', time:300, price:450000, market:14, city:6, recipe:{armoire:2, etagere:6, verre:10},
+  plan:[['📐','Implanter le module'],['🚪','Intégrer les armoires'],['🗄️','Poser les étagères'],['💡','Installer les LED'],['🪞','Portes miroir'],['👗','Ranger la collection']]},
+ {id:'suite', name:'Suite royale', icon:'👑', time:600, price:1500000, market:12, city:7, recipe:{lit:2, armoire:2, canape:2, tissu:40},
+  plan:[['📜','Lire le cahier des charges'],['🛏️','Installer les lits'],['🚪','Placer les armoires'],['🛋️','Disposer les canapés'],['🧵','Tentures en soie'],['✨','Dorures à la feuille'],['👑','Inspection royale']]},
+];
+const ITEM_BY = {}; ITEMS.forEach((it,i)=>{ it.idx=i; ITEM_BY[it.id]=it; });
+
+const CITIES = [
+ {name:'Bourg-les-Copeaux', type:'Village',      icon:'🏡', market:1,  goal:2e9},
+ {name:'Saint-Rabot',       type:'Bourg',        icon:'🏘️', market:2,  goal:1e12},
+ {name:'Clouville',         type:'Petite ville', icon:'⛪', market:4,  goal:2.5e14},
+ {name:'Vissac-sur-Loire',  type:'Ville',        icon:'🏙️', market:8,  goal:3e15},
+ {name:'Port-Chevron',      type:'Grande ville', icon:'⚓', market:15, goal:3e16},
+ {name:'Mégapole-sur-Scie', type:'Métropole',    icon:'🌆', market:25, goal:1.5e18},
+ {name:'Nova-Ébène',        type:'Mégapole',     icon:'🌃', market:40, goal:3e19},
+ {name:'Capitale Royale',   type:'Capitale',     icon:'🏰', market:60, goal:Infinity},
 ];
 
-const SUF = ['','K','M','B','T','Qa','Qi','Sx','Sp','Oc','No','Dc','UDc','DDc','TDc'];
-function fmt(n){
-  if (!isFinite(n)) return '∞';
-  if (n < 1000) return n < 100 && n % 1 ? n.toFixed(1) : Math.floor(n).toString();
-  const e = Math.floor(Math.log10(n) / 3);
-  if (e < SUF.length) { const v = n / Math.pow(1000, e); return (v < 10 ? v.toFixed(2) : v < 100 ? v.toFixed(1) : Math.floor(v)) + ' ' + SUF[e]; }
-  return n.toExponential(2).replace('e+', 'e');
-}
+// Commande finale du Palais (dernière ville)
+const PROJECT = {items:{suite:1200, dressing:2400, cuisine:4500, salle:7500, armoire:12000, canape:15000}, money:8e19};
 
-// --- Savoirs (améliorations ponctuelles) ---
-const TIER_NAMES = ['Éveil', 'Ferveur', 'Embrasement', 'Transcendance'];
-const UPS = [];
-GENS.forEach((g, i) => [[10, 25, 2], [40, 600, 2], [100, 3e6, 3], [200, 5e12, 5]].forEach(([n, cm, m], k) =>
-  UPS.push({id:'g'+i+'_'+k, name:TIER_NAMES[k]+' · '+g.name, desc:g.plural+' ×'+m+'  (requiert '+n+')', cost:g.cost*cm, gen:i, mult:m, req:S=>S.gens[i]>=n})));
-UPS.push(
-  {id:'c1', name:'Paume tiède',      desc:'Toucher ×2',                         cost:50,   click:2,   req:S=>S.clicks>=10},
-  {id:'c2', name:'Paume ardente',    desc:'Toucher ×3',                         cost:5e3,  click:3,   req:S=>S.clicks>=80},
-  {id:'c3', name:'Contact',          desc:'Toucher +2 % de ta lueur/s',         cost:1e5,  pct:.02,   req:S=>S.runTotal>=3e4},
-  {id:'c4', name:'Fusion',           desc:'Toucher +5 % de ta lueur/s',         cost:1e9,  pct:.05,   req:S=>S.runTotal>=1e8},
-  {id:'c5', name:'Main stellaire',   desc:'Toucher +10 % de ta lueur/s',        cost:1e15, pct:.10,   req:S=>S.runTotal>=1e14},
-  {id:'p1', name:'Prisme',           desc:'Toute la lueur ×1.5',                cost:1e4,  glob:1.5,  req:S=>S.runTotal>=3e3},
-  {id:'p2', name:'Panorama',         desc:'+10 % par type de source possédé',   cost:5e6,             req:S=>S.runTotal>=1e6},
-  {id:'f1', name:'Fil de soie',      desc:'Réserve de fil +0.6',                cost:2e4,  fil:.6,    req:S=>S.astres.length>=3},
-  {id:'f2', name:"Fil d'argent",     desc:'Réserve de fil +0.8',                cost:5e8,  fil:.8,    req:S=>S.runTotal>=1e8},
-  {id:'f3', name:"Fil d'or",         desc:'Réserve de fil +1.2',                cost:1e15, fil:1.2,   req:S=>S.runTotal>=1e14},
-  {id:'f4', name:'Fil de comète',    desc:'Réserve de fil +1.6',                cost:1e23, fil:1.6,   req:S=>S.runTotal>=1e22},
-  {id:'w1', name:'Harmonie',         desc:'Fils entre couleurs : +50 % → +100 %', cost:1e12, req:S=>linkStats(S).cycles>=1 && S.runTotal>=1e11},
-  {id:'w2', name:'Voûte',            desc:'Chaque constellation : +50 % → +100 %',   cost:1e20, req:S=>linkStats(S).cycles>=2 && S.runTotal>=1e19},
-  {id:'p3', name:'Aurore',           desc:'Toute la lueur ×2',                  cost:1e11, glob:2,    req:S=>S.runTotal>=1e10},
-  {id:'p4', name:'Zénith',           desc:'Toute la lueur ×3',                  cost:1e17, glob:3,    req:S=>S.runTotal>=1e16},
-  {id:'p5', name:'Firmament',        desc:'Toute la lueur ×5',                  cost:1e24, glob:5,    req:S=>S.runTotal>=1e23},
-  {id:'p6', name:'Infini',           desc:'Toute la lueur ×10',                 cost:1e32, glob:10,   req:S=>S.runTotal>=1e31},
-  {id:'sun',name:'Rallumer le Soleil', desc:'La fin… ou un commencement.',      cost:1e36, final:true,req:S=>S.runTotal>=1e33 && !S.sun},
-);
-UPS.sort((a, b) => a.cost - b.cost);
+const UPGRADES = [
+ {id:'gants',     icon:'🧤', name:'Gants de travail',      desc:'Clics ×2',                                   cost:40,    eff:{click:2}},
+ {id:'tournevis', icon:'🪛', name:'Tournevis électrique',  desc:'Vitesse de fabrication ×1,5',                cost:250,   eff:{speed:1.5}},
+ {id:'stock',     icon:'📋', name:'Gestionnaire de stock', desc:'Commande automatiquement les matériaux manquants (+15 % de frais)', cost:400, eff:{}},
+ {id:'marteau',   icon:'🔨', name:'Marteau ergonomique',   desc:'Clics ×3',                                   cost:800,   eff:{click:3}},
+ {id:'caisse',    icon:'🧾', name:'Caisse enregistreuse',  desc:'Vendeurs ×2 plus rapides',                    cost:1500,  eff:{seller:2}},
+ {id:'visseuse',  icon:'🔋', name:'Visseuse sans fil',     desc:'Vitesse de fabrication ×1,5',                cost:3000,  eff:{speed:1.5}},
+ {id:'grossiste', icon:'🚚', name:'Contrat grossiste',     desc:'Matériaux −20 % et plus de frais de commande', cost:8000, eff:{mat:0.8}},
+ {id:'secretaire',icon:'☎️', name:'Secrétaire',            desc:'Livre automatiquement les commandes clients', cost:10000, eff:{}},
+ {id:'etabli',    icon:'🧰', name:'Établi professionnel',  desc:'Clics ×3',                                   cost:20000, eff:{click:3}},
+ {id:'carnet',    icon:'📒', name:'Carnet de commandes',   desc:'+1 commande client simultanée',              cost:25000, eff:{}},
+ {id:'chef',      icon:'👷', name:"Chef d'atelier",        desc:'Embauche monteurs, machines et vendeurs tout seul quand c\'est utile', cost:50000, eff:{}},
+ {id:'scie',      icon:'🪚', name:'Scie circulaire',       desc:'Vitesse de fabrication ×2',                  cost:6e4,   eff:{speed:2}},
+ {id:'tpe',       icon:'💳', name:'Terminal de paiement',  desc:'Vendeurs ×2 plus rapides',                    cost:1e5,   eff:{seller:2}},
+ {id:'directeur', icon:'🎩', name:'Directeur général',     desc:"Achète tout seul Finitions, Publicité, Fidélisation et l'équipement (jusqu'à 25 % de la trésorerie)", cost:4e5, eff:{}},
+ {id:'usine',     icon:'🏭', name:'Contrat usine',         desc:'Matériaux −50 %',                            cost:2e6,   eff:{mat:0.5}},
+ {id:'chaine',    icon:'⛓️', name:'Chaîne de montage',     desc:'Vitesse de fabrication ×2',                  cost:5e6,   eff:{speed:2}},
+ {id:'ecom',      icon:'🌐', name:'Boutique en ligne',     desc:'Vendeurs ×3 plus rapides',                    cost:1e7,   eff:{seller:3}},
+ {id:'robots',    icon:'🦾', name:'Bras robotisés',        desc:'Vitesse de fabrication ×2',                  cost:5e8,   eff:{speed:2}},
+ {id:'entrepot',  icon:'🏬', name:'Entrepôt logistique',   desc:'Vendeurs ×3 plus rapides',                    cost:1e9,   eff:{seller:3}},
+ {id:'ia',        icon:'🤖', name:'Atelier connecté',      desc:'Vitesse de fabrication ×3',                  cost:5e10,  eff:{speed:3}},
+ {id:'drones',    icon:'🛸', name:'Livraison par drones',  desc:'Vendeurs ×5 plus rapides',                    cost:1e12,  eff:{seller:5}},
+];
+const UPG_BY = {}; UPGRADES.forEach(u=>UPG_BY[u.id]=u);
 
-// --- Améliorations d'ombre (permanentes, à niveaux) ---
-const SUPS = [
-  {id:'echo',     name:'Écho persistant', desc:'+25 % de lueur par niveau',             base:1,  f:2.5, max:Infinity},
-  {id:'fingers',  name:"Doigts d'ombre",  desc:'Toucher ×2 par niveau',                 base:1,  f:3,   max:15},
-  {id:'auto',     name:'Automate',        desc:'Achète les sources tout seul',          base:4,  f:1,   max:1},
-  {id:'dream',    name:'Rêve',            desc:'+2 h de progression hors-ligne',        base:2,  f:3,   max:5},
-  {id:'discount', name:'Rabais nocturne', desc:'Croissance des coûts −0.003',           base:6,  f:4,   max:5},
-  {id:'dawn',     name:'Aube précoce',    desc:'Chaque cycle commence avec 10^(3·niv) lueur', base:8, f:6, max:6},
-  {id:'memory',   name:'Souvenir',        desc:'Les savoirs survivent aux éclipses',    base:40, f:1,   max:1},
-  {id:'shard',    name:"Éclat d'ombre",   desc:'Ombres gagnées ×1.5 par niveau',        base:15, f:5,   max:8},
-  {id:'weave',    name:"Fil d'ombre",     desc:'Réserve de fil +0.4 par niveau',        base:2,  f:2.5, max:6},
+const LEVELED = [
+ {id:'qualite', icon:'✨', name:'Finitions',    desc:'Prix de vente ×1,15',              base:500,  growth:1.9, val:1.15},
+ {id:'pub',     icon:'📣', name:'Publicité',    desc:'Taille du marché ×1,2',            base:300,  growth:1.8, val:1.2},
+ {id:'fidel',   icon:'🤝', name:'Fidélisation', desc:'La demande remonte ×1,12 plus vite', base:1500, growth:2.0, val:1.12},
 ];
 
-// --- Échos (succès, +3 % chacun) ---
-const ECHOS = [];
-GENS.forEach((g, i) => [1, 50, 150].forEach(n => ECHOS.push({id:'e'+i+'_'+n, name:n+' '+(n > 1 ? g.plural : g.name), test:S=>S.gens[i]>=n})));
-for (let e = 3; e <= 39; e += 3) ECHOS.push({id:'l'+e, name:fmt(Math.pow(10, e))+' lueur en un cycle', test:S=>S.runTotal>=Math.pow(10, e)});
-[100, 1000, 10000].forEach(n => ECHOS.push({id:'k'+n, name:n+' touchers', test:S=>S.clicks>=n}));
-[1, 3, 10, 25].forEach(n => ECHOS.push({id:'x'+n, name:n+' éclipse'+(n > 1 ? 's' : ''), test:S=>S.eclipses>=n}));
-[1, 3, 6].forEach(n => ECHOS.push({id:'o'+n, name:n+' constellation'+(n > 1 ? 's' : '')+' en même temps', test:S=>linkStats(S).cycles>=n}));
-ECHOS.push({id:'rainbow', name:'Un fil de chaque couleur', test:S=>linkStats(S).ends.every((e, i) => e > 0 || !S.gens[i]) && S.gens[9] > 0});
-
-function freshState(){
-  return {light:0, runTotal:0, allTotal:0, gens:GENS.map(()=>0), ups:{}, shadows:0, shadowsTotal:0, sups:{}, echos:{},
-          clicks:0, eclipses:0, time:0, runTime:0, sun:false, autoOn:true, buyMode:1, story:-1, last:Date.now(),
-          astres:[], fils:[], linkVer:0};
-}
-
-// ============ Constellations ============
-// Un astre naît tous les 10 exemplaires d'une source. Coordonnées abstraites dans [-1,1]²,
-// centrées sur l'orbe. Les fils coûtent leur longueur ; les boucles fermées sont des constellations.
-const ASTRE_STEP = 25, ASTRE_MAX = 8;
-function placeAstre(S){
-  for (let t = 0; t < 200; t++) {
-    const x = Math.random() * 1.84 - .92, y = Math.random() * 1.84 - .92;
-    if (Math.hypot(x, y) < .42) continue;                       // l'orbe
-    if (Math.abs(x) < .75 && y < -.3) continue;                // le compteur
-    if (Math.abs(x) < .65 && y > .36 && y < .6) continue;      // la phrase
-    if (S.astres.every(a => Math.hypot(a.x - x, a.y - y) > .13)) return {x, y};
-  }
-  return {x:Math.random() * 1.84 - .92, y:.92};
-}
-function spawnAstres(S){
-  const counts = GENS.map(() => 0); S.astres.forEach(a => counts[a.g]++);
-  let born = 0;
-  GENS.forEach((g, i) => {
-    const want = Math.min(ASTRE_MAX, Math.floor(S.gens[i] / ASTRE_STEP));
-    while (counts[i] < want) { S.astres.push({g:i, ...placeAstre(S)}); counts[i]++; born++; }
-  });
-  if (born) S.linkVer++;
-  return born;
-}
-const filLen = (S, f) => { const a = S.astres[f[0]], b = S.astres[f[1]]; return Math.hypot(a.x - b.x, a.y - b.y); };
-const filUsed = S => S.fils.reduce((s, f) => s + filLen(S, f), 0);
-function filBudget(S){
-  let b = 1.3 + .4 * slv(S, 'weave');
-  for (const u of UPS) if (u.fil && S.ups[u.id]) b += u.fil;
-  return b;
-}
-function canTie(S, a, b){
-  if (a === b || S.fils.some(f => (f[0] === a && f[1] === b) || (f[0] === b && f[1] === a))) return false;
-  return filUsed(S) + filLen(S, [a, b]) <= filBudget(S) + 1e-9;
-}
-function tie(S, a, b){ if (!canTie(S, a, b)) return false; S.fils.push([a, b]); S.linkVer++; return true; }
-function cut(S, k){ S.fils.splice(k, 1); S.linkVer++; }
-let _ls = {ver:-1, S:null, ups:'', v:null};
-function linkStats(S){
-  const upk = (S.ups.w1 ? 1 : 0) + (S.ups.w2 ? 2 : 0);
-  if (_ls.S === S && _ls.ver === S.linkVer && _ls.ups === upk) return _ls.v;
-  const ends = GENS.map(() => 0), cross = S.ups.w1 ? 2 : 1;
-  const par = S.astres.map((_, i) => i);
-  const find = i => par[i] === i ? i : (par[i] = find(par[i]));
-  const used = new Set();
-  for (const [a, b] of S.fils) {
-    const ga = S.astres[a].g, gb = S.astres[b].g, w = ga === gb ? 1 : 2 * cross;
-    ends[ga] += w; ends[gb] += w; used.add(a); used.add(b);
-    par[find(a)] = find(b);
-  }
-  const comps = new Set([...used].map(find)).size;
-  const cycles = Math.max(0, S.fils.length - used.size + comps);
-  // un fil est dans une boucle si ses bouts restent reliés sans lui
-  const inLoop = S.fils.map((f, k) => {
-    const p = S.astres.map((_, i) => i), fd = i => p[i] === i ? i : (p[i] = fd(p[i]));
-    S.fils.forEach((g, j) => { if (j !== k) p[fd(g[0])] = fd(g[1]); });
-    return fd(f[0]) === fd(f[1]);
-  });
-  const v = {ends, cycles, inLoop, loopMult:1 + (S.ups.w2 ? 1 : .5) * cycles};
-  _ls = {ver:S.linkVer, S, ups:upk, v};
-  return v;
-}
-const slv = (S, id) => S.sups[id] || 0;
-const growth = S => 1.12 - 0.003 * slv(S, 'discount');
-const genCost = (S, i) => GENS[i].cost * Math.pow(growth(S), S.gens[i]);
-function bulkCost(S, i, k){ const g = growth(S); return genCost(S, i) * (Math.pow(g, k) - 1) / (g - 1); }
-function maxAfford(S, i){ const g = growth(S); return Math.max(0, Math.floor(Math.log(S.light * (g - 1) / genCost(S, i) + 1) / Math.log(g))); }
-function buyGen(S, i, mode){
-  const k = mode === 'max' ? maxAfford(S, i) : mode;
-  if (k <= 0) return 0;
-  const c = bulkCost(S, i, k);
-  if (c > S.light * (1 + 1e-9)) return 0;
-  S.light = Math.max(0, S.light - c); S.gens[i] += k; return k;
-}
-function genMult(S, i){
-  let m = Math.pow(2, Math.floor(S.gens[i] / 25));
-  for (const u of UPS) if (u.gen === i && S.ups[u.id]) m *= u.mult;
-  return m * (1 + .25 * linkStats(S).ends[i]);
-}
-const shadowMult = S => Math.pow(1 + 0.1 * S.shadowsTotal, 0.8);
-const typesOwned = S => S.gens.filter(x => x > 0).length;
-const echoCount = S => Object.keys(S.echos).length;
-function globalMult(S){
-  let m = 1;
-  for (const u of UPS) if (u.glob && S.ups[u.id]) m *= u.glob;
-  if (S.ups.p2) m *= 1 + 0.1 * typesOwned(S);
-  m *= shadowMult(S);
-  m *= 1 + 0.25 * slv(S, 'echo');
-  m *= 1 + 0.03 * echoCount(S);
-  m *= linkStats(S).loopMult;
-  if (S.sun) m *= 10;
-  return m;
-}
-const genRate = (S, i) => GENS[i].prod * S.gens[i] * genMult(S, i);
-function totalRate(S){ let r = 0; for (let i = 0; i < GENS.length; i++) r += genRate(S, i); return r * globalMult(S); }
-function clickPower(S){
-  let b = 1, pct = 0;
-  for (const u of UPS) if (S.ups[u.id]) { if (u.click) b *= u.click; if (u.pct) pct += u.pct; }
-  b *= Math.pow(2, slv(S, 'fingers'));
-  return b * (1 + 0.03 * echoCount(S)) + totalRate(S) * pct;
-}
-function addLight(S, x){ S.light += x; S.runTotal += x; S.allTotal += x; }
-function buyUp(S, u){
-  if (S.ups[u.id] || !u.req(S) || S.light < u.cost) return false;
-  S.light -= u.cost;
-  if (u.final) S.sun = true; else S.ups[u.id] = 1;
-  return true;
-}
-const supCost = (S, s) => s.base * Math.pow(s.f, slv(S, s.id));
-function buySup(S, s){
-  const c = supCost(S, s);
-  if (slv(S, s.id) >= s.max || S.shadows < c) return false;
-  S.shadows -= c; S.sups[s.id] = slv(S, s.id) + 1; return true;
-}
-
-// Courbe de gain d'ombres : combien d'ombres vaut un cycle qui a produit `runTotal` lueur ?
-// TODO(human): concevoir cette courbe. Valeur actuelle = version provisoire équilibrée par simulation
-// (1ʳᵉ éclipse ≈ 2 h, Soleil ≈ 21 h). Doit renvoyer 0 sous le seuil, et une valeur croissante au-delà.
-function shadowCurve(runTotal){
-  if (runTotal < 1e9) return 0;
-  return Math.pow(runTotal / 1e9, 0.4);
-}
-const shadowGain = S => Math.floor(shadowCurve(S.runTotal) * Math.pow(1.5, slv(S, 'shard')));
-
-function eclipse(S){
-  const g = shadowGain(S);
-  if (g < 1) return 0;
-  S.shadows += g; S.shadowsTotal += g; S.eclipses++;
-  S.light = slv(S, 'dawn') ? Math.pow(10, 3 * slv(S, 'dawn')) : 0;
-  S.runTotal = 0; S.runTime = 0; S.gens = GENS.map(() => 0);
-  S.astres = []; S.fils = []; S.linkVer++;
-  if (!slv(S, 'memory')) S.ups = {};
-  return g;
-}
-function autobuy(S){ for (let i = GENS.length - 1; i >= 0; i--) buyGen(S, i, 'max'); }
-function tick(S, dt){
-  addLight(S, totalRate(S) * dt);
-  S.time += dt; S.runTime += dt;
-  if (slv(S, 'auto') && S.autoOn) autobuy(S);
-  return spawnAstres(S);
-}
-function checkEchos(S){ const out = []; for (const e of ECHOS) if (!S.echos[e.id] && e.test(S)) { S.echos[e.id] = 1; out.push(e); } return out; }
-/*CORE-END*/
-
-// ================= Interface =================
-const $ = id => document.getElementById(id);
-const SAVE_KEY = 'lueur-save-v1';
-const STORY = [
-  [0,    "Il ne reste qu'une braise dans le vide. Effleure-la."],
-  [40,   "Elle répond à ton contact."],
-  [800,  "Des lucioles s'approchent, curieuses."],
-  [3e3,  "Toutes les 25 sources, un astre s'allume. Relie-les."],
-  [1e5,  "Le noir recule d'un pas."],
-  [1e7,  "Quelque part, quelqu'un lève les yeux."],
-  [1e9,  "Trop de lumière appelle l'ombre."],
-  [1e15, "Les étoiles se souviennent de leurs noms."],
-  [1e21, "Les nébuleuses chantent à basse fréquence."],
-  [1e27, "Le ciel entier converge vers toi."],
-  [1e30, "Un soleil éteint attend, quelque part au centre."],
-  [1e33, "Il est temps de le rallumer."],
+const PERKS = [
+ {id:'mains',     icon:'🙌', name:"Mains d'or",               desc:'Clics ×5',                                         cost:2},
+ {id:'stockp',    icon:'📋', name:'Carnet de fournisseurs',   desc:'Gestionnaire de stock acquis dès le départ',       cost:3},
+ {id:'team',      icon:'🧑‍💼', name:'Équipe fidèle',          desc:'Commence chaque boutique avec 2 vendeurs',         cost:3},
+ {id:'heritage',  icon:'💰', name:'Héritage',                 desc:'Capital de départ : 2 000 € × (n° de ville)⁴',     cost:5},
+ {id:'aimant',    icon:'🧲', name:'Clé Allen aimantée',       desc:'Les clés dorées apparaissent 2× plus souvent',     cost:5},
+ {id:'archives',  icon:'🗂️', name:'Plans archivés',           desc:'Les plans coûtent 75 % moins cher',                cost:6},
+ {id:'secretp',   icon:'☎️', name:'Secrétaire fidèle',        desc:'Secrétaire acquise dès le départ',                 cost:8},
+ {id:'renom',     icon:'📰', name:'Renommée',                 desc:'Garde 50 % de la réputation en déménageant',       cost:10},
+ {id:'vip',       icon:'💎', name:'Clientèle VIP',            desc:'Récompenses des commandes ×2',                     cost:12},
+ {id:'chefp',     icon:'👷', name:"Chef d'atelier de confiance", desc:"Chef d'atelier acquis dès le départ",           cost:15},
+ {id:'dirp',      icon:'🎩', name:'Directeur de confiance',   desc:'Directeur général acquis dès le départ',           cost:25},
 ];
 
-function load(){
-  const S = freshState();
-  try { const d = JSON.parse(localStorage.getItem(SAVE_KEY)); if (d) Object.assign(S, d); } catch (e) {}
-  while (S.gens.length < GENS.length) S.gens.push(0);
+const CLIENTS = ['Mme Dupin','M. Lacroix','La famille Martin','Le café du coin','Mme Rossignol','L\'hôtel des Pins','M. Kowalski','La crèche Les Lutins',
+ 'Dr Moreau','Le notaire Brissac','Mlle Ferrand','Le gîte du Moulin','M. et Mme Nguyen','Le restaurant Chez Lulu','L\'école Jules-Verne','Le comte de Beaumanoir'];
+
+const ACHIEVEMENTS = [
+ {id:'first',   icon:'🎉', name:'Premier client',     desc:'Vendre un meuble',                  check:S=>S.stats.sold>=1},
+ {id:'c100',    icon:'🪑', name:'Petit artisan',      desc:'Fabriquer 100 meubles',              check:S=>S.stats.crafted>=100},
+ {id:'c1k',     icon:'🏭', name:'Manufacture',        desc:'Fabriquer 10 000 meubles',           check:S=>S.stats.crafted>=1e4},
+ {id:'c1m',     icon:'🌍', name:'Empire du meuble',   desc:'Fabriquer 1 million de meubles',     check:S=>S.stats.crafted>=1e6},
+ {id:'m1m',     icon:'💶', name:'Millionnaire',       desc:'Gagner 1 M € au total',              check:S=>S.totalEarned>=1e6},
+ {id:'m1b',     icon:'💰', name:'Milliardaire',       desc:'Gagner 1 Md € au total',             check:S=>S.totalEarned>=1e9},
+ {id:'m1t',     icon:'🏦', name:'Banque centrale',    desc:'Gagner 1 Bn € au total',             check:S=>S.totalEarned>=1e12},
+ {id:'o10',     icon:'📦', name:'Service client',     desc:'Livrer 10 commandes',                check:S=>S.stats.orders>=10},
+ {id:'o100',    icon:'🚚', name:'Logisticien',        desc:'Livrer 100 commandes',               check:S=>S.stats.orders>=100},
+ {id:'rep50',   icon:'⭐', name:'Bonne réputation',   desc:'Atteindre 50 de réputation',         check:S=>S.rep>=50},
+ {id:'w25',     icon:'👷', name:'Grande équipe',      desc:'25 monteurs sur une même ligne',     check:S=>ITEMS.some(it=>S.lines[it.id].workers>=25)},
+ {id:'mach8',   icon:'⚙️', name:'Industriel',         desc:'Machine niveau 8 sur une ligne',     check:S=>ITEMS.some(it=>S.lines[it.id].machine>=8)},
+ {id:'key10',   icon:'🔑', name:'Chasseur de clés',   desc:'Attraper 10 clés Allen dorées',      check:S=>S.stats.keys>=10},
+ {id:'move1',   icon:'🚛', name:'Déménageur',         desc:'Déménager une première fois',        check:S=>S.stats.moves>=1},
+ {id:'plans',   icon:'📜', name:'Lecteur de plans',   desc:'Maîtriser tous les plans',           check:S=>ITEMS.every(it=>S.mastered[it.id])},
+ {id:'palace',  icon:'🏰', name:'Fournisseur royal',  desc:'Meubler le Palais',                  check:S=>S.finished},
+];
+
+// Paramètres d'équilibrage (calibrés par simulation pour ~18 h de jeu)
+const TUNE = {machineMax:25, machineGrowth:9, machineMult:2, hireGrowth:1.15, recov:0.04};
+let MAX_MACHINE = TUNE.machineMax;
+function lvlMult(S,id){ const l=LEVELED.find(x=>x.id===id); return Math.pow(l.val,S.lvl[id]); }
+
+// ---------- état ----------
+function defaultState(){
+  const S = {v:1, money:0, totalEarned:0, time:0, city:0, copeaux:0, copeauxTotal:0, perks:{}, mastered:{}, ach:{},
+    stats:{crafted:0, sold:0, orders:0, failed:0, clicks:0, keys:0, moves:0, matSpent:0},
+    sellThreshold:0.5, finished:false, finishTime:0, rep:0, incomeRate:0, earnAcc:0, secAcc:0, lastSave:Date.now()};
+  newRun(S);
   return S;
 }
-function save(){ S.last = Date.now(); try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) {} }
+function newRun(S){
+  const p = S.perks;
+  S.money = p.heritage ? 2000*Math.pow(S.city+1,4) : 20;
+  if (S.city===0 && !p.heritage) S.money = 20;
+  S.runEarned = 0; S.runTime = 0;
+  S.lines = {};
+  for (const it of ITEMS) S.lines[it.id] = {unlocked:false, workers:0, machine:0, prog:0, stock:0, demand:1, autoSell:true, autoHire:true, blocked:null, reserve:0, made:0};
+  S.lines.tabouret.unlocked = true;
+  S.mats = {}; for (const m of MAT_IDS) S.mats[m] = 0;
+  S.mats.bois = 12; S.mats.vis = 30;
+  S.autoBuy = {}; for (const m of MAT_IDS) S.autoBuy[m] = true;
+  S.upg = {};
+  if (p.stockp) S.upg.stock = true;
+  if (p.secretp) S.upg.secretaire = true;
+  if (p.chefp) S.upg.chef = true;
+  if (p.dirp) S.upg.directeur = true;
+  S.dirOn = true;
+  S.lvl = {qualite:0, pub:0, fidel:0};
+  S.sellers = p.team ? 2 : 0; S.sellAcc = 0; S.sellSat = 0;
+  S.rep = p.renom ? Math.floor((S.rep||0)*0.5) : 0;
+  S.orders = []; S.orderTimer = 25; S.nextOrderId = 1;
+  S.frenzy = {left:0, mult:1};
+  S.project = {}; for (const k in PROJECT.items) S.project[k] = 0;
+  S.projectMoney = 0; S.autoProject = true;
+  S.chefOn = true;
+}
+
+// ---------- multiplicateurs ----------
+const has = (S,u)=>!!S.upg[u];
+function upgMult(S,key){ let m=1; for (const u of UPGRADES) if (S.upg[u.id] && u.eff[key]) m*=u.eff[key]; return m; }
+const copeauxMult = S=>1+0.05*S.copeauxTotal;
+const achMult = S=>1+0.02*Object.keys(S.ach).length;
+const repMult = S=>1+0.01*S.rep;
+function priceMult(S){ return upgMult(S,'price')*lvlMult(S,'qualite')*repMult(S)*copeauxMult(S)*achMult(S); }
+function speedMult(S){ return upgMult(S,'speed')*copeauxMult(S)*(S.frenzy.left>0?S.frenzy.mult:1); }
+function machineMult(S,it){ return Math.pow(TUNE.machineMult,S.lines[it.id].machine); }
+function lineRate(S,it){ const L=S.lines[it.id]; return L.workers*machineMult(S,it)*speedMult(S)/it.time; }
+function marketSize(S,it){ return it.market*CITIES[S.city].market*lvlMult(S,'pub'); }
+function recov(S){ return TUNE.recov*lvlMult(S,'fidel'); }
+function stockCap(S,it){ const L=S.lines[it.id]; return Math.max(25, L.reserve + lineRate(S,it)*60); }
+function itemPrice(S,it,d){ return it.price*priceMult(S)*(d==null?S.lines[it.id].demand:d); }
+function sellCap(S){ return S.sellers*0.5*upgMult(S,'seller')*copeauxMult(S); }
+function clickPower(S){ return upgMult(S,'click')*(S.perks.mains?5:1)*copeauxMult(S); }
+function matPrice(S,m){ return MATS[m].price*upgMult(S,'mat'); }
+function autoFee(S){ return has(S,'grossiste')?0:0.15; }
+function autoOn(S,m){ return has(S,'stock') && S.autoBuy[m]; }
+function hireCost(S,it,n){ n=n==null?S.lines[it.id].workers:n; return it.price*2*Math.pow(TUNE.hireGrowth,n); }
+function machineCost(S,it){ return it.price*40*Math.pow(TUNE.machineGrowth,S.lines[it.id].machine); }
+function unlockCost(S,it){ return it.idx===0?0:it.price*25*(S.perks.archives?0.25:1); }
+function sellerCost(S){ return 60*Math.pow(1.28,S.sellers); }
+function lvlCost(S,l){ return l.base*Math.pow(l.growth,S.lvl[l.id]); }
+function orderSlots(S){ return 2+(has(S,'carnet')?1:0); }
+function cityAvailable(S,it){ return it.city<=S.city; }
+function lineActive(S,it){ const L=S.lines[it.id]; return L.unlocked && S.mastered[it.id]; }
+
+function earn(S,x){ S.money+=x; S.runEarned+=x; S.totalEarned+=x; S.earnAcc+=x; }
+
+// ---------- production ----------
+function haveOf(S,k){ return MATS[k] ? S.mats[k] : S.lines[k].stock; }
+function craftable(S,it,want){
+  let n = want;
+  for (const k in it.recipe){ if (!(MATS[k] && autoOn(S,k))) n = Math.min(n, Math.floor(haveOf(S,k)/it.recipe[k])); }
+  if (n<=0) return 0;
+  const fee = 1+autoFee(S);
+  const cost = x=>{ let c=0; for (const k in it.recipe) if (MATS[k] && autoOn(S,k)) c += Math.max(0, x*it.recipe[k]-S.mats[k])*matPrice(S,k)*fee; return c; };
+  if (cost(n)<=S.money) return n;
+  let lo=0, hi=n;
+  while (lo<hi){ const mid=Math.ceil((lo+hi)/2); if (cost(mid)<=S.money) lo=mid; else hi=mid-1; }
+  return lo;
+}
+function consume(S,it,n){
+  const fee = 1+autoFee(S);
+  for (const k in it.recipe){
+    const need = it.recipe[k]*n;
+    if (MATS[k]){
+      if (S.mats[k]<need){ const d=need-S.mats[k]; const c=d*matPrice(S,k)*fee; S.money-=c; S.stats.matSpent+=c; S.mats[k]+=d; }
+      S.mats[k]-=need; if (S.mats[k]<1e-9) S.mats[k]=0;
+    } else S.lines[k].stock-=need;
+  }
+}
+function missing(S,it){
+  for (const k in it.recipe){
+    const need=it.recipe[k];
+    if (haveOf(S,k)>=need) continue;
+    if (MATS[k] && autoOn(S,k)) { if (S.money < need*matPrice(S,k)*(1+autoFee(S))) return 'argent'; continue; }
+    return k;
+  }
+  return null;
+}
+function produce(S,it,add){
+  const L=S.lines[it.id];
+  L.prog += add;
+  const want = Math.floor(L.prog);
+  if (want<=0){ L.blocked = L.prog>0.999 ? missing(S,it) : null; return 0; }
+  const n = craftable(S,it,want);
+  if (n>0){ consume(S,it,n); L.stock+=n; L.made+=n; S.stats.crafted+=n; L.prog-=n; }
+  if (n<want){ L.prog=Math.min(L.prog,0.9999); L.blocked=missing(S,it); } else L.blocked=null;
+  return n;
+}
+function clickLine(S,id){
+  const it=ITEM_BY[id]; if(!lineActive(S,it)) return 0;
+  S.stats.clicks++;
+  return produce(S,it,clickPower(S)/it.time);
+}
+
+// ---------- ventes ----------
+function sellBatch(S,it,maxN,th){
+  const L=S.lines[it.id];
+  maxN=Math.floor(Math.min(maxN,L.stock));
+  if (maxN<1) return {n:0,rev:0};
+  const M=marketSize(S,it);
+  const nThr = L.demand>=th ? Math.floor((L.demand-th)*M)+1 : 0;
+  const n=Math.min(maxN,nThr);
+  if (n<=0) return {n:0,rev:0};
+  const P=it.price*priceMult(S);
+  const rev=Math.max(0,P*(n*L.demand - n*(n-1)/(2*M)));
+  L.demand=Math.max(0.05, L.demand-n/M);
+  L.stock-=n; earn(S,rev); S.stats.sold+=n;
+  return {n,rev};
+}
+function manualSell(S,id,n){ return sellBatch(S,ITEM_BY[id],n,0.06); }
+
+function computeReserves(S){
+  for (const it of ITEMS) S.lines[it.id].reserve=0;
+  for (const it of ITEMS){
+    const L=S.lines[it.id];
+    if (!lineActive(S,it) || L.workers<=0) continue;
+    const r=lineRate(S,it);
+    for (const k in it.recipe) if (!MATS[k]) S.lines[k].reserve += it.recipe[k]*Math.max(2,Math.ceil(r*15));
+  }
+  // on ne réserve pour une commande que si elle est réalisable à temps
+  for (const o of S.orders){ const L=S.lines[o.item]; if (L.stock + lineRate(S,ITEM_BY[o.item])*o.left >= o.qty) L.reserve += o.qty; }
+}
+function autoSell(S,dt){
+  const cap=sellCap(S);
+  if (cap<=0){ S.sellSat=0; return; }
+  S.sellAcc=Math.min(S.sellAcc+cap*dt, Math.max(cap*2,2));
+  let avail=Math.floor(S.sellAcc); const start=avail;
+  const list=ITEMS.filter(it=>S.lines[it.id].autoSell && S.lines[it.id].stock>S.lines[it.id].reserve)
+                  .sort((a,b)=>itemPrice(S,b)-itemPrice(S,a));
+  let leftover=false;
+  for (const it of list){
+    if (avail<=0){ leftover=true; break; }
+    const L=S.lines[it.id];
+    const {n}=sellBatch(S,it,Math.min(avail,L.stock-L.reserve),S.sellThreshold);
+    avail-=n;
+    if (avail<=0 && L.stock-L.reserve>=1 && L.demand>=S.sellThreshold) leftover=true;
+  }
+  S.sellAcc-=(start-avail);
+  S.sellSat = S.sellSat*0.9 + (leftover?0.1:0);
+}
+
+// ---------- commandes ----------
+function genOrder(S){
+  const cands=ITEMS.filter(it=>cityAvailable(S,it) && lineActive(S,it));
+  if (!cands.length) return;
+  const pool=cands.slice(-4);
+  const it=pool[Math.floor(Math.random()*pool.length)];
+  const r=lineRate(S,it);
+  // taille liée au marché (pas à la production) pour ne pas court-circuiter l'économie
+  const M=marketSize(S,it);
+  let qty=Math.max(1,Math.round(M*(0.08+Math.random()*0.22)));
+  if (r>0.02) qty=Math.min(qty, Math.max(1,Math.round(r*(60+Math.random()*60))));
+  else qty=Math.min(qty, 1+Math.floor(Math.random()*3));
+  const limit = r>0.02 ? Math.min(300,Math.max(60,qty/r*2.2+30)) : Math.min(300,it.time*qty*3/clickPower(S)+60);
+  const reward=qty*it.price*priceMult(S)*2*(S.perks.vip?2:1);
+  S.orders.push({id:S.nextOrderId++, item:it.id, qty, left:limit, total:limit, reward, client:CLIENTS[Math.floor(Math.random()*CLIENTS.length)]});
+}
+function deliverOrder(S,oid){
+  const i=S.orders.findIndex(o=>o.id===oid); if (i<0) return false;
+  const o=S.orders[i], L=S.lines[o.item];
+  if (L.stock<o.qty) return false;
+  L.stock-=o.qty; earn(S,o.reward); S.rep=Math.min(200,S.rep+1); S.stats.orders++;
+  S.orders.splice(i,1);
+  if (S.onEvent) S.onEvent('order',o);
+  return true;
+}
+function tickOrders(S,dt){
+  S.orderTimer-=dt;
+  if (S.orderTimer<=0){ S.orderTimer=30+Math.random()*40; if (S.orders.length<orderSlots(S)) genOrder(S); }
+  for (let i=S.orders.length-1;i>=0;i--){
+    const o=S.orders[i]; o.left-=dt;
+    if (o.left<=0){ S.orders.splice(i,1); S.rep=Math.max(0,S.rep-2); S.stats.failed++; if (S.onEvent) S.onEvent('orderFail',o); }
+  }
+  if (has(S,'secretaire')) for (const o of S.orders.slice()) if (S.lines[o.item].stock>=o.qty) deliverOrder(S,o.id);
+}
+
+// ---------- achats ----------
+function hire(S,id,n){ const it=ITEM_BY[id]; let k=0; n=n||1; while(k<n){ const c=hireCost(S,it); if (c>S.money) break; S.money-=c; S.lines[id].workers++; k++; } return k; }
+function buyMachine(S,id){ const it=ITEM_BY[id], L=S.lines[id]; if (L.machine>=MAX_MACHINE) return false; const c=machineCost(S,it); if (c>S.money) return false; S.money-=c; L.machine++; return true; }
+function unlockLine(S,id){ const it=ITEM_BY[id], L=S.lines[id]; if (L.unlocked || !cityAvailable(S,it)) return false; const c=unlockCost(S,it); if (c>S.money) return false; S.money-=c; L.unlocked=true; return true; }
+function master(S,id){ S.mastered[id]=true; const L=S.lines[id]; L.stock+=1; S.stats.crafted++; }
+function hireSeller(S){ const c=sellerCost(S); if (c>S.money) return false; S.money-=c; S.sellers++; return true; }
+function buyUpgrade(S,id){ const u=UPG_BY[id]; if (S.upg[id] || u.cost>S.money) return false; S.money-=u.cost; S.upg[id]=true; return true; }
+function buyLevel(S,id){ const l=LEVELED.find(x=>x.id===id); const c=lvlCost(S,l); if (c>S.money) return false; S.money-=c; S.lvl[id]++; return true; }
+function buyMat(S,m,q){ const c=q*matPrice(S,m); if (c>S.money) { q=Math.floor(S.money/matPrice(S,m)); if(q<1) return 0; } S.money-=q*matPrice(S,m); S.stats.matSpent+=q*matPrice(S,m); S.mats[m]+=q; return q; }
+function buyPerk(S,id){ const p=PERKS.find(x=>x.id===id); if (S.perks[id] || p.cost>S.copeaux) return false; S.copeaux-=p.cost; S.perks[id]=true;
+  if (id==='stockp') S.upg.stock=true; if (id==='secretp') S.upg.secretaire=true; if (id==='chefp') S.upg.chef=true; if (id==='dirp') S.upg.directeur=true; if (id==='team' && S.sellers<2) S.sellers=2; return true; }
+
+// ---------- déménagement / fin ----------
+function canMove(S){ return S.city<CITIES.length-1 && S.runEarned>=CITIES[S.city].goal; }
+function moveGain(S){ const g=CITIES[S.city].goal; if (!isFinite(g)) return 0; return Math.floor(4*(S.city+1)*Math.sqrt(Math.max(0,S.runEarned)/g)); }
+function doMove(S){ if (!canMove(S)) return false; const g=moveGain(S); S.copeaux+=g; S.copeauxTotal+=g; S.city++; S.stats.moves++; newRun(S); return g; }
+function projectNeed(S,id){ return Math.max(0,(PROJECT.items[id]||0)-(S.project[id]||0)); }
+function projectDeliver(S,id){ const L=S.lines[id]; const n=Math.floor(Math.min(projectNeed(S,id), L.stock-L.reserve)); if (n<=0) return 0; L.stock-=n; S.project[id]+=n; checkFinish(S); return n; }
+function projectPay(S,amount){ const n=Math.min(amount,S.money,PROJECT.money-S.projectMoney); if (n<=0) return 0; S.money-=n; S.projectMoney+=n; checkFinish(S); return n; }
+function projectDone(S){ return S.city===CITIES.length-1 && Object.keys(PROJECT.items).every(k=>projectNeed(S,k)<=0) && S.projectMoney>=PROJECT.money; }
+function checkFinish(S){ if (!S.finished && projectDone(S)){ S.finished=true; S.finishTime=S.time; if (S.onEvent) S.onEvent('finish'); } }
+
+// ---------- chef d'atelier ----------
+function lineNeeds(S,it){
+  const L=S.lines[it.id];
+  if (L.workers===0) return true;
+  if (L.reserve>0 && L.stock<L.reserve) return true;
+  if (S.city===CITIES.length-1 && S.autoProject && projectNeed(S,it.id)>0) return true;
+  if (S.orders.some(o=>o.item===it.id && o.qty>L.stock)) return true;
+  const surplus=L.stock-L.reserve;
+  return L.autoSell && L.demand>0.72 && surplus < Math.max(5,lineRate(S,it)*10);
+}
+function chefAct(S,budgetFrac){
+  const budget=S.money*budgetFrac;
+  for (const it of ITEMS){
+    const L=S.lines[it.id];
+    if (!lineActive(S,it) || !L.autoHire || !cityAvailable(S,it)) continue;
+    if (!lineNeeds(S,it)) continue;
+    const hc=hireCost(S,it);
+    const mc=L.machine<MAX_MACHINE ? machineCost(S,it) : Infinity;
+    if (L.workers>0 && mc<=budget && mc<=hc*Math.max(1,L.workers)*0.8) buyMachine(S,it.id);
+    else if (hc<=S.money*budgetFrac) hire(S,it.id,1);
+  }
+  const anyStock=ITEMS.some(it=>S.lines[it.id].stock>S.lines[it.id].reserve+1 && S.lines[it.id].autoSell);
+  if ((S.sellSat>0.4 || (S.sellers===0 && anyStock)) && sellerCost(S)<=budget) hireSeller(S);
+}
+
+// ---------- directeur général ----------
+function directorAct(S,frac){
+  for (let k=0;k<3;k++){
+    const l=LEVELED.slice().sort((a,b)=>lvlCost(S,a)-lvlCost(S,b))[0];
+    if (lvlCost(S,l)<=S.money*frac) buyLevel(S,l.id); else break;
+  }
+  for (const u of UPGRADES) if (!S.upg[u.id] && u.cost<=S.money*frac) buyUpgrade(S,u.id);
+}
+
+// ---------- boucle ----------
+function tick(S,dt){
+  S.time+=dt; S.runTime+=dt;
+  if (S.frenzy.left>0) S.frenzy.left-=dt;
+  const r=recov(S), f=Math.exp(-r*dt);
+  for (const it of ITEMS){ const L=S.lines[it.id]; if (L.demand<1) L.demand=1-(1-L.demand)*f; }
+  for (const it of ITEMS){
+    const L=S.lines[it.id];
+    if (!lineActive(S,it) || L.workers<=0) continue;
+    if (L.stock>=stockCap(S,it)) { L.blocked='plein'; continue; }
+    produce(S,it,lineRate(S,it)*dt);
+  }
+  computeReserves(S);
+  if (S.city===CITIES.length-1 && S.autoProject && !S.finished){
+    for (const k in PROJECT.items) projectDeliver(S,k);
+  }
+  tickOrders(S,dt);
+  autoSell(S,dt);
+  S.secAcc+=dt;
+  if (S.secAcc>=1){
+    S.incomeRate = S.incomeRate*0.85 + (S.earnAcc/S.secAcc)*0.15;
+    S.earnAcc=0; S.secAcc=0;
+    // filet de sécurité : jamais bloqué sans argent ni stock
+    if (S.money<5 && ITEMS.every(it=>S.lines[it.id].stock-S.lines[it.id].reserve<1)) { S.money=10; if (S.onEvent) S.onEvent('loan'); }
+    if (has(S,'chef') && S.chefOn) chefAct(S,0.1);
+    if (has(S,'directeur') && S.dirOn) directorAct(S,0.25);
+    if (S.city===CITIES.length-1 && S.autoProject && !S.finished && Object.keys(PROJECT.items).every(k=>projectNeed(S,k)<=0)) projectPay(S,S.money*0.02);
+    for (const a of ACHIEVEMENTS) if (!S.ach[a.id] && a.check(S)){ S.ach[a.id]=true; if (S.onEvent) S.onEvent('ach',a); }
+  }
+}
+
+// ---------- clé Allen dorée ----------
+function goldenReward(S){
+  S.stats.keys++;
+  const roll=Math.random();
+  if (roll<0.4){ const g=Math.max(50, S.incomeRate*120); earn(S,g); return {type:'cash', amount:g}; }
+  if (roll<0.7){ for (const it of ITEMS) S.lines[it.id].demand=Math.max(S.lines[it.id].demand,1.6); return {type:'rush'}; }
+  S.frenzy={left:40, mult:7}; return {type:'frenzy'};
+}
+
+const CORE = {TUNE,setMaxMachine:v=>{MAX_MACHINE=v;},MATS,MAT_IDS,ITEMS,ITEM_BY,CITIES,PROJECT,UPGRADES,LEVELED,PERKS,ACHIEVEMENTS,defaultState,newRun,tick,clickLine,manualSell,
+  hire,buyMachine,unlockLine,master,hireSeller,buyUpgrade,buyLevel,buyMat,buyPerk,canMove,moveGain,doMove,projectDeliver,projectPay,projectNeed,
+  chefAct,lineRate,marketSize,priceMult,hireCost,machineCost,unlockCost,sellerCost,lvlCost,lineActive,cityAvailable,sellCap,recov,itemPrice};
+</script>
+
+<!-- ===================================================== -->
+<!--  INTERFACE                                            -->
+<!-- ===================================================== -->
+<script id="ui">
+'use strict';
+const SAVE_KEY='atelier-meubles-v1';
+const $=s=>document.querySelector(s);
+const SUF=['','k','M','Md','Bn','Bd','Tn','Td','Qn','Qd','Sx','Sp'];
+function fmt(n){
+  if (n==null||isNaN(n)) return '0';
+  if (!isFinite(n)) return '∞';
+  const neg=n<0; n=Math.abs(n); let s;
+  if (n<1000) s = n<10 ? (Math.round(n*10)/10).toString().replace('.',',') : Math.floor(n).toString();
+  else { const i=Math.floor(Math.log10(n)/3);
+    if (i>=SUF.length) s=n.toExponential(2);
+    else { const v=n/Math.pow(1000,i); s=(v<10?v.toFixed(2):v<100?v.toFixed(1):v.toFixed(0)).replace('.',',')+' '+SUF[i]; } }
+  return (neg?'-':'')+s;
+}
+const eur=n=>fmt(n)+' €';
+function ftime(s){ s=Math.floor(s); const h=Math.floor(s/3600), m=Math.floor(s%3600/60), x=s%60; return h? `${h} h ${String(m).padStart(2,'0')}`: m? `${m} min ${String(x).padStart(2,'0')}` : `${x} s`; }
+const pct=x=>Math.round(x*100)+' %';
+function esc(s){ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function ingName(k){ return MATS[k]? MATS[k].icon+' '+MATS[k].name : ITEM_BY[k].icon+' '+ITEM_BY[k].name; }
+
+// ---------- sauvegarde ----------
+function mergeDeep(base,src){ for (const k in src){ if (src[k] && typeof src[k]==='object' && !Array.isArray(src[k]) && base[k] && typeof base[k]==='object') mergeDeep(base[k],src[k]); else base[k]=src[k]; } return base; }
+function load(){
+  try{ const raw=localStorage.getItem(SAVE_KEY); if(!raw) return null; return mergeDeep(defaultState(), JSON.parse(raw)); }catch(e){ return null; }
+}
+function save(){ try{ S.lastSave=Date.now(); const o=Object.assign({},S); delete o.onEvent; localStorage.setItem(SAVE_KEY, JSON.stringify(o)); }catch(e){} }
 
 let S = load();
-S.story = -1; // force l'affichage de la phrase courante au chargement
-
-// Progression hors-ligne
-(() => {
-  const away = (Date.now() - S.last) / 1000;
-  const cap = 7200 * (1 + slv(S, 'dream'));
-  if (away > 30 && totalRate(S) > 0) {
-    const t = Math.min(away, cap), gained = totalRate(S) * t;
-    addLight(S, gained); S.time += t; S.runTime += t;
-    setTimeout(() => toast('Pendant ton absence : <b>+' + fmt(gained) + '</b> lueur'), 600);
+let offlineMsg=null;
+if (!S) S=defaultState();
+else {
+  const away=Math.min(8*3600, Math.max(0,(Date.now()-(S.lastSave||Date.now()))/1000));
+  if (away>30){
+    const m0=S.totalEarned;
+    let t=away; while(t>0){ const d=Math.min(1,t); tick(S,d); t-=d; }
+    offlineMsg=`Pendant ton absence (${ftime(away)}), ton atelier a gagné ${eur(S.totalEarned-m0)}.`;
   }
-})();
+}
+S.onEvent=onEvent;
+let tab='atelier';
 
-function toast(html){
-  const d = document.createElement('div'); d.className = 'toast'; d.innerHTML = html;
-  const box = $('toasts'); box.appendChild(d); setTimeout(() => d.remove(), 4100);
-  while (box.children.length > 4) box.firstChild.remove();
+// ---------- évènements ----------
+function toast(msg,cls){ const d=document.createElement('div'); d.className='toast '+(cls||''); d.innerHTML=msg; $('#toasts').appendChild(d); setTimeout(()=>d.remove(),4500); }
+function floaty(x,y,txt){ const d=document.createElement('div'); d.className='floaty'; d.style.left=x+'px'; d.style.top=y+'px'; d.textContent=txt; document.body.appendChild(d); setTimeout(()=>d.remove(),1000); }
+function onEvent(type,o){
+  if (type==='order') toast(`📦 Commande livrée à ${esc(o.client)} : +${eur(o.reward)}`,'good');
+  else if (type==='orderFail') toast(`😞 ${esc(o.client)} est parti·e sans sa commande. Réputation −2`,'bad');
+  else if (type==='ach') toast(`🏆 Succès : <b>${o.icon} ${o.name}</b> (+2 % prix)`,'gold');
+  else if (type==='finish') setTimeout(showEnding,300);
+  else if (type==='loan') toast('🏦 La banque t\'avance 10 € pour racheter des matériaux.','');
 }
 
-// ---------- Ciel (canvas) ----------
-const cv = $('sky'), cx = cv.getContext('2d');
-let W, H;
-function resize(){ const dpr = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0); }
-addEventListener('resize', resize); resize();
-const dust = Array.from({length:150}, () => ({x:Math.random(), y:Math.random(), r:Math.random() * 1 + .2, p:Math.random() * 6.3, s:.3 + Math.random()}));
-const stars = GENS.map(() => []);
-const parts = [];
-function orbCenter(){ const r = $('orb').getBoundingClientRect(); return {x:r.left + r.width / 2, y:r.top + r.height / 2}; }
-function syncStars(){
-  const o = orbCenter();
-  GENS.forEach((g, i) => {
-    const want = Math.min(S.gens[i], 10), arr = stars[i];
-    while (arr.length < want) arr.push({sx:o.x, sy:o.y, tx:Math.random(), ty:Math.random(), t:0, r:.8 + i * .14 + Math.random() * .8, p:Math.random() * 6.3});
-    if (arr.length > want) arr.length = want;
-  });
+// ---------- système de liaisons ----------
+let uid=0, cur=null;
+function B(fn){ const id='x'+(uid++); cur.push({id,fn,el:null}); return id; }
+const T=fn=>`<span id="${B(el=>{const v=fn(); if(el._v!==v){el._v=v; el.textContent=v;}})}"></span>`;
+const H=fn=>`<span id="${B(el=>{const v=fn(); if(el._v!==v){el._v=v; el.innerHTML=v;}})}"></span>`;
+function BTN(label,act,id,dis,cls){ return `<button class="${cls||''}" data-act="${act}" data-id="${id==null?'':id}" id="${B(el=>{const d=!!(dis&&dis()); if(el.disabled!==d) el.disabled=d;})}">${label}</button>`; }
+function BAR(fn,cls){ return `<div class="bar ${cls||''}"><div id="${B(el=>{const w=Math.max(0,Math.min(100,fn()*100)).toFixed(1)+'%'; if(el._v!==w){el._v=w; el.style.width=w;}})}"></div></div>`; }
+
+const views=[
+  {el:'#tabs', key:()=>tab+'|'+(canMove(S)?1:0)+'|'+S.city, build:buildTabs},
+  {el:'#side', key:()=>[S.city, has(S,'stock'), S.sellers>0, usedMats().join(), MAT_IDS.map(m=>S.autoBuy[m]?1:0).join(''), S.sellThreshold].join('|'), build:buildSide},
+  {el:'#orders', key:()=>S.orders.map(o=>o.id).join(',')+'|'+has(S,'secretaire'), build:buildOrders},
+  {el:'#main', key:mainKey, build:buildMain},
+];
+function mainKey(){
+  if (tab==='atelier') return 'a|'+S.city+'|'+ITEMS.map(it=>(S.lines[it.id].unlocked?1:0)+''+(S.mastered[it.id]?1:0)+(S.lines[it.id].autoSell?1:0)+(S.lines[it.id].autoHire?1:0)).join('')+'|'+has(S,'chef')+'|'+S.sellers;
+  if (tab==='upg') return 'u|'+Object.keys(S.upg).join()+'|'+nextUpgrades().map(u=>u.id).join()+'|'+S.chefOn+'|'+S.dirOn;
+  if (tab==='ville') return 'v|'+S.city+'|'+Object.keys(S.perks).join()+'|'+S.autoProject+'|'+S.finished;
+  if (tab==='stats') return 's|'+Object.keys(S.ach).length;
+  return tab;
 }
-function burst(x, y, n, color){
-  for (let k = 0; k < n; k++) { const a = Math.random() * 6.3, v = 1 + Math.random() * 3.5;
-    parts.push({x, y, vx:Math.cos(a) * v, vy:Math.sin(a) * v, life:1, c:color, r:1 + Math.random() * 2}); }
+function render(){
+  for (const v of views){
+    const k=v.key();
+    if (k!==v.last){ v.last=k; v.binds=[]; cur=v.binds; $(v.el).innerHTML=v.build(); for (const b of v.binds) b.el=document.getElementById(b.id); }
+    for (const b of v.binds) if (b.el) b.fn(b.el);
+  }
+  $('#h-money').textContent=eur(S.money);
+  $('#h-rate').textContent=eur(S.incomeRate)+'/s';
+  $('#h-rep').textContent='⭐ '+Math.floor(S.rep)+' (+'+Math.round(S.rep)+' %)';
+  $('#h-city').textContent=CITIES[S.city].icon+' '+CITIES[S.city].name;
+  $('#h-cop').textContent='🌰 '+S.copeaux+' (bonus +'+Math.round(S.copeauxTotal*5)+' %)';
+  $('#h-time').textContent=ftime(S.time);
+  const t=tip(); if ($('#tip')._v!==t){ $('#tip')._v=t; $('#tip').textContent=t?'💡 '+t:''; }
 }
-let tPrev = performance.now();
-function frame(now){
-  const dt = Math.min(.05, (now - tPrev) / 1000); tPrev = now;
-  cx.clearRect(0, 0, W, H);
-  cx.globalCompositeOperation = 'lighter';
-  const T = now / 1000;
-  for (const d of dust) { cx.globalAlpha = .25 + .25 * Math.sin(T * d.s + d.p); cx.fillStyle = '#aab'; cx.fillRect(d.x * W, d.y * H, d.r, d.r); }
-  stars.forEach((arr, i) => {
-    const col = GENS[i].color;
-    for (const s of arr) {
-      s.t = Math.min(1, s.t + dt * .7);
-      const e = 1 - Math.pow(1 - s.t, 3);
-      const x = s.sx + (s.tx * W - s.sx) * e, y = s.sy + (s.ty * H - s.sy) * e;
-      const tw = .6 + .4 * Math.sin(T * 1.3 + s.p);
-      cx.fillStyle = col;
-      cx.globalAlpha = .07 * tw; cx.beginPath(); cx.arc(x, y, s.r * 3, 0, 6.3); cx.fill();
-      cx.globalAlpha = .45 * tw; cx.beginPath(); cx.arc(x, y, s.r * .8, 0, 6.3); cx.fill();
+
+// ---------- conseils ----------
+function tip(){
+  if (S.finished) return '';
+  const L=S.lines.tabouret;
+  if (!S.mastered.tabouret) return 'Bienvenue ! Ouvre le plan du tabouret et monte ton premier prototype.';
+  if (S.stats.crafted<4 && L.workers===0) return 'Clique sur « Monter » pour fabriquer des tabourets (il faut du bois et des vis).';
+  if (S.stats.sold<1) return 'Vends un tabouret ! Plus la demande est haute, meilleur est le prix.';
+  if (L.workers<1) return 'Embauche un monteur : il fabriquera des tabourets tout seul.';
+  if (S.sellers<1) return 'Embauche un vendeur (panneau Vente) pour vendre automatiquement.';
+  if (!has(S,'stock')) return 'Achète le « Gestionnaire de stock » (Améliorations) : il commandera bois et vis pour toi.';
+  if (!S.lines.etagere.unlocked) return 'Chaque marché sature : quand la demande baisse, le prix aussi. Achète le plan de l\'étagère pour diversifier.';
+  if (canMove(S)) return 'Objectif atteint : tu peux déménager dans une ville plus grande (onglet Ville) pour gagner des Copeaux d\'Or !';
+  if (!has(S,'chef') && S.runEarned>20000) return 'Vise le « Chef d\'atelier » : il embauche monteurs, machines et vendeurs tout seul.';
+  if (S.city===0 && S.stats.moves===0 && S.runEarned>5000) return `Objectif du village : gagner ${eur(CITIES[0].goal)} pour déménager (onglet Ville).`;
+  return '';
+}
+
+// ---------- onglets ----------
+function buildTabs(){
+  const t=(id,label,badge)=>`<button class="${tab===id?'active':''}" data-act="tab" data-id="${id}">${label}${badge?`<span class="badge">${badge}</span>`:''}</button>`;
+  return t('atelier','🔨 Atelier')+t('upg','⬆️ Améliorations')+t('ville',S.city===CITIES.length-1?'🏰 Palais':'🚛 Ville', canMove(S)?'!':'')+t('stats','🏆 Succès')+t('opt','⚙️ Options');
+}
+
+// ---------- panneau latéral ----------
+function usedMats(){ const s=new Set(['bois','vis']); for (const it of ITEMS) if (cityAvailable(S,it) && S.lines[it.id].unlocked) for (const k in it.recipe) if (MATS[k]) s.add(k); return MAT_IDS.filter(m=>s.has(m)); }
+function buildSide(){
+  let h=`<div class="panel"><h3>📦 Matériaux ${has(S,'stock')?'<span class="pill">commande auto</span>':''}</h3>`;
+  for (const m of usedMats()){
+    h+=`<div class="mat"><span style="font-size:18px">${MATS[m].icon}</span>
+      <span><b>${MATS[m].name}</b> : ${T(()=>fmt(S.mats[m]))} <span class="muted">· ${T(()=>fmt(matPrice(S,m)))} €/u</span></span>
+      ${has(S,'stock')?`<button class="small ${S.autoBuy[m]?'on':'off'}" data-act="autoBuy" data-id="${m}">${S.autoBuy[m]?'Auto ✓':'Auto ✗'}</button>`:'<span></span>'}
+      <div class="btns">${[10,100,1000].map(q=>BTN('+'+fmt(q),'buyMat',m+':'+q,()=>S.money<q*matPrice(S,m),'small ghost')).join('')}</div></div>`;
+  }
+  h+=`</div>`;
+  h+=`<div class="panel"><h3>🧑‍💼 Vente</h3>
+    <div class="row between"><span>Vendeurs : <b>${T(()=>S.sellers)}</b> · ${T(()=>fmt(sellCap(S)))} ventes/s</span>${BTN('Embaucher '+H(()=>eur(sellerCost(S))),'hireSeller','',()=>S.money<sellerCost(S),'small')}</div>`;
+  if (S.sellers>0){
+    h+=`<div class="sep"></div><div class="muted" style="font-size:12px">Les vendeurs ne vendent que si la demande est ≥ au seuil (50 % = revenu max à long terme).</div>
+      <div class="row between"><span>Seuil de demande</span><b>${T(()=>pct(S.sellThreshold))}</b></div>
+      <input type="range" min="10" max="100" step="5" value="${Math.round(S.sellThreshold*100)}" id="thr">
+      ${H(()=>S.sellSat>0.4?'<div class="warn">Les vendeurs sont débordés : embauches-en d\'autres !</div>':'')}`;
+  }
+  h+=`</div>`;
+  return h;
+}
+function buildOrders(){
+  let h=`<div class="panel"><h3>📬 Commandes clients ${has(S,'secretaire')?'<span class="pill">livraison auto</span>':''}</h3>`;
+  if (!S.orders.length) h+=`<div class="muted">Aucune commande pour l'instant… ${H(()=>S.orders.length<orderSlots(S)?'(prochain client dans '+Math.max(0,Math.ceil(S.orderTimer))+' s)':'')}</div>`;
+  for (const o of S.orders){
+    const it=ITEM_BY[o.item];
+    h+=`<div class="order"><div class="row between"><b>${esc(o.client)}</b><span class="muted">${T(()=>Math.ceil(o.left)+' s')}</span></div>
+      <div class="row between"><span>${it.icon} ${o.qty} × ${it.name} <span class="muted">(stock ${T(()=>fmt(S.lines[o.item].stock))})</span></span>
+      ${BTN('Livrer +'+eur(o.reward),'deliver',o.id,()=>S.lines[o.item].stock<o.qty,'small')}</div>
+      ${BAR(()=>o.left/o.total,'time')}</div>`;
+  }
+  h+=`<div class="muted" style="font-size:11px">Une commande livrée rapporte 2× le prix et +1 réputation (+1 % sur tous les prix). Une commande ratée coûte 2 réputation.</div></div>`;
+  return h;
+}
+
+// ---------- atelier ----------
+function buildMain(){
+  if (tab==='atelier') return buildAtelier();
+  if (tab==='upg') return buildUpg();
+  if (tab==='ville') return buildVille();
+  if (tab==='stats') return buildStats();
+  return buildOpt();
+}
+function buildAtelier(){
+  let h='<div class="grid">';
+  let teaser=false;
+  for (const it of ITEMS){
+    const L=S.lines[it.id];
+    if (!cityAvailable(S,it)){
+      if (!teaser){ teaser=true; h+=`<div class="card locked"><div class="title"><span class="ic">❓</span> Meuble mystère</div><div class="muted">Les clients de ${CITIES[it.city].type.toLowerCase()} en réclament… Déménage à <b>${CITIES[it.city].name}</b> pour le découvrir.</div></div>`; }
+      continue;
     }
-  });
-  drawWeave(T);
-  for (let k = parts.length - 1; k >= 0; k--) {
-    const p = parts[k]; p.x += p.vx; p.y += p.vy; p.vx *= .96; p.vy *= .96; p.life -= dt * 1.4;
-    if (p.life <= 0) { parts.splice(k, 1); continue; }
-    cx.globalAlpha = p.life; cx.fillStyle = p.c; cx.beginPath(); cx.arc(p.x, p.y, p.r * p.life, 0, 6.3); cx.fill();
+    const recipe=Object.entries(it.recipe).map(([k,q])=>`<span class="chip">${q} ${ingName(k)}</span>`).join('');
+    if (!L.unlocked){
+      h+=`<div class="card locked"><div class="title"><span class="ic">${it.icon}</span>${it.name}</div>
+        <div class="chips">${recipe}</div><div class="muted">Prix de base ${eur(it.price*priceMult(S))} · ${it.time} s de travail</div>
+        <div class="sep"></div>${BTN('📜 Acheter le plan — '+eur(unlockCost(S,it)),'unlock',it.id,()=>S.money<unlockCost(S,it))}</div>`;
+      continue;
+    }
+    if (!S.mastered[it.id]){
+      h+=`<div class="card"><div class="title"><span class="ic">${it.icon}</span>${it.name}</div>
+        <div class="chips">${recipe}</div><p class="muted">Tu n'as jamais monté ce meuble. Suis le plan pour construire le prototype (gratuit) : ensuite tu sauras le fabriquer pour toujours.</p>
+        <button class="big" data-act="plan" data-id="${it.id}">📜 Lire le plan et monter le prototype</button></div>`;
+      continue;
+    }
+    const chef=has(S,'chef');
+    h+=`<div class="card">
+      <div class="row between"><div class="title"><span class="ic">${it.icon}</span>${it.name}</div><div style="text-align:right"><div class="big-num">${T(()=>fmt(L.stock))}</div><div class="muted" style="font-size:11px">en stock${H(()=>L.reserve>0?' · '+fmt(L.reserve)+' réservés':'')}</div></div></div>
+      <div class="chips">${Object.entries(it.recipe).map(([k,q])=>`<span class="chip" id="${B(el=>{const miss=haveOf(S,k)<q && !(MATS[k]&&autoOn(S,k)); el.classList.toggle('miss',miss);})}">${q} ${ingName(k)}</span>`).join('')}</div>
+      <div class="row" style="gap:8px">${BTN('🔨 Monter','craft',it.id,null,'')}<div style="flex:1">${BAR(()=>L.prog)}</div></div>
+      <div class="warn">${H(()=>!L.blocked?'': L.blocked==='plein'?'📦 Entrepôt plein : la production attend que tu vendes' : L.blocked==='argent'?'⚠️ Pas assez d\'argent pour les matériaux':'⚠️ Manque : '+ingName(L.blocked))}</div>
+      <div class="kv">
+        <span class="lbl">Monteurs</span><span><b>${T(()=>L.workers)}</b> · ${T(()=>fmt(lineRate(S,it)*60))}/min</span>
+        <span class="row">${BTN('+1 '+H(()=>eur(hireCost(S,it))),'hire',it.id,()=>S.money<hireCost(S,it),'small')}${BTN('+10','hire10',it.id,()=>S.money<hireCost(S,it),'small ghost')}</span>
+        <span class="lbl">Machine</span><span>niv. <b>${T(()=>L.machine)}</b> <span class="muted">(×${T(()=>fmt(machineMult(S,it)))} vitesse)</span></span>
+        <span>${BTN(H(()=>L.machine>=MAX_MACHINE?'Max':'⚙️ '+eur(machineCost(S,it))),'machine',it.id,()=>L.machine>=MAX_MACHINE||S.money<machineCost(S,it),'small')}</span>
+      </div>
+      <div class="sep"></div>
+      <div class="row between"><span>Prix : <b>${T(()=>eur(itemPrice(S,it)))}</b></span><span class="muted">Demande ${T(()=>pct(L.demand))}</span></div>
+      ${BAR(()=>L.demand/1.6,'demand')}
+      <div class="row" style="margin-top:6px">${BTN('Vendre 1','sell',it.id+':1',()=>L.stock<1,'small')}${BTN('Vendre 10','sell',it.id+':10',()=>L.stock<1,'small ghost')}${BTN('Tout','sell',it.id+':1e15',()=>L.stock<1,'small ghost')}
+        <span style="flex:1"></span>
+        ${S.sellers>0?`<button class="small ${L.autoSell?'on':'off'}" data-act="autoSell" data-id="${it.id}" title="Les vendeurs vendent ce meuble">Vente auto ${L.autoSell?'✓':'✗'}</button>`:''}
+        ${chef?`<button class="small ${L.autoHire?'on':'off'}" data-act="autoHire" data-id="${it.id}" title="Le chef d'atelier gère cette ligne">Chef ${L.autoHire?'✓':'✗'}</button>`:''}
+      </div>
+    </div>`;
   }
-  cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over';
-  requestAnimationFrame(frame);
+  return h+'</div>';
 }
-requestAnimationFrame(frame);
 
-// ---------- Tissage des constellations ----------
-let AP = [];                 // positions écran des astres (recalculées à chaque image)
-let drag = null, hover = -1, born = [];
-function skyBox(){
-  const L = $('left').getBoundingClientRect(), o = orbCenter();
-  return {o, hw:Math.min(o.x - L.left, L.right - o.x) - 26, hh:Math.min(o.y - L.top, L.bottom - o.y) - 26};
-}
-function drawWeave(T){
-  if (S.astres.length < born.length) born = [];
-  const {o, hw, hh} = skyBox(), now = performance.now();
-  AP = S.astres.map((a, i) => {
-    if (born[i] === undefined) born[i] = now;
-    const e = Math.min(1, (now - born[i]) / 1400), k = 1 - Math.pow(1 - e, 3);
-    return {x:o.x + a.x * hw * k, y:o.y + a.y * hh * k, k};
-  });
-  const ls = linkStats(S);
-  // fils
-  S.fils.forEach((f, j) => {
-    const p = AP[f[0]], q = AP[f[1]]; if (!p || !q) return;
-    const ca = GENS[S.astres[f[0]].g].color, cb = GENS[S.astres[f[1]].g].color;
-    const gr = cx.createLinearGradient(p.x, p.y, q.x, q.y); gr.addColorStop(0, ca); gr.addColorStop(1, cb);
-    cx.strokeStyle = gr;
-    if (ls.inLoop[j]) { cx.globalAlpha = .18 + .06 * Math.sin(T * 2); cx.lineWidth = 9; cx.beginPath(); cx.moveTo(p.x, p.y); cx.lineTo(q.x, q.y); cx.stroke(); }
-    cx.globalAlpha = .75; cx.lineWidth = ls.inLoop[j] ? 2.4 : 1.6;
-    cx.beginPath(); cx.moveTo(p.x, p.y); cx.lineTo(q.x, q.y); cx.stroke();
-    const u = (T * .35 + j * .37) % 1;              // perle de lumière qui circule
-    cx.globalAlpha = .9; cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(p.x + (q.x - p.x) * u, p.y + (q.y - p.y) * u, 1.6, 0, 6.3); cx.fill();
-  });
-  // fil en cours
-  if (drag) {
-    const p = AP[drag.a], tgt = hover >= 0 && hover !== drag.a ? AP[hover] : drag;
-    const ok = hover >= 0 && hover !== drag.a ? canTie(S, drag.a, hover) : true;
-    cx.globalAlpha = .8; cx.lineWidth = 1.5; cx.setLineDash([5, 6]);
-    cx.strokeStyle = ok ? '#ffffff' : '#ff6b6b';
-    cx.beginPath(); cx.moveTo(p.x, p.y); cx.lineTo(tgt.x, tgt.y); cx.stroke(); cx.setLineDash([]);
+// ---------- améliorations ----------
+function nextUpgrades(){ return UPGRADES.filter(u=>!S.upg[u.id]).sort((a,b)=>a.cost-b.cost).slice(0,8); }
+function buildUpg(){
+  let h='<div class="cols2"><div class="panel"><h3>🛠️ Équipement & automatisation</h3>';
+  for (const u of nextUpgrades()){
+    h+=`<div class="upg"><span class="ic">${u.icon}</span><div><b>${u.name}</b><div class="muted" style="font-size:12px">${u.desc}</div></div>${BTN(eur(u.cost),'upg',u.id,()=>S.money<u.cost)}</div>`;
   }
-  // astres
-  AP.forEach((p, i) => {
-    const col = GENS[S.astres[i].g].color, tw = .8 + .2 * Math.sin(T * 1.7 + i);
-    const big = i === hover || (drag && drag.a === i) ? 1.5 : 1;
-    cx.fillStyle = col;
-    cx.globalAlpha = .16 * tw; cx.beginPath(); cx.arc(p.x, p.y, 16 * big * p.k, 0, 6.3); cx.fill();
-    cx.globalAlpha = 1; cx.beginPath(); cx.arc(p.x, p.y, 4.2 * big * p.k, 0, 6.3); cx.fill();
-    cx.globalAlpha = .35; cx.strokeStyle = col; cx.lineWidth = 1; cx.beginPath(); cx.arc(p.x, p.y, 9 * big * p.k, 0, 6.3); cx.stroke();
-  });
-}
-function astreAt(x, y){
-  let best = -1, bd = 24;
-  AP.forEach((p, i) => { const d = Math.hypot(p.x - x, p.y - y); if (d < bd) { bd = d; best = i; } });
-  return best;
-}
-function filAt(x, y){
-  let best = -1, bd = 9;
-  S.fils.forEach((f, j) => {
-    const p = AP[f[0]], q = AP[f[1]]; if (!p || !q) return;
-    const dx = q.x - p.x, dy = q.y - p.y, t = Math.max(0, Math.min(1, ((x - p.x) * dx + (y - p.y) * dy) / (dx * dx + dy * dy)));
-    const d = Math.hypot(p.x + dx * t - x, p.y + dy * t - y); if (d < bd) { bd = d; best = j; }
-  });
-  return best;
-}
-$('left').addEventListener('pointerdown', e => {
-  if (e.target.id === 'orb') return;
-  const a = astreAt(e.clientX, e.clientY);
-  if (a >= 0) { drag = {a, x:e.clientX, y:e.clientY}; $('left').setPointerCapture(e.pointerId); return; }
-  const f = filAt(e.clientX, e.clientY);
-  if (f >= 0) { cut(S, f); toast('Fil coupé. Réserve rendue.'); render(); }
-});
-$('left').addEventListener('pointermove', e => {
-  hover = astreAt(e.clientX, e.clientY);
-  if (drag) { drag.x = e.clientX; drag.y = e.clientY; }
-  $('left').style.cursor = hover >= 0 ? 'grab' : filAt(e.clientX, e.clientY) >= 0 ? 'not-allowed' : '';
-});
-$('left').addEventListener('pointerup', e => {
-  if (!drag) return;
-  const b = astreAt(e.clientX, e.clientY);
-  if (b >= 0 && b !== drag.a) {
-    const before = linkStats(S).cycles;
-    if (tie(S, drag.a, b)) {
-      const p = AP[b]; burst(p.x, p.y, 10, GENS[S.astres[b].g].color);
-      if (linkStats(S).cycles > before) toast('✦ Constellation formée ! Toute la lueur <b>+' + (S.ups.w2 ? 100 : 50) + ' %</b>');
-    } else if (!S.fils.some(f => (f[0] === drag.a && f[1] === b) || (f[1] === drag.a && f[0] === b))) toast('Pas assez de fil pour cette distance.');
+  if (!nextUpgrades().length) h+='<div class="muted">Tout est acheté dans cette ville !</div>';
+  if (has(S,'chef')) h+=`<div class="sep"></div><div class="row between"><span>👷 Chef d'atelier (dépense jusqu'à 10 % de la trésorerie par achat)</span><button class="small ${S.chefOn?'on':'off'}" data-act="chefOn">${S.chefOn?'Actif':'En pause'}</button></div>`;
+  if (has(S,'directeur')) h+=`<div class="row between"><span>🎩 Directeur général (achète jusqu'à 25 % de la trésorerie)</span><button class="small ${S.dirOn?'on':'off'}" data-act="dirOn">${S.dirOn?'Actif':'En pause'}</button></div>`;
+  h+='</div><div class="panel"><h3>📈 Développement (niveaux infinis)</h3>';
+  for (const l of LEVELED){
+    h+=`<div class="upg"><span class="ic">${l.icon}</span><div><b>${l.name}</b> <span class="pill">niv. ${T(()=>S.lvl[l.id])}</span><div class="muted" style="font-size:12px">${l.desc}</div></div>${BTN(H(()=>eur(lvlCost(S,l))),'lvl',l.id,()=>S.money<lvlCost(S,l))}</div>`;
   }
-  drag = null; render();
-});
-
-// ---------- Toucher ----------
-function touch(x, y){
-  const g = clickPower(S); addLight(S, g); S.clicks++;
-  burst(x, y, 7, '#ffd27a');
-  const f = document.createElement('div'); f.className = 'float'; f.textContent = '+' + fmt(g);
-  f.style.left = (x - 20 + Math.random() * 40) + 'px'; f.style.top = (y - 30) + 'px';
-  document.body.appendChild(f); setTimeout(() => f.remove(), 1000);
-  render();
+  h+=`<div class="sep"></div><div class="muted" style="font-size:12px">Revenu maximal durable d'un meuble ≈ prix × taille du marché × vitesse de récupération ÷ 4. Les trois améliorations ci-dessus jouent chacune sur un de ces facteurs.</div>`;
+  const owned=UPGRADES.filter(u=>S.upg[u.id]);
+  if (owned.length) h+=`<div class="sep"></div><div class="muted" style="font-size:12px">Possédé : ${owned.map(u=>u.icon+' '+u.name).join(' · ')}</div>`;
+  return h+'</div></div>';
 }
-$('orb').addEventListener('pointerdown', e => touch(e.clientX, e.clientY));
-addEventListener('keydown', e => { if (e.code === 'Space' && !e.repeat) { e.preventDefault(); const o = orbCenter(); touch(o.x, o.y); } });
 
-// ---------- Onglets ----------
-let tab = 'gens';
-document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => {
-  tab = b.dataset.t;
-  document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x === b));
-  document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === 'view-' + tab));
-  render(true);
-});
-document.querySelectorAll('#buymode button').forEach(b => b.onclick = () => {
-  S.buyMode = b.dataset.m === 'max' ? 'max' : +b.dataset.m; render(true);
-});
-
-// ---------- Sources ----------
-const genRows = GENS.map((g, i) => {
-  const r = document.createElement('div'); r.className = 'gen'; r.style.color = g.color;
-  r.innerHTML = '<div class="dot"></div><div><div class="nm"></div><div class="sub"></div></div><div class="cost"></div><div class="prog"><b></b></div>';
-  r.onclick = () => {
-    if (!isUnlocked(i)) return;
-    const n = buyGen(S, i, S.buyMode);
-    if (n) { const rc = r.getBoundingClientRect(); burst(rc.left + 20, rc.top + rc.height / 2, 5, g.color); syncStars(); render(); }
-  };
-  $('genlist').appendChild(r); return r;
-});
-const isUnlocked = i => S.gens[i] > 0 || (i === 0 ? true : S.gens[i - 1] > 0 && S.allTotal >= GENS[i].cost * .4);
-
-// ---------- Rendu ----------
-let upsKey = '', supsKey = '';
-function render(force){
-  $('amount').innerHTML = fmt(S.light) + '<small>LUEUR</small>';
-  const rate = totalRate(S);
-  $('rate').textContent = fmt(rate) + ' / s  ·  toucher : ' + fmt(clickPower(S));
-  const ls = linkStats(S), used = filUsed(S), bud = filBudget(S);
-  $('weave').hidden = !S.astres.length;
-  $('filbar').firstChild.style.width = Math.min(100, used / bud * 100) + '%';
-  $('filtxt').innerHTML = S.astres.length < 2 ? 'Un astre est né. Il en faut deux pour tisser.'
-    : !S.fils.length ? 'Glisse d\'un astre à l\'autre pour tendre un fil'
-    : 'Fil ' + used.toFixed(2) + ' / ' + bud.toFixed(1) + ' · ' + S.fils.length + ' fil' + (S.fils.length > 1 ? 's' : '') +
-      (ls.cycles ? ' · <em>' + ls.cycles + ' constellation' + (ls.cycles > 1 ? 's' : '') + ' ×' + fmt(ls.loopMult) + '</em>' : ' · ferme une boucle !');
-  $('orb').style.transform ='scale(' + (1 + Math.min(.35, Math.log10(S.runTotal + 1) / 115)) + ')';
-
-  // sources
-  let shownLocked = false;
-  GENS.forEach((g, i) => {
-    const r = genRows[i], un = isUnlocked(i);
-    if (!un) { r.hidden = shownLocked; shownLocked = true; r.className = 'gen locked';
-      r.children[1].children[0].textContent = '???'; r.children[1].children[1].textContent = 'Encore dans l\'ombre';
-      r.children[2].textContent = ''; r.children[3].firstChild.style.width = '0'; return; }
-    r.hidden = false;
-    const mode = S.buyMode, k = mode === 'max' ? Math.max(1, maxAfford(S, i)) : mode;
-    const cost = bulkCost(S, i, k);
-    r.className = 'gen' + (S.light >= cost ? ' can' : '');
-    r.children[1].children[0].innerHTML = g.name + '<b>' + S.gens[i] + '</b>';
-    const each = GENS[i].prod * genMult(S, i) * globalMult(S);
-    r.children[1].children[1].textContent = fmt(each) + '/s chacune · ' + (S.gens[i] ? Math.round(genRate(S, i) * globalMult(S) / Math.max(rate, 1e-9) * 100) + ' %' : '×2 tous les 25') +
-      (ls.ends[i] ? ' · fils ×' + (1 + .25 * ls.ends[i]).toFixed(2).replace(/\.?0+$/, '') : '');
-    r.children[2].innerHTML = fmt(cost) + (k > 1 ? '<small>×' + k + '</small>' : '');
-    r.children[3].firstChild.style.width = (S.gens[i] % 25) / 25 * 100 + '%';
-  });
-  document.querySelectorAll('#buymode button').forEach(b => b.classList.toggle('on', String(S.buyMode) === b.dataset.m));
-
-  // savoirs
-  const avail = UPS.filter(u => !S.ups[u.id] && u.req(S) && !(u.final && S.sun)).slice(0, 12);
-  const key = avail.map(u => u.id).join();
-  if (key !== upsKey || force) {
-    upsKey = key; $('uplist').innerHTML = '';
-    avail.forEach(u => {
-      const c = document.createElement('button'); c.className = 'card' + (u.final ? ' final' : ''); c.dataset.id = u.id;
-      c.innerHTML = '<div class="t">' + u.name + '</div><div class="d">' + u.desc + '</div><div class="c">' + fmt(u.cost) + '</div>';
-      c.onclick = () => { if (buyUp(S, u)) { toast('Savoir acquis : <b>' + u.name + '</b>'); if (u.final) ending(); render(true); } };
-      $('uplist').appendChild(c);
-    });
+// ---------- ville / palais ----------
+function buildVille(){
+  const c=CITIES[S.city];
+  let h='<div class="cols2"><div class="panel">';
+  if (S.city<CITIES.length-1){
+    const n=CITIES[S.city+1];
+    h+=`<h3>🚛 Déménagement</h3><div class="city-hero">${c.icon} ➜ ${n.icon}</div>
+      <p style="text-align:center">Tu es à <b>${c.name}</b> (${c.type.toLowerCase()}, marché ×${c.market}).<br>Prochaine étape : <b>${n.name}</b> (${n.type.toLowerCase()}, marché ×${n.market}).</p>
+      <div class="row between"><span>Gagné dans cette boutique</span><b>${T(()=>eur(S.runEarned))} / ${eur(c.goal)}</b></div>${BAR(()=>S.runEarned/c.goal)}
+      <p class="muted" style="font-size:12px">En déménageant, tu revends ta boutique : argent, monteurs, machines, stocks et améliorations repartent à zéro. Tu gardes tes plans maîtrisés, tes succès et tu gagnes des <b>Copeaux d'Or</b> (+5 % vitesse et prix chacun, pour toujours). Rester plus longtemps rapporte plus de copeaux.</p>
+      <div class="row between"><span>Copeaux d'Or à gagner</span><b class="big-num">🌰 ${T(()=>moveGain(S))}</b></div>
+      ${BTN('🚛 Déménager à '+n.name,'move','',()=>!canMove(S),'big')}`;
+  } else h+=buildPalace();
+  h+=`</div><div class="panel"><h3>🌰 Atelier des Copeaux d'Or <span class="pill">${T(()=>S.copeaux)} dispo</span></h3><p class="muted" style="font-size:12px">Avantages permanents, conservés à chaque déménagement.</p>`;
+  for (const p of PERKS){
+    h+=`<div class="upg ${S.perks[p.id]?'owned':''}"><span class="ic">${p.icon}</span><div><b>${p.name}</b><div class="muted" style="font-size:12px">${p.desc}</div></div>${S.perks[p.id]?'✓':BTN('🌰 '+p.cost,'perk',p.id,()=>S.copeaux<p.cost)}</div>`;
   }
-  let anyUp = false;
-  $('uplist').querySelectorAll('.card').forEach(c => { const u = UPS.find(x => x.id === c.dataset.id); const ok = S.light >= u.cost; c.classList.toggle('can', ok); anyUp = anyUp || ok; });
-  const nb = Object.keys(S.ups).length;
-  $('upsdone').textContent = (avail.length ? '' : 'Aucun savoir pour l\'instant. Continue de briller. ') + (nb ? nb + ' savoir' + (nb > 1 ? 's' : '') + ' acquis' : '');
-  tabDot('ups', anyUp);
+  return h+'</div></div>';
+}
+function buildPalace(){
+  let h=`<h3>🏰 La Grande Commande du Palais</h3><p>Le Roi veut meubler entièrement son palais. Livre tout ce qui suit et finance les travaux pour terminer le jeu !</p>
+    <div class="row between"><span>Livraison automatique (le stock en surplus part au Palais)</span><button class="small ${S.autoProject?'on':'off'}" data-act="autoProject">${S.autoProject?'Activée':'Désactivée'}</button></div><div class="sep"></div>`;
+  for (const k in PROJECT.items){
+    const it=ITEM_BY[k];
+    h+=`<div class="row between"><span>${it.icon} ${it.name}</span><span>${T(()=>fmt(S.project[k]))} / ${fmt(PROJECT.items[k])} ${BTN('Livrer','projDeliver',k,()=>projectNeed(S,k)<=0||S.lines[k].stock-S.lines[k].reserve<1,'small ghost')}</span></div>${BAR(()=>S.project[k]/PROJECT.items[k])}`;
+  }
+  h+=`<div class="sep"></div><div class="row between"><span>💶 Financement des travaux</span><span>${T(()=>eur(S.projectMoney))} / ${eur(PROJECT.money)}</span></div>${BAR(()=>S.projectMoney/PROJECT.money)}
+    <div class="row" style="margin-top:6px">${BTN('Verser 25 % de la trésorerie','projPay','0.25',()=>S.money<=0||S.projectMoney>=PROJECT.money,'small')}${BTN('Verser tout','projPay','1',()=>S.money<=0||S.projectMoney>=PROJECT.money,'small ghost')}</div>
+    <p class="muted" style="font-size:12px">En mode auto, 2 %/s de la trésorerie est versé une fois tous les meubles livrés.</p>`;
+  if (S.finished) h+=`<p><b>🎉 Palais terminé en ${ftime(S.finishTime)} !</b> Tu peux continuer à jouer librement.</p>`;
+  return h;
+}
 
-  // éclipse
-  const eclOpen = S.allTotal >= 1e8 || S.eclipses > 0;
-  document.querySelector('[data-t=ecl]').hidden = !eclOpen;
-  const gain = shadowGain(S);
-  $('shadows').textContent = fmt(S.shadows);
-  $('shbonus').textContent = '×' + fmt(shadowMult(S)) + ' lueur';
-  $('doecl').disabled = gain < 1;
-  $('eclgain').textContent = gain < 1 ? 'Atteins ' + fmt(1e9) + ' lueur dans ce cycle' : '+' + fmt(gain) + ' ombres';
-  tabDot('ecl', gain >= Math.max(1, S.shadowsTotal) || SUPS.some(s => slv(S, s.id) < s.max && S.shadows >= supCost(S, s)));
-  const sk = SUPS.map(s => slv(S, s.id)).join();
-  if (sk !== supsKey || force) { supsKey = sk; buildSups(); }
-  $('suplist').querySelectorAll('.gen').forEach((r, j) => { const s = SUPS[j]; r.classList.toggle('can', slv(S, s.id) < s.max && S.shadows >= supCost(S, s)); });
-  $('autolbl').hidden = !slv(S, 'auto'); $('autoon').checked = S.autoOn;
+// ---------- succès / options ----------
+function buildStats(){
+  let h=`<div class="panel"><h3>📊 Statistiques</h3><div class="kv" style="grid-template-columns:auto 1fr">
+   <span class="lbl">Temps de jeu</span>${T(()=>ftime(S.time))}
+   <span class="lbl">Temps dans cette boutique</span>${T(()=>ftime(S.runTime))}
+   <span class="lbl">Argent gagné (total)</span>${T(()=>eur(S.totalEarned))}
+   <span class="lbl">Meubles fabriqués</span>${T(()=>fmt(S.stats.crafted))}
+   <span class="lbl">Meubles vendus</span>${T(()=>fmt(S.stats.sold))}
+   <span class="lbl">Commandes livrées / ratées</span>${T(()=>S.stats.orders+' / '+S.stats.failed)}
+   <span class="lbl">Dépensé en matériaux</span>${T(()=>eur(S.stats.matSpent))}
+   <span class="lbl">Clics</span>${T(()=>fmt(S.stats.clicks))}
+   <span class="lbl">Clés Allen dorées</span>${T(()=>S.stats.keys)}
+   <span class="lbl">Multiplicateur de prix</span>${T(()=>'×'+fmt(priceMult(S)))}
+   <span class="lbl">Multiplicateur de vitesse</span>${T(()=>'×'+fmt(speedMult(S)))}
+  </div></div><div class="panel"><h3>🏆 Succès (${Object.keys(S.ach).length}/${ACHIEVEMENTS.length}) — +2 % prix chacun</h3>`;
+  for (const a of ACHIEVEMENTS) h+=`<div class="ach ${S.ach[a.id]?'':'no'}"><span class="ic">${a.icon}</span><b>${a.name}</b><span class="muted">${a.desc}</span></div>`;
+  return h+'</div>';
+}
+function buildOpt(){
+  return `<div class="panel"><h3>⚙️ Options</h3>
+    <p class="muted">Sauvegarde automatique toutes les 10 secondes (dans ce navigateur). La progression hors-ligne est simulée jusqu'à 8 h.</p>
+    <div class="row">${BTN('💾 Sauvegarder','save')}${BTN('📤 Exporter','export','',null,'ghost')}${BTN('📥 Importer','import','',null,'ghost')}${BTN('🗑️ Tout effacer','reset','',null,'ghost')}</div>
+    <textarea id="saveText" placeholder="Colle ici une sauvegarde puis clique sur Importer"></textarea>
+    <div class="sep"></div>
+    <h3>📖 Comment jouer</h3>
+    <ul class="muted">
+      <li>Chaque nouveau meuble se monte d'abord à la main en suivant son <b>plan</b>. Ensuite tu le maîtrises pour toujours.</li>
+      <li>Les <b>monteurs</b> fabriquent en continu, les <b>machines</b> doublent leur vitesse.</li>
+      <li>Chaque meuble a sa <b>demande</b> : vendre la fait baisser (et le prix avec), elle remonte avec le temps. Diversifie !</li>
+      <li>Automatise : <b>Gestionnaire de stock</b> (matériaux), <b>vendeurs</b> (ventes), <b>secrétaire</b> (commandes), <b>chef d'atelier</b> (embauches).</li>
+      <li>Attrape les <b>🔑 clés Allen dorées</b> qui apparaissent parfois : bonus surprise !</li>
+      <li>Déménage de ville en ville jusqu'à la Capitale et meuble le <b>Palais royal</b> pour finir le jeu (~18 h).</li>
+    </ul></div>`;
+}
 
-  // échos
-  if (tab === 'echo' || force) {
-    document.querySelectorAll('.echo').forEach((d, j) => d.classList.toggle('on', !!S.echos[ECHOS[j].id]));
-    const st = [['Échos', echoCount(S) + ' / ' + ECHOS.length + '  (+' + echoCount(S) * 3 + ' %)'], ['Lueur totale', fmt(S.allTotal)], ['Ce cycle', fmt(S.runTotal)],
-      ['Touchers', fmt(S.clicks)], ['Éclipses', S.eclipses], ['Temps de jeu', dur(S.time)], ['Cycle actuel', dur(S.runTime)]];
-    $('stats').innerHTML = st.map(([a, b]) => '<span>' + a + '</span><span>' + b + '</span>').join('');
+// ---------- plan de montage (mini-jeu) ----------
+let plan=null;
+function openPlan(id){
+  const it=ITEM_BY[id];
+  const order=it.plan.map((_,i)=>i); for (let i=order.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [order[i],order[j]]=[order[j],order[i]]; }
+  plan={id, step:0, order, errors:0};
+  drawPlan();
+}
+function drawPlan(){
+  const it=ITEM_BY[plan.id];
+  const done=plan.step>=it.plan.length;
+  let h=`<div class="modal-bg"><div class="modal"><div class="row between"><h2>📜 Plan de montage — ${it.icon} ${it.name}</h2><button class="ghost small" data-act="closeModal">✕</button></div>
+   <p class="muted">Comme tout bon plan de montage, il n'y a pas de texte… Retrouve l'action correspondant à chaque étape illustrée, dans l'ordre.</p>
+   <div class="plan">${it.plan.map((s,i)=>`<div class="step ${i<plan.step?'done':i===plan.step?'cur':''}"><span class="n">${i+1}</span><span class="si">${s[0]}</span>${i<plan.step?'✅':''}</div>`).join('')}</div>`;
+  if (!done){
+    h+=`<div class="pieces" id="pieces">${plan.order.map(i=>`<button data-act="planStep" data-id="${i}" class="${i<plan.step?'used':''}">${it.plan[i][1]}</button>`).join('')}</div>
+      <p class="muted" id="planMsg">Étape ${plan.step+1} / ${it.plan.length}${plan.errors?` · ${plan.errors} erreur(s)`:''}</p>`;
+  } else {
+    h+=`<h2 style="text-align:center">🎉 Prototype terminé !</h2><p style="text-align:center">${plan.errors===0?'Sans une seule erreur, chapeau ! ':''}Tu sais maintenant fabriquer : <b>${it.name}</b>. Le prototype est ajouté à ton stock.</p>
+      <div style="text-align:center"><button class="big" data-act="closeModal">Au travail !</button></div>`;
+  }
+  $('#modal').innerHTML=h+'</div></div>';
+}
+function planStep(i){
+  const it=ITEM_BY[plan.id];
+  if (i===plan.step){ plan.step++; if (plan.step>=it.plan.length){ master(S,plan.id); save(); } drawPlan(); }
+  else { plan.errors++; const p=$('#pieces'); p.classList.remove('shake'); void p.offsetWidth; p.classList.add('shake');
+    $('#planMsg').textContent=`Hmm, ça ne ressemble pas à l'étape ${plan.step+1}… (${plan.errors} erreur(s))`; }
+}
+function closeModal(){ $('#modal').innerHTML=''; plan=null; }
+
+function showEnding(){
+  $('#modal').innerHTML=`<div class="modal-bg"><div class="modal" style="text-align:center">
+    <div style="font-size:64px">🏰👑🎉</div><h2>Le Palais royal est meublé !</h2>
+    <p>Du petit tabouret de Bourg-les-Copeaux jusqu'aux suites royales de la Capitale, ton atelier est devenu une légende.</p>
+    <div class="kv" style="grid-template-columns:auto auto;justify-content:center;text-align:left">
+      <span class="lbl">Temps de jeu</span><b>${ftime(S.finishTime)}</b>
+      <span class="lbl">Meubles fabriqués</span><b>${fmt(S.stats.crafted)}</b>
+      <span class="lbl">Argent gagné</span><b>${eur(S.totalEarned)}</b>
+      <span class="lbl">Commandes livrées</span><b>${fmt(S.stats.orders)}</b>
+      <span class="lbl">Clés Allen dorées</span><b>${S.stats.keys}</b>
+      <span class="lbl">Succès</span><b>${Object.keys(S.ach).length}/${ACHIEVEMENTS.length}</b>
+    </div><p>Merci d'avoir joué ! Tu peux continuer en mode libre.</p>
+    <button class="big" data-act="closeModal">Continuer</button></div></div>`;
+}
+
+// ---------- clé Allen dorée ----------
+let goldenNext=60+Math.random()*90, goldenLeft=0;
+function tickGolden(dt){
+  const g=$('#golden');
+  if (goldenLeft>0){ goldenLeft-=dt; if (goldenLeft<=0) g.style.display='none'; return; }
+  goldenNext-=dt*(S.perks.aimant?2:1);
+  if (goldenNext<=0 && S.mastered.tabouret){
+    goldenNext=120+Math.random()*180; goldenLeft=13;
+    g.style.left=(10+Math.random()*75)+'vw'; g.style.top=(15+Math.random()*70)+'vh'; g.style.display='block';
   }
 }
-function tabDot(t, on){ document.querySelector('[data-t=' + t + ']').classList.toggle('dot', on && tab !== t); }
-function dur(s){ s = Math.floor(s); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return h ? h + ' h ' + m + ' min' : m ? m + ' min ' + (s % 60) + ' s' : s + ' s'; }
-
-function buildSups(){
-  $('suplist').innerHTML = '';
-  SUPS.forEach(s => {
-    const r = document.createElement('div'); r.className = 'gen sup';
-    const lv = slv(S, s.id), maxed = lv >= s.max;
-    r.innerHTML = '<div class="dot"></div><div><div class="nm">' + s.name + (s.max > 1 ? '<b>' + lv + '</b>' : '') + '</div><div class="sub">' + s.desc + '</div></div><div class="cost">' + (maxed ? '✓' : fmt(supCost(S, s))) + '</div>';
-    r.onclick = () => { if (buySup(S, s)) { toast('Ombre tissée : <b>' + s.name + '</b>'); render(true); } };
-    $('suplist').appendChild(r);
-  });
+function clickGolden(e){
+  $('#golden').style.display='none'; goldenLeft=0;
+  const r=goldenReward(S);
+  if (r.type==='cash') toast(`🔑 Clé Allen dorée ! Un collectionneur t'achète des plans : <b>+${eur(r.amount)}</b>`,'gold');
+  else if (r.type==='rush') toast('🔑 Clé Allen dorée ! <b>Ruée des clients</b> : demande à 160 % sur tous les meubles.','gold');
+  else toast('🔑 Clé Allen dorée ! <b>Frénésie de montage</b> : vitesse ×7 pendant 40 s.','gold');
 }
-ECHOS.forEach(e => { const d = document.createElement('div'); d.className = 'echo';
-  d.onmouseenter = d.onclick = () => $('echoinfo').textContent = (S.echos[e.id] ? '✦ ' : '○ ') + e.name;
-  $('echogrid').appendChild(d); });
 
-$('doecl').onclick = () => {
-  const g = shadowGain(S); if (g < 1) return;
-  document.body.classList.add('eclipsing');
-  setTimeout(() => { eclipse(S); syncStars(); render(true); toast('Éclipse. <b>+' + fmt(g) + '</b> ombres.'); }, 900);
-  setTimeout(() => document.body.classList.remove('eclipsing'), 1500);
+// ---------- actions ----------
+const ACTIONS={
+  tab:id=>{ tab=id; },
+  craft:(id,el,e)=>{ const n=clickLine(S,id); if (n>0) floaty(e.clientX-10,e.clientY-20,'+'+n+' '+ITEM_BY[id].icon); },
+  sell:(arg,el,e)=>{ const [id,q]=arg.split(':'); const r=manualSell(S,id,+q); if (r.n>0) floaty(e.clientX-10,e.clientY-20,'+'+eur(r.rev)); },
+  hire:id=>hire(S,id,1), hire10:id=>hire(S,id,10), machine:id=>buyMachine(S,id),
+  unlock:id=>{ if (unlockLine(S,id)) openPlan(id); },
+  plan:id=>openPlan(id), planStep:i=>planStep(+i), closeModal,
+  autoSell:id=>{ S.lines[id].autoSell=!S.lines[id].autoSell; }, autoHire:id=>{ S.lines[id].autoHire=!S.lines[id].autoHire; },
+  autoBuy:m=>{ S.autoBuy[m]=!S.autoBuy[m]; },
+  buyMat:arg=>{ const [m,q]=arg.split(':'); buyMat(S,m,+q); },
+  hireSeller:()=>hireSeller(S), deliver:id=>deliverOrder(S,+id),
+  upg:id=>{ if (buyUpgrade(S,id)) toast(`${UPG_BY[id].icon} <b>${UPG_BY[id].name}</b> acheté !`,'good'); },
+  lvl:id=>buyLevel(S,id), chefOn:()=>{ S.chefOn=!S.chefOn; }, dirOn:()=>{ S.dirOn=!S.dirOn; },
+  perk:id=>{ if (buyPerk(S,id)) toast('🌰 Avantage débloqué !','gold'); },
+  move:()=>{ const n=CITIES[S.city+1]; if (!confirm(`Déménager à ${n.name} ? Ta boutique actuelle repart à zéro, tu gagnes ${moveGain(S)} Copeaux d'Or.`)) return;
+    const g=doMove(S); if (g!==false){ toast(`🚛 Bienvenue à <b>${CITIES[S.city].name}</b> ! +${g} 🌰`,'gold'); tab='atelier'; save(); } },
+  autoProject:()=>{ S.autoProject=!S.autoProject; },
+  projDeliver:id=>projectDeliver(S,id), projPay:f=>projectPay(S,S.money*(+f)),
+  golden:(id,el,e)=>clickGolden(e),
+  save:()=>{ save(); toast('💾 Partie sauvegardée','good'); },
+  export:()=>{ save(); $('#saveText').value=btoa(unescape(encodeURIComponent(localStorage.getItem(SAVE_KEY)))); toast('📤 Sauvegarde copiée dans la zone de texte'); },
+  import:()=>{ try{ const txt=decodeURIComponent(escape(atob($('#saveText').value.trim()))); JSON.parse(txt); localStorage.setItem(SAVE_KEY,txt); location.reload(); }catch(e){ toast('❌ Sauvegarde invalide','bad'); } },
+  reset:()=>{ if (confirm('Effacer définitivement toute ta progression ?')){ localStorage.removeItem(SAVE_KEY); S=defaultState(); S.onEvent=onEvent; for(const v of views) v.last=null; tab='atelier'; } },
 };
-$('autoon').onchange = e => { S.autoOn = e.target.checked; };
-$('reset').onclick = () => { if (confirm('Effacer toute ta progression ? C\'est définitif.')) { localStorage.removeItem(SAVE_KEY); S = freshState(); stars.forEach(a => a.length = 0); render(true); } };
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-act]'); if (!t || t.disabled) return;
+  const f=ACTIONS[t.dataset.act]; if (f){ f(t.dataset.id,t,e); render(); }
+});
+document.addEventListener('input',e=>{ if (e.target.id==='thr') S.sellThreshold=+e.target.value/100; });
 
-function ending(){
-  document.body.classList.add('sun');
-  $('endstats').textContent = 'Temps de jeu : ' + dur(S.time) + ' · ' + S.eclipses + ' éclipses · ' + fmt(S.clicks) + ' touchers. La lueur est désormais ×10.';
-  $('modal').hidden = false;
-}
-$('closemodal').onclick = () => $('modal').hidden = true;
-if (S.sun) document.body.classList.add('sun');
-
-function updateStory(){
-  let idx = 0; STORY.forEach(([t], j) => { if (S.allTotal >= t) idx = j; });
-  if (idx !== S.story) { S.story = idx; const el = $('story'); el.style.opacity = 0; setTimeout(() => { el.textContent = STORY[idx][1]; el.style.opacity = 1; }, 400); }
-}
-
-// ---------- Boucle ----------
-let last = Date.now(), saveT = 0;
-setInterval(() => {
-  const now = Date.now(), dt = Math.min(86400, (now - last) / 1000); last = now;
-  const before = S.gens.join();
-  const born = tick(S, dt);
-  if (born && S.astres.length === born && !S.eclipses && !S.seenAstre) { S.seenAstre = 1; toast('Un <b>astre</b> est né dans le ciel. Relie les astres entre eux pour tisser des constellations.'); }
-  if (S.gens.join() !== before) syncStars();
-  checkEchos(S).forEach(e => toast('Écho : <b>' + e.name + '</b>'));
-  updateStory();
+// ---------- boucle principale ----------
+let last=performance.now(), saveT=0;
+function loop(){
+  const now=performance.now(); let dt=(now-last)/1000; last=now;
+  dt=Math.min(dt, 8*3600);
+  tickGolden(Math.min(dt,1));
+  saveT+=dt;
+  while (dt>0){ const d=Math.min(dt,0.25); tick(S,d); dt-=d; }
   render();
-  if ((saveT += dt) > 10) { saveT = 0; save(); }
-}, 100);
-addEventListener('beforeunload', save);
-document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
-syncStars(); render(true);
+  if (saveT>10){ saveT=0; save(); }
+}
+setInterval(loop,100);
+window.addEventListener('beforeunload',save);
+render();
+if (offlineMsg) toast('🌙 '+offlineMsg,'gold');
+if (!S.mastered.tabouret) setTimeout(()=>openPlan('tabouret'),400);
 </script>
 </body>
 </html>

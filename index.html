@@ -122,6 +122,69 @@ textarea{width:100%;min-height:80px;font:12px monospace;background:var(--card2);
 .news h3{margin:14px 0 4px}
 .news li{margin:3px 0}
 .newbadge{background:var(--good);color:#fff;border-radius:6px;padding:0 5px;font-size:10px;font-weight:700;vertical-align:middle}
+/* ---------- 4.0 ---------- */
+#buffs{display:flex;gap:6px;flex-wrap:wrap;padding:0 16px}
+#buffs:empty{display:none}
+#buffs .buff{margin-top:6px;background:var(--card);border:1px solid var(--good);border-radius:999px;padding:2px 10px;font-size:12px;font-weight:600;display:flex;gap:6px;align-items:center;box-shadow:var(--shadow)}
+#buffs .buff .mini{width:50px;height:5px;background:var(--bg2);border-radius:3px;overflow:hidden}
+#buffs .buff .mini>i{display:block;height:100%;background:var(--good)}
+#gazette{display:flex;align-items:center;background:var(--card2);border-bottom:1px solid var(--line);font-size:12px;overflow:hidden;white-space:nowrap}
+.gz-label{background:var(--text);color:var(--bg);padding:4px 10px;font-weight:700;flex:none;z-index:1}
+.gz-track{overflow:hidden;flex:1;min-width:0}
+#gz-text{display:inline-block;padding-left:100%;animation:gz linear infinite;font-style:italic}
+@keyframes gz{to{transform:translateX(-100%)}}
+@media (prefers-reduced-motion: reduce){#gz-text{animation:none;padding-left:10px}}
+.map-wrap{background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:6px;margin-bottom:12px}
+.map-wrap svg{width:100%;height:auto;display:block}
+.map-node{cursor:pointer}
+.map-node:hover circle.ring{stroke-width:5}
+.map-label{font:600 12px "Segoe UI",system-ui,sans-serif}
+.map-inc{font:700 13px "Segoe UI",system-ui,sans-serif}
+.pulse-ring{animation:pring 1.6s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pring{from{opacity:.8;transform:scale(1)}to{opacity:0;transform:scale(1.9)}}
+.tech-tier{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.tech{width:200px;border:2px solid var(--line);border-radius:12px;padding:8px;background:var(--card2);font-size:12px;position:relative}
+.tech .ic{font-size:24px}
+.tech.done{border-color:var(--good);background:color-mix(in srgb,var(--good) 12%,var(--card))}
+.tech.avail{border-color:var(--accent)}
+.tech.locked{opacity:.5}
+.mission{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--card2);display:grid;grid-template-columns:48px 1fr auto;gap:10px;align-items:center;margin-bottom:8px}
+.mission .ic{font-size:34px;text-align:center}
+.diff{color:var(--gold);letter-spacing:1px}
+.game-board{display:grid;gap:2px;background:var(--line);border:3px solid var(--accent2);border-radius:8px;padding:2px;width:max-content;margin:10px auto;user-select:none;touch-action:none}
+.game-board .cell{width:40px;height:40px;background:var(--card2);border-radius:3px}
+@media (max-width:520px){.game-board .cell{width:30px;height:30px}}
+.tray{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:8px 0}
+.tray .pc{display:grid;gap:2px;padding:6px;border:2px solid transparent;border-radius:8px;cursor:pointer;background:var(--card2)}
+.tray .pc.sel{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 30%,transparent)}
+.tray .pc i{width:16px;height:16px;border-radius:2px;display:block}
+.slide-board{position:relative;width:336px;height:336px;background:repeating-linear-gradient(0deg,var(--card2) 0 55px,var(--line) 55px 56px),var(--card2);border:4px solid var(--accent2);border-radius:8px;margin:10px auto}
+.slide-board .blk{position:absolute;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:22px;cursor:pointer;transition:left .12s,top .12s;box-shadow:inset 0 -4px 0 rgba(0,0,0,.25)}
+.slide-board .blk.sel{outline:3px solid var(--gold);outline-offset:-3px}
+.slide-board .exit{position:absolute;right:-16px;top:112px;width:12px;height:56px;background:var(--good);border-radius:0 6px 6px 0}
+.slide-board .hit{position:absolute;width:56px;height:56px}
+.px-board td{width:28px;height:28px;border:1px solid var(--line);background:var(--card);cursor:pointer;text-align:center;font-size:14px;color:var(--muted);padding:0}
+.px-board td.on{background:var(--text)}
+.px-board td.x::after{content:'✕'}
+.px-board td.b5r{border-right:2px solid var(--accent2)} .px-board td.b5b{border-bottom:2px solid var(--accent2)}
+.px-board th{font:600 11px monospace;color:var(--muted);padding:2px 4px;vertical-align:bottom;text-align:right;white-space:nowrap}
+.px-board th.col{text-align:center;line-height:1.1}
+.px-board th.ok{color:var(--good)}
+.mm-row{display:flex;gap:6px;align-items:center;justify-content:center;margin:4px 0}
+.mm-peg{width:36px;height:36px;border-radius:50%;background:var(--card2);border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:20px}
+.mm-fb{display:grid;grid-template-columns:repeat(3,10px);gap:2px;width:36px}
+.mm-fb i{width:10px;height:10px;border-radius:50%;border:1px solid var(--muted)}
+.mm-fb i.b{background:var(--text);border-color:var(--text)} .mm-fb i.w{background:var(--card);border-color:var(--text)}
+.wheel-box{position:relative;width:300px;height:300px;margin:12px auto}
+.wheel{width:300px;height:300px;border-radius:50%;border:6px solid var(--accent2);box-shadow:0 6px 20px rgba(0,0,0,.3);position:relative;transition:transform 4.2s cubic-bezier(.12,.75,.15,1)}
+.wheel span{position:absolute;left:50%;top:50%;font-size:24px;transform-origin:0 0}
+.wheel-pin{position:absolute;left:50%;top:-14px;transform:translateX(-50%);font-size:30px;z-index:2;filter:drop-shadow(0 2px 2px rgba(0,0,0,.4))}
+.auction-bid{font-size:40px;font-weight:800;text-align:center;color:var(--accent)}
+.auction-log{max-height:140px;overflow:auto;font-size:12px;background:var(--card2);border-radius:8px;padding:6px 10px}
+.bump{animation:bump .35s}
+@keyframes bump{40%{transform:scale(1.15)}}
+.chart{width:100%;height:160px;display:block}
+.kbd{display:inline-block;border:1px solid var(--line);border-bottom-width:3px;border-radius:5px;padding:0 5px;font:11px monospace;background:var(--card2)}
 </style>
 </head>
 <body>
@@ -132,10 +195,15 @@ textarea{width:100%;min-height:80px;font:12px monospace;background:var(--card2);
   <div class="hstat"><small>Réputation</small><b id="h-rep">0</b></div>
   <div class="hstat"><small>Ville</small><b id="h-city">—</b></div>
   <div class="hstat"><small>Copeaux d'Or</small><b id="h-cop">0</b></div>
+  <div class="hstat"><small>Usines</small><b id="h-fac">0 €/s</b></div>
+  <div class="hstat"><small>Idées</small><b id="h-ideas">💡 0</b></div>
+  <div class="hstat"><small>Saison</small><b id="h-season">—</b></div>
   <div class="hstat"><small>Temps de jeu</small><b id="h-time">0 min</b></div>
 </header>
 <div id="tip"></div>
 <div id="trend"></div>
+<div id="buffs"></div>
+<div id="gazette"><span class="gz-label">📰 La Gazette du Copeau</span><div class="gz-track"><span id="gz-text"></span></div></div>
 <div class="layout">
   <aside>
     <div id="side"></div>
@@ -174,7 +242,7 @@ const ITEMS = [
   plan:[['🪵','Assembler le cadre'],['🧴','Encoller les tourillons'],['🦵','Emboîter les pieds'],['🪜','Monter le dossier'],['💺',"Visser l'assise"],['🗜️','Serrer au serre-joint']]},
  {id:'tablebasse', name:'Table basse', icon:'☕', time:12, price:160, market:40, city:0, recipe:{bois:6, vis:10, colle:2},
   plan:[['🔄',"Plateau à l'envers"],['🧴','Encoller les tasseaux'],['🦵','Fixer les 4 pieds'],['🗄️',"Insérer l'étagère basse"],['🔧','Serrer'],['⬆️','Retourner la table']]},
- {id:'coffre', name:'Coffre à jouets', icon:'🧸', time:15, price:250, market:38, city:0, recipe:{bois:8, vis:12, colle:2}, isNew:true,
+ {id:'coffre', name:'Coffre à jouets', icon:'🧸', time:15, price:250, market:38, city:0, recipe:{bois:8, vis:12, colle:2},
   plan:[['📦','Déballer les panneaux'],['🪵','Assembler le caisson'],['🧴','Encoller le fond'],['🔩','Visser les charnières'],['🛡️','Poser le compas de sécurité'],['🧸','Ranger les jouets']]},
  {id:'bureau', name:'Bureau', icon:'🖥️', time:20, price:380, market:35, city:1, recipe:{bois:10, vis:16, metal:2},
   plan:[['📦','Trier les pièces'],['⚙️','Monter le piètement'],['🪵','Fixer le plateau'],['🗃️','Monter le caisson'],['🧲','Glisser les tiroirs'],['🔌','Poser le passe-câbles'],['🔧','Serrer tout']]},
@@ -186,11 +254,11 @@ const ITEMS = [
   plan:[['🪵','Monter le châssis'],['🌀','Poser les ressorts'],['🧽','Ajouter la mousse'],['🧵','Tendre le tissu'],['💪','Fixer les accoudoirs'],['🟫','Placer les coussins']]},
  {id:'lit', name:'Lit double', icon:'🛏️', time:90, price:12000, market:22, city:3, recipe:{bois:25, tissu:8, metal:4},
   plan:[['🪵','Assembler les côtés'],['⚙️','Fixer les équerres'],['🪜','Poser les lattes'],['🧠','Monter la tête de lit'],['🧵','Habiller la tête de lit'],['🛏️','Poser le sommier'],['🔧','Serrage final']]},
- {id:'horloge', name:'Horloge comtoise', icon:'🕰️', time:100, price:20000, market:21, city:3, recipe:{bois:30, metal:8, verre:3}, isNew:true,
+ {id:'horloge', name:'Horloge comtoise', icon:'🕰️', time:100, price:20000, market:21, city:3, recipe:{bois:30, metal:8, verre:3},
   plan:[['🪵','Monter la caisse'],['⚙️','Installer le mouvement'],['〰️','Accrocher le balancier'],['🪟','Poser la vitre'],['🕰️','Fixer le cadran'],['🔔','Régler la sonnerie']]},
  {id:'armoire', name:'Armoire', icon:'🚪', time:120, price:30000, market:20, city:4, recipe:{bois:40, vis:60, metal:6, verre:4},
   plan:[['📦','Vérifier les 87 pièces'],['🪵','Monter le caisson'],['🔙','Clouer le fond'],['➖','Poser la tringle'],['🚪','Accrocher les portes'],['🪞','Fixer le miroir'],['🧷','Fixer au mur'],['🎚️','Régler les charnières']]},
- {id:'piano', name:'Piano droit', icon:'🎹', time:135, price:48000, market:19, city:4, recipe:{bois:50, metal:12, tissu:4}, isNew:true,
+ {id:'piano', name:'Piano droit', icon:'🎹', time:135, price:48000, market:19, city:4, recipe:{bois:50, metal:12, tissu:4},
   plan:[['🪵','Monter la ceinture'],['⚙️','Poser le cadre en fonte'],['🎼','Tendre les cordes'],['🔨','Installer la mécanique'],['🎹','Placer le clavier'],['🧵','Garnir les marteaux'],['🎶','Accorder']]},
  {id:'salle', name:'Salle à manger', icon:'🍷', time:150, price:70000, market:18, city:5, recipe:{table:2, chaise:8, colle:10},
   plan:[['🍽️','Placer la table'],['💺','Aligner les chaises'],['🧴','Retoucher les joints'],['🧽','Lustrer le bois'],['🍷','Dresser la table']]},
@@ -200,7 +268,7 @@ const ITEMS = [
   plan:[['📐','Implanter le module'],['🚪','Intégrer les armoires'],['🗄️','Poser les étagères'],['💡','Installer les LED'],['🪞','Portes miroir'],['👗','Ranger la collection']]},
  {id:'suite', name:'Suite royale', icon:'👑', time:600, price:1500000, market:12, city:7, recipe:{lit:2, armoire:2, canape:2, tissu:40},
   plan:[['📜','Lire le cahier des charges'],['🛏️','Installer les lits'],['🚪','Placer les armoires'],['🛋️','Disposer les canapés'],['🧵','Tentures en soie'],['✨','Dorures à la feuille'],['👑','Inspection royale']]},
- {id:'trone', name:'Trône royal', icon:'🤴', time:900, price:4000000, market:10, city:7, recipe:{suite:1, horloge:4, piano:2, tissu:80}, isNew:true,
+ {id:'trone', name:'Trône royal', icon:'🤴', time:900, price:4000000, market:10, city:7, recipe:{suite:1, horloge:4, piano:2, tissu:80},
   plan:[['📜','Étudier les armoiries'],['🪵','Sculpter le dossier'],['🦁','Tailler les pattes de lion'],['🧵','Capitonner en velours'],['✨','Dorer à la feuille'],['💎','Sertir les pierres'],['🤴','Essai par Sa Majesté']]},
 ];
 const ITEM_BY = {}; ITEMS.forEach((it,i)=>{ it.idx=i; ITEM_BY[it.id]=it; });
@@ -228,7 +296,7 @@ const PROJECT = {items:{suite:1200, dressing:2400, cuisine:4500, salle:7500, arm
 
 const UPGRADES = [
  {id:'gants',     icon:'🧤', name:'Gants de travail',      desc:'Clics ×2',                                   cost:40,    eff:{click:2}},
- {id:'gamelle',   icon:'🥣', name:'Gamelle pour chat',     desc:"Un chat errant, Félix, s'installe à l'atelier : il fait la sieste sur un établi (vitesse ×3 sur cette ligne). Caresse-le !", cost:600, eff:{}, isNew:true},
+ {id:'gamelle',   icon:'🥣', name:'Gamelle pour chat',     desc:"Un chat errant, Félix, s'installe à l'atelier : il fait la sieste sur un établi (vitesse ×3 sur cette ligne). Caresse-le !", cost:600, eff:{}},
  {id:'tournevis', icon:'🪛', name:'Tournevis électrique',  desc:'Vitesse de fabrication ×1,5',                cost:250,   eff:{speed:1.5}},
  {id:'stock',     icon:'📋', name:'Gestionnaire de stock', desc:'Commande automatiquement les matériaux manquants (+15 % de frais)', cost:400, eff:{}},
  {id:'marteau',   icon:'🔨', name:'Marteau ergonomique',   desc:'Clics ×3',                                   cost:800,   eff:{click:3}},
@@ -249,6 +317,26 @@ const UPGRADES = [
  {id:'entrepot',  icon:'🏬', name:'Entrepôt logistique',   desc:'Vendeurs ×3 plus rapides',                    cost:1e9,   eff:{seller:3}},
  {id:'ia',        icon:'🤖', name:'Atelier connecté',      desc:'Vitesse de fabrication ×3',                  cost:5e10,  eff:{speed:3}},
  {id:'drones',    icon:'🛸', name:'Livraison par drones',  desc:'Vendeurs ×5 plus rapides',                    cost:1e12,  eff:{seller:5}},
+ // --- mise à jour 4.0 ---
+ {id:'tablier',   icon:'🦺', name:'Tablier de vendeur',    desc:'Vendeurs ×1,5 plus rapides',                  cost:120,   eff:{seller:1.5}, isNew:true},
+ {id:'enseigne',  icon:'🔆', name:'Enseigne lumineuse',    desc:'Clients +20 %',                               cost:900,   eff:{demand:1.2}, isNew:true},
+ {id:'etiquettes',icon:'🏷️', name:'Étiqueteuse',           desc:'Vendeurs ×1,5 plus rapides',                  cost:5000,  eff:{seller:1.5}, isNew:true},
+ {id:'rayonnages',icon:'🗃️', name:'Rayonnages',            desc:"Capacité d'entrepôt ×2",                      cost:12000, eff:{stock:2}, isNew:true},
+ {id:'serrejoint',icon:'🗜️', name:'Serre-joints rapides',  desc:'Vitesse de fabrication ×1,5',                cost:15000, eff:{speed:1.5}, isNew:true},
+ {id:'vitrine',   icon:'🛍️', name:'Vitrine sur rue',       desc:'Clients +30 %',                               cost:35000, eff:{demand:1.3}, isNew:true},
+ {id:'emballage', icon:'🎁', name:'Papier cadeau',         desc:'Récompenses des commandes ×2',                cost:8e4,   eff:{order:2}, isNew:true},
+ {id:'bureauet',  icon:'📐', name:"Bureau d'études",       desc:'Idées 💡 gagnées ×2',                         cost:3e5,   eff:{idea:2}, isNew:true},
+ {id:'camion',    icon:'🚛', name:'Flotte de camions',     desc:'Revenus des usines ×2',                       cost:1e6,   eff:{factory:2}, isNew:true},
+ {id:'radio',     icon:'📻', name:'Spot radio',            desc:'Clients +50 %',                               cost:3e6,   eff:{demand:1.5}, isNew:true},
+ {id:'hangar',    icon:'🏚️', name:'Hangar',                desc:"Capacité d'entrepôt ×2",                      cost:2e7,   eff:{stock:2}, isNew:true},
+ {id:'laser',     icon:'🔦', name:'Découpe laser',         desc:'Vitesse de fabrication ×2',                  cost:1e8,   eff:{speed:2}, isNew:true},
+ {id:'tele',      icon:'📺', name:'Publicité télé',        desc:'Clients +50 %',                               cost:2e9,   eff:{demand:1.5}, isNew:true},
+ {id:'chrono',    icon:'⏱️', name:'Chronométreur',         desc:'Les bonus de missions durent 50 % plus longtemps', cost:5e9, eff:{mission:1.5}, isNew:true},
+ {id:'holding',   icon:'🏢', name:'Holding',               desc:'Revenus des usines ×3',                       cost:1e11,  eff:{factory:3}, isNew:true},
+ {id:'satellite', icon:'🛰️', name:'Suivi satellite',       desc:'Vendeurs ×4 plus rapides',                    cost:5e13,  eff:{seller:4}, isNew:true},
+ {id:'nano',      icon:'🔬', name:'Nanocolle',             desc:'Vitesse de fabrication ×3',                  cost:1e15,  eff:{speed:3}, isNew:true},
+ {id:'showroom',  icon:'🥽', name:'Showroom virtuel',      desc:'Clients ×2',                                  cost:1e17,  eff:{demand:2}, isNew:true},
+ {id:'fusion',    icon:'⚛️', name:'Scie à fusion',         desc:'Vitesse de fabrication ×4',                  cost:1e19,  eff:{speed:4}, isNew:true},
 ];
 const UPG_BY = {}; UPGRADES.forEach(u=>UPG_BY[u.id]=u);
 
@@ -256,6 +344,8 @@ const LEVELED = [
  {id:'qualite', icon:'✨', name:'Finitions',    desc:'Prix de vente ×1,15 (les matériaux montent aussi en gamme, un peu moins vite)', base:500,  growth:1.9, val:1.15},
  {id:'pub',     icon:'📣', name:'Publicité',    desc:'Nouveaux clients : +20 % de clients par seconde',  base:300,  growth:1.8, val:1.2},
  {id:'fidel',   icon:'🤝', name:'Fidélisation', desc:'Les clients reviennent : +12 % de clients par seconde', base:1500, growth:2.0, val:1.12},
+ {id:'formation',  icon:'🗣️', name:'Formation des vendeurs', desc:'Vendeurs +25 % plus rapides', base:800,  growth:1.9, val:1.25, isNew:true},
+ {id:'logistique', icon:'📦', name:'Logistique',             desc:"Entrepôts +20 %",            base:1000, growth:1.7, val:1.2,  isNew:true},
 ];
 
 const PERKS = [
@@ -270,11 +360,14 @@ const PERKS = [
  {id:'vip',       icon:'💎', name:'Clientèle VIP',            desc:'Récompenses des commandes ×2',                     cost:12},
  {id:'chefp',     icon:'👷', name:"Chef d'atelier de confiance", desc:"Chef d'atelier acquis dès le départ",           cost:20},
  {id:'dirp',      icon:'🎩', name:'Directeur de confiance',   desc:'Directeur général acquis dès le départ',           cost:40},
- {id:'apprenti',  icon:'🧒', name:'Apprenti dévoué',          desc:'Clique tout seul 2×/s sur chaque meuble maîtrisé', cost:4,  isNew:true},
- {id:'flair',     icon:'🔮', name:'Flair commercial',         desc:'Les bonnes tendances durent 2× plus longtemps, les pénuries 2× moins', cost:6, isNew:true},
- {id:'entrepots', icon:'🏗️', name:'Grands entrepôts',         desc:"Capacité d'entrepôt ×3",                           cost:7,  isNew:true},
- {id:'cles',      icon:'🗝️', name:'Trousseau doré',           desc:'Effets des clés Allen dorées ×2',                  cost:8,  isNew:true},
- {id:'maitre',    icon:'🎓', name:'Maître artisan',           desc:'Le savoir-faire progresse 2× plus vite',           cost:15, isNew:true},
+ {id:'apprenti',  icon:'🧒', name:'Apprenti dévoué',          desc:'Clique tout seul 2×/s sur chaque meuble maîtrisé', cost:4},
+ {id:'flair',     icon:'🔮', name:'Flair commercial',         desc:'Les bonnes tendances durent 2× plus longtemps, les pénuries 2× moins', cost:6},
+ {id:'entrepots', icon:'🏗️', name:'Grands entrepôts',         desc:"Capacité d'entrepôt ×3",                           cost:7},
+ {id:'cles',      icon:'🗝️', name:'Trousseau doré',           desc:'Effets des clés Allen dorées ×2',                  cost:8},
+ {id:'maitre',    icon:'🎓', name:'Maître artisan',           desc:'Le savoir-faire progresse 2× plus vite',           cost:15},
+ {id:'veteran',   icon:'🎖️', name:'Vétéran des missions',     desc:'+1 mission sur le tableau',                        cost:6,  isNew:true},
+ {id:'cartographe',icon:'🧭', name:'Cartographe',             desc:'Chaque nouvelle usine démarre au niveau 3',        cost:9,  isNew:true},
+ {id:'chercheur', icon:'🔭', name:'Esprit chercheur',         desc:'Idées 💡 gagnées ×2',                              cost:10, isNew:true},
 ];
 
 const CLIENTS = ['Mme Dupin','M. Lacroix','La famille Martin','Le café du coin','Mme Rossignol','L\'hôtel des Pins','M. Kowalski','La crèche Les Lutins',
@@ -310,8 +403,20 @@ const ACHIEVEMENTS = [
  {id:'piano',   icon:'🎹', name:'Mélomane',           desc:'Fabriquer un piano droit',           check:S=>(S.know.piano||0)>=1},
  {id:'throne',  icon:'🤴', name:'Digne d\'un roi',    desc:'Fabriquer le Trône royal',           check:S=>(S.know.trone||0)>=1},
  {id:'allperks',icon:'🌰', name:'Collectionneur',     desc:'Posséder tous les avantages Copeaux', check:S=>PERKS.every(p=>S.perks[p.id])},
+ // --- mise à jour 4.0 ---
+ {id:'mis10',   icon:'📋', name:'Couteau suisse',     desc:'Réussir 10 missions annexes',        check:S=>S.stats.missions>=10},
+ {id:'mis50',   icon:'🎯', name:'Mercenaire du meuble', desc:'Réussir 50 missions annexes',     check:S=>S.stats.missions>=50},
+ {id:'games',   icon:'🧩', name:'Cerveau de l\'atelier', desc:'Réussir chacun des 5 casse-têtes', check:S=>Object.keys(GAMES).every(g=>(S.stats.games[g]||0)>0)},
+ {id:'fac3',    icon:'🏭', name:'Industriel régional', desc:'Posséder 3 usines',                 check:S=>Object.keys(S.factories).length>=3},
+ {id:'fac7',    icon:'🗺️', name:'Empire national',    desc:'Posséder 7 usines',                  check:S=>Object.keys(S.factories).length>=7},
+ {id:'tech5',   icon:'💡', name:'Inventeur',          desc:'Terminer 5 recherches',              check:S=>Object.keys(S.tech).length>=5},
+ {id:'techall', icon:'🧪', name:'Génie universel',    desc:'Terminer toutes les recherches',     check:S=>TECH.every(t=>S.tech[t.id])},
+ {id:'auc10',   icon:'🔨', name:'Coup de marteau',    desc:'Adjuger une enchère à ×10 ou plus',  check:S=>S.stats.bestAuction>=10},
+ {id:'wheel10', icon:'🎡', name:'Tourne, tourne',     desc:'Faire tourner la roue 10 fois',      check:S=>S.stats.spins>=10},
+ {id:'sell100', icon:'🧑‍💼', name:'Armée de vendeurs', desc:'Avoir 100 vendeurs',               check:S=>S.sellers>=100},
+ {id:'seasons', icon:'🍂', name:'Quatre saisons',     desc:'Vivre une année complète à l\'atelier', check:S=>S.time>=4*SEASON_LEN},
 ];
-ACHIEVEMENTS.forEach((a,i)=>{ if (i>=16) a.isNew=true; });
+ACHIEVEMENTS.forEach((a,i)=>{ if (i>=28) a.isNew=true; });
 
 // ---------- tendances du marché (mise à jour 3.0) ----------
 const TRENDS = {
@@ -325,11 +430,14 @@ const MASTERPIECE = {chance:0.04, mult:25};   // chance par clic qui produit, pr
 // ---------- savoir-faire (mise à jour 3.0) ----------
 // S.know[id] = nombre total de meubles de ce type fabriqués, conservé à chaque déménagement.
 // Renvoie le nombre d'étoiles (0 à 5) ; chaque étoile = +10 % sur le prix de ce meuble.
-function knowHowStars(made){
-  // TODO(human)
-  return 0;
+// Courbe logarithmique pondérée par le temps de fabrication : 1 trône « vaut » 300 tabourets,
+// sinon les meubles chers n'auraient jamais d'étoile.  50 / 500 / 5 k / 50 k / 500 k équivalents-tabourets.
+function knowHowStars(made,it){
+  const eq=made*(it?it.time:3)/3;
+  if (eq<50) return 0;
+  return Math.min(5, Math.floor(Math.log10(eq/5)));
 }
-function knowStars(S,it){ return knowHowStars((S.know[it.id]||0)*(S.perks.maitre?2:1)); }
+function knowStars(S,it){ return knowHowStars((S.know[it.id]||0)*(S.perks.maitre?2:1), it); }
 function knowMult(S,it){ return 1+0.1*knowStars(S,it); }
 
 // Paramètres d'équilibrage (calibrés par simulation pour ~18 h de jeu)
@@ -338,14 +446,20 @@ const TUNE = {machineMax:25, machineGrowth:9, machineMult:2, hireGrowth:1.15,
   queueSecs:120,    // les clients attendent au plus ~2 min de flux
   storeSecs:300,    // entrepôt = ~5 min de clients
   matExp:1,         // le coût des matériaux suit la montée en gamme
-  dump:0.4};        // le soldeur rachète à 40 % du prix
+  dump:0.4,         // le soldeur rachète à 40 % du prix
+  sellerGrowth:Math.pow(1.28,0.25),
+  factoryFrac:0.05};// une usine rapporte 5 % du revenu de l'atelier au moment où tu l'as quitté
 let MAX_MACHINE = TUNE.machineMax;
 function lvlMult(S,id){ const l=LEVELED.find(x=>x.id===id); return Math.pow(l.val,S.lvl[id]); }
 
 // ---------- état ----------
 function defaultState(){
-  const S = {v:3, money:0, totalEarned:0, time:0, city:0, copeaux:0, copeauxTotal:0, perks:{}, mastered:{}, ach:{}, know:{},
-    stats:{crafted:0, sold:0, dumped:0, orders:0, failed:0, clicks:0, keys:0, moves:0, matSpent:0, masterpieces:0, pets:0, trends:0},
+  const S = {v:4, money:0, totalEarned:0, time:0, city:0, copeaux:0, copeauxTotal:0, perks:{}, mastered:{}, ach:{}, know:{},
+    stats:{crafted:0, sold:0, dumped:0, orders:0, failed:0, clicks:0, keys:0, moves:0, matSpent:0, masterpieces:0, pets:0, trends:0,
+           missions:0, games:{}, auctions:0, bestAuction:0, spins:0, factoryEarned:0},
+    factories:{}, ideas:0, ideasTotal:0, ideaAcc:0, tech:{}, buffs:[],
+    missions:{list:[], timer:8, nextId:1},
+    wheelCd:120, auctionCd:60, history:[], histAcc:0, facRate:0,
     trend:{kind:null, item:null, mat:null, left:0, next:150},
     cat:{line:null, left:0, next:45, petted:false},
     finished:false, finishTime:0, rep:0, incomeRate:0, earnAcc:0, secAcc:0, lastSave:Date.now()};
@@ -367,7 +481,7 @@ function newRun(S){
   if (p.chefp) S.upg.chef = true;
   if (p.dirp) S.upg.directeur = true;
   S.dirOn = true;
-  S.lvl = {qualite:0, pub:0, fidel:0};
+  S.lvl = {qualite:0, pub:0, fidel:0, formation:0, logistique:0};
   S.sellers = p.team ? 2 : 0; S.sellAcc = 0; S.sellSat = 0;
   S.rep = p.renom ? Math.floor((S.rep||0)*0.5) : 0;
   S.orders = []; S.orderTimer = 25; S.nextOrderId = 1;
@@ -388,7 +502,7 @@ const copeauxMult = S=>1+0.05*S.copeauxTotal;
 const achMult = S=>1+0.02*Object.keys(S.ach).length;
 const repMult = S=>1+0.01*S.rep;
 function priceMult(S){ return upgMult(S,'price')*lvlMult(S,'qualite')*repMult(S)*copeauxMult(S)*achMult(S); }
-function speedMult(S){ return upgMult(S,'speed')*copeauxMult(S)*(S.frenzy.left>0?S.frenzy.mult:1); }
+function speedMult(S){ return upgMult(S,'speed')*copeauxMult(S)*(S.frenzy.left>0?S.frenzy.mult:1)*techMult(S,'speed')*buffMult(S,'speed'); }
 function machineMult(S,it){ return Math.pow(TUNE.machineMult,S.lines[it.id].machine); }
 // tendances & chat
 function trendOn(S,k){ return S.trend.left>0 && S.trend.kind===k; }
@@ -396,20 +510,23 @@ function trendPriceMult(S,it){ return trendOn(S,'mode') && S.trend.item===it.id 
 function trendDemandMult(S,it){ return (trendOn(S,'mode') && S.trend.item===it.id ? 1.5 : 1)*(trendOn(S,'salon') ? 1.3 : 1); }
 function trendMatMult(S,m){ if (S.trend.left>0 && S.trend.mat===m){ if (S.trend.kind==='penurie') return 2; if (S.trend.kind==='arrivage') return 0.5; } return 1; }
 function catOn(S,it){ return S.cat.left>0 && S.cat.line===it.id; }
-function lineRate(S,it){ const L=S.lines[it.id]; return L.workers*machineMult(S,it)*speedMult(S)*(catOn(S,it)?3:1)/it.time; }
+function catMult(S){ return S.tech.feline ? 5 : 3; }
+function lineRate(S,it){ const L=S.lines[it.id]; return L.workers*machineMult(S,it)*speedMult(S)*(catOn(S,it)?catMult(S):1)/it.time; }
 // clients par seconde qui viennent acheter ce meuble
-function demandRate(S,it){ return it.market*CITIES[S.city].market*TUNE.demand*lvlMult(S,'pub')*lvlMult(S,'fidel')*trendDemandMult(S,it); }
+function demandRate(S,it){ return it.market*CITIES[S.city].market*TUNE.demand*lvlMult(S,'pub')*lvlMult(S,'fidel')*trendDemandMult(S,it)
+  *seasonMult(S,it)*upgMult(S,'demand')*techMult(S,'demand')*buffMult(S,'demand'); }
 function queueMax(S,it){ return Math.max(5, demandRate(S,it)*TUNE.queueSecs); }
 // capacité de l'entrepôt pour ce meuble (hors stock réservé aux autres lignes / commandes)
-function stockCap(S,it){ return Math.max(50, Math.ceil(demandRate(S,it)*TUNE.storeSecs))*(S.perks.entrepots?3:1); }
+function stockCap(S,it){ return Math.max(50, Math.ceil(demandRate(S,it)*TUNE.storeSecs))*(S.perks.entrepots?3:1)*upgMult(S,'stock')*techMult(S,'stock')*lvlMult(S,'logistique'); }
 function freeStock(S,it){ const L=S.lines[it.id]; return Math.max(0, L.stock-L.reserve); }
-function itemPrice(S,it){ return it.price*priceMult(S)*knowMult(S,it)*trendPriceMult(S,it); }
+// les bonus de prix « purs » (savoir-faire, tendance, recherche, missions) ne font pas monter les matériaux
+function itemPrice(S,it){ return it.price*priceMult(S)*knowMult(S,it)*trendPriceMult(S,it)*techMult(S,'price')*buffMult(S,'price'); }
 function dumpPrice(S,it){ return itemPrice(S,it)*TUNE.dump; }
-function sellCap(S){ return S.sellers*0.5*upgMult(S,'seller')*copeauxMult(S); }
+function sellCap(S){ return S.sellers*0.5*upgMult(S,'seller')*copeauxMult(S)*lvlMult(S,'formation')*techMult(S,'seller')*buffMult(S,'sell'); }
 function clickPower(S){ return upgMult(S,'click')*(S.perks.mains?5:1)*copeauxMult(S); }
 // les matériaux montent en gamme avec tes meubles ; les contrats fournisseurs les font baisser
-function matScale(S){ return upgMult(S,'mat')*Math.pow(priceMult(S),TUNE.matExp); }
-function matPrice(S,m){ return MATS[m].price*matScale(S)*trendMatMult(S,m); }
+function matScale(S){ return upgMult(S,'mat')*techMult(S,'mat')*Math.pow(priceMult(S),TUNE.matExp); }
+function matPrice(S,m){ return MATS[m].price*matScale(S)*trendMatMult(S,m)*buffMult(S,'mat'); }
 function premiumCost(S,it){ return it.premium*matScale(S); }
 function autoFee(S){ return has(S,'grossiste')?0:0.15; }
 function autoOn(S,m){ return has(S,'stock') && S.autoBuy[m]; }
@@ -422,9 +539,11 @@ function unitCost(S,it){
 function hireCost(S,it,n){ n=n==null?S.lines[it.id].workers:n; return it.price*2*Math.pow(TUNE.hireGrowth,n); }
 function machineCost(S,it){ return it.price*40*Math.pow(TUNE.machineGrowth,S.lines[it.id].machine); }
 function unlockCost(S,it){ return it.idx===0?0:it.price*25*(S.perks.archives?0.25:1); }
-function sellerCost(S){ return 60*Math.pow(1.28,S.sellers); }
+// 4.0 : croissance 1,28^(1/4) → pour le même budget, 4× plus de vendeurs
+function sellerCost(S,n){ n=n==null?S.sellers:n; return 60*Math.pow(TUNE.sellerGrowth,n); }
 function lvlCost(S,l){ return l.base*Math.pow(l.growth,S.lvl[l.id]); }
-function orderSlots(S){ return 2+(has(S,'carnet')?1:0); }
+function orderSlots(S){ return 2+(has(S,'carnet')?1:0)+(S.tech.commandes?1:0); }
+function orderMult(S){ return (S.perks.vip?2:1)*upgMult(S,'order')*techMult(S,'order'); }
 function cityAvailable(S,it){ return it.city<=S.city; }
 function lineActive(S,it){ const L=S.lines[it.id]; return L.unlocked && S.mastered[it.id]; }
 
@@ -555,7 +674,7 @@ function genOrder(S){
   if (r>0.02) qty=Math.min(qty, Math.max(1,Math.round(r*(60+Math.random()*60))));
   else qty=Math.min(qty, 1+Math.floor(Math.random()*3));
   const limit = r>0.02 ? Math.min(300,Math.max(60,qty/r*2.2+30)) : Math.min(300,it.time*qty*3/clickPower(S)+60);
-  const reward=qty*itemPrice(S,it)*2*(S.perks.vip?2:1);
+  const reward=qty*itemPrice(S,it)*2*orderMult(S);
   S.orders.push({id:S.nextOrderId++, item:it.id, qty, left:limit, total:limit, reward, client:CLIENTS[Math.floor(Math.random()*CLIENTS.length)]});
 }
 function deliverOrder(S,oid){
@@ -583,7 +702,7 @@ function buyMachine(S,id){ const it=ITEM_BY[id], L=S.lines[id]; if (L.machine>=M
 function unlockLine(S,id){ const it=ITEM_BY[id], L=S.lines[id]; if (L.unlocked || !cityAvailable(S,it)) return false; const c=unlockCost(S,it); if (c>S.money) return false; S.money-=c; L.unlocked=true; return true; }
 function master(S,id){ S.mastered[id]=true; const L=S.lines[id]; L.stock+=1; S.stats.crafted++; S.know[id]=(S.know[id]||0)+1; }
 function petCat(S){ const c=S.cat; if (!(c.left>0) || c.petted) return false; c.petted=true; c.left+=30; S.stats.pets++; S.rep=Math.min(200,S.rep+1); return true; }
-function hireSeller(S){ const c=sellerCost(S); if (c>S.money) return false; S.money-=c; S.sellers++; return true; }
+function hireSeller(S,n){ let k=0; n=n||1; while(k<n){ const c=sellerCost(S); if (c>S.money) break; S.money-=c; S.sellers++; k++; } return k>0 ? k : false; }
 function buyUpgrade(S,id){ const u=UPG_BY[id]; if (S.upg[id] || u.cost>S.money) return false; S.money-=u.cost; S.upg[id]=true; return true; }
 function buyLevel(S,id){ const l=LEVELED.find(x=>x.id===id); const c=lvlCost(S,l); if (c>S.money) return false; S.money-=c; S.lvl[id]++; return true; }
 function buyMat(S,m,q){ const c=q*matPrice(S,m); if (c>S.money) { q=Math.floor(S.money/matPrice(S,m)); if(q<1) return 0; } S.money-=q*matPrice(S,m); S.stats.matSpent+=q*matPrice(S,m); S.mats[m]+=q; return q; }
@@ -593,7 +712,13 @@ function buyPerk(S,id){ const p=PERKS.find(x=>x.id===id); if (S.perks[id] || p.c
 // ---------- déménagement / fin ----------
 function canMove(S){ return S.city<CITIES.length-1 && S.runEarned>=CITIES[S.city].goal; }
 function moveGain(S){ const g=CITIES[S.city].goal; if (!isFinite(g)) return 0; return Math.floor(4*(S.city+1)*Math.sqrt(Math.max(0,S.runEarned)/g)); }
-function doMove(S){ if (!canMove(S)) return false; const g=moveGain(S); S.copeaux+=g; S.copeauxTotal+=g; S.city++; S.stats.moves++; newRun(S); return g; }
+// 4.0 : on ne déménage plus, on s'agrandit. L'atelier quitté devient une usine automatique sur la carte.
+function doMove(S){
+  if (!canMove(S)) return false;
+  const g=moveGain(S); S.copeaux+=g; S.copeauxTotal+=g;
+  S.factories[S.city]={base:Math.max(S.incomeRate, S.runEarned/Math.max(60,S.runTime)), level:S.perks.cartographe?3:0, earned:0};
+  S.city++; S.stats.moves++; newRun(S); return g;
+}
 function projectNeed(S,id){ return Math.max(0,(PROJECT.items[id]||0)-(S.project[id]||0)); }
 function projectDeliver(S,id){ const L=S.lines[id]; const n=Math.floor(Math.min(projectNeed(S,id), L.stock-L.reserve)); if (n<=0) return 0; L.stock-=n; S.project[id]+=n; checkFinish(S); return n; }
 function projectPay(S,amount){ const n=Math.min(amount,S.money,PROJECT.money-S.projectMoney); if (n<=0) return 0; S.money-=n; S.projectMoney+=n; checkFinish(S); return n; }
@@ -643,11 +768,13 @@ function tick(S,dt){
   for (const it of ITEMS){ const L=S.lines[it.id]; if (!cityAvailable(S,it)) continue; const q=queueMax(S,it); if (L.queue<q) L.queue=Math.min(q, L.queue+demandRate(S,it)*dt); }
   tickTrend(S,dt);
   tickCat(S,dt);
+  tickEmpire(S,dt);
+  const autoClicks=(S.perks.apprenti?2:0)+(S.tech.automate?5:0);
   for (const it of ITEMS){
     const L=S.lines[it.id];
     if (!lineActive(S,it) || !cityAvailable(S,it)) continue;
     let add = L.workers>0 ? lineRate(S,it)*dt : 0;
-    if (S.perks.apprenti) add += 2*clickPower(S)*dt/it.time;   // l'apprenti « clique » 2×/s
+    if (autoClicks) add += autoClicks*clickPower(S)*dt/it.time;   // l'apprenti et les automates « cliquent » tout seuls
     if (add>0) produce(S,it,add);
   }
   computeReserves(S);
@@ -690,7 +817,7 @@ function startTrend(S){
 }
 function tickTrend(S,dt){
   const t=S.trend;
-  if (t.left>0){ t.left-=dt; if (t.left<=0){ t.left=0; t.kind=null; t.item=null; t.mat=null; t.next=150+Math.random()*150; } return; }
+  if (t.left>0){ t.left-=dt; if (t.left<=0){ t.left=0; t.kind=null; t.item=null; t.mat=null; t.next=(150+Math.random()*150)/(S.tech.tendances?2:1); } return; }
   t.next-=dt;
   if (t.next<=0 && S.mastered.tabouret) startTrend(S);
 }
@@ -699,7 +826,7 @@ function tickTrend(S,dt){
 function tickCat(S,dt){
   if (!has(S,'gamelle')) return;
   const c=S.cat;
-  if (c.left>0){ c.left-=dt; if (c.left<=0){ c.left=0; c.line=null; c.next=90+Math.random()*120; } return; }
+  if (c.left>0){ c.left-=dt; if (c.left<=0){ c.left=0; c.line=null; c.next=(90+Math.random()*120)/(S.tech.feline?2:1); } return; }
   c.next-=dt;
   if (c.next>0) return;
   const act=ITEMS.filter(it=>lineActive(S,it) && cityAvailable(S,it));
@@ -719,6 +846,358 @@ function goldenReward(S){
   S.frenzy={left:40*x2, mult:7}; return {type:'frenzy'};
 }
 
+// =====================================================================
+//  MISE À JOUR 4.0 — L'EMPIRE DU MEUBLE
+// =====================================================================
+const rnd=n=>Math.floor(Math.random()*n);
+function shuffle(a){ for (let i=a.length-1;i>0;i--){ const j=rnd(i+1); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+
+// ---------- saisons ----------
+const SEASON_LEN=480;   // 8 min de jeu par saison
+const SEASONS=[
+ {id:'printemps', icon:'🌸', name:'Printemps', items:['etagere','chaise','coffre','table'],                 txt:'grand ménage de printemps'},
+ {id:'ete',       icon:'☀️', name:'Été',       items:['tabouret','tablebasse','salle','cuisine'],          txt:'repas en terrasse'},
+ {id:'automne',   icon:'🍂', name:'Automne',   items:['bureau','biblio','horloge','piano'],                txt:'rentrée des classes'},
+ {id:'hiver',     icon:'❄️', name:'Hiver',     items:['canape','lit','armoire','dressing','suite','trone'], txt:'soirées au coin du feu'},
+];
+function season(S){ return SEASONS[Math.floor(S.time/SEASON_LEN)%4]; }
+function seasonLeft(S){ return SEASON_LEN - S.time%SEASON_LEN; }
+function seasonMult(S,it){ return season(S).items.includes(it.id) ? 1.5 : 1; }
+
+// ---------- bonus temporaires ----------
+const BUFFS={
+  price: {icon:'💰', name:'Prix de vente'},
+  speed: {icon:'⚡', name:'Vitesse'},
+  demand:{icon:'🧍', name:'Clients'},
+  mat:   {icon:'📦', name:'Matériaux'},
+  sell:  {icon:'🧑‍💼', name:'Vendeurs'},
+};
+function buffMult(S,k){ let m=1; for (const b of S.buffs) if (b.kind===k && b.left>0) m*=b.mult; return m; }
+// un seul bonus par type : le meilleur multiplicateur gagne, sinon on rallonge la durée
+function addBuff(S,kind,mult,dur,src){
+  const ex=S.buffs.find(b=>b.kind===kind);
+  if (ex){
+    const better = kind==='mat' ? mult<ex.mult : mult>ex.mult;
+    if (better){ ex.mult=mult; ex.left=Math.max(ex.left,dur); } else ex.left+=dur;
+    ex.total=Math.max(ex.total,ex.left); ex.src=src; return ex;
+  }
+  const b={kind,mult,left:dur,total:dur,src}; S.buffs.push(b); return b;
+}
+function buffLabel(b){ return b.kind==='mat' ? '−'+Math.round((1-b.mult)*100)+' %' : '×'+String(b.mult).replace('.',','); }
+
+// ---------- recherche (persistante, payée en idées 💡) ----------
+const TECH=[
+ {id:'ergonomie', icon:'🪑', name:'Ergonomie',              desc:'Vitesse ×1,25',                                   cost:2,  req:[],                         eff:{speed:1.25}},
+ {id:'marketing', icon:'📣', name:'Marketing',              desc:'Clients ×1,2',                                    cost:2,  req:[],                         eff:{demand:1.2}},
+ {id:'negoce',    icon:'🤝', name:'Négoce',                 desc:'Matériaux −15 %',                                 cost:2,  req:[],                         eff:{mat:0.85}},
+ {id:'charisme',  icon:'😎', name:'Charisme',               desc:'Vendeurs ×1,5',                                   cost:3,  req:['marketing'],              eff:{seller:1.5}},
+ {id:'design',    icon:'🎨', name:'Design',                 desc:'Prix ×1,15 (sans hausse des matériaux)',          cost:4,  req:['ergonomie'],              eff:{price:1.15}},
+ {id:'stockage',  icon:'📦', name:'Stockage modulaire',     desc:'Entrepôts ×2',                                    cost:3,  req:['negoce'],                 eff:{stock:2}},
+ {id:'usines1',   icon:'🏭', name:'Lean manufacturing',     desc:'Revenus des usines ×2',                           cost:5,  req:['ergonomie','negoce'],     eff:{factory:2}},
+ {id:'commandes', icon:'📬', name:'Relation client',        desc:'+1 commande simultanée, récompenses ×1,5',        cost:4,  req:['charisme'],               eff:{order:1.5}},
+ {id:'feline',    icon:'🐈', name:'Éthologie féline',       desc:'Félix vient 2× plus souvent et donne ×5',         cost:4,  req:['design'],                 eff:{}},
+ {id:'missions',  icon:'⏳', name:'Gestion du temps',       desc:'Bonus des missions +50 % de durée',               cost:5,  req:['charisme','design'],      eff:{mission:1.5}},
+ {id:'tendances', icon:'🔮', name:'Prospective',            desc:'Tendances du marché 2× plus fréquentes',          cost:6,  req:['marketing','stockage'],   eff:{}},
+ {id:'automate',  icon:'🤖', name:'Automates',              desc:'Clic automatique 5×/s sur chaque meuble',         cost:7,  req:['usines1'],                eff:{}},
+ {id:'usines2',   icon:'🌐', name:'Réseau logistique',      desc:'Revenus des usines ×3',                           cost:10, req:['usines1','commandes'],    eff:{factory:3}},
+ {id:'genie',     icon:'🧠', name:'Génie industriel',       desc:'Vitesse ×2',                                      cost:12, req:['automate','missions'],    eff:{speed:2}},
+ {id:'luxe',      icon:'💎', name:'Haute couture du meuble',desc:'Prix ×1,5 (sans hausse des matériaux)',           cost:15, req:['design','tendances'],     eff:{price:1.5}},
+ {id:'empire',    icon:'👑', name:"Vision d'empire",        desc:'Clients ×2 et usines ×2',                         cost:25, req:['usines2','genie','luxe'], eff:{demand:2, factory:2}},
+];
+const TECH_BY={}; TECH.forEach(t=>TECH_BY[t.id]=t);
+function techMult(S,k){ let m=1; for (const id in S.tech){ const t=TECH_BY[id]; if (t && t.eff[k]) m*=t.eff[k]; } return m; }
+function techAvailable(S,t){ return !S.tech[t.id] && t.req.every(r=>S.tech[r]); }
+function techDepth(t){ return t.req.length ? 1+Math.max(...t.req.map(r=>techDepth(TECH_BY[r]))) : 0; }
+function buyTech(S,id){ const t=TECH_BY[id]; if (!t || !techAvailable(S,t) || S.ideas<t.cost) return false; S.ideas-=t.cost; S.tech[id]=true; return true; }
+function gainIdeas(S,n){ n=n*(S.perks.chercheur?2:1)*upgMult(S,'idea'); S.ideas+=n; S.ideasTotal+=n; return n; }
+
+// ---------- usines (carte de l'empire) ----------
+function factoryIncome(S,i){ const f=S.factories[i]; if (!f) return 0; return f.base*TUNE.factoryFrac*Math.pow(1.5,f.level)*upgMult(S,'factory')*techMult(S,'factory'); }
+function factoryTotal(S){ let t=0; for (const i in S.factories) t+=factoryIncome(S,i); return t; }
+function factoryUpCost(S,i){ const f=S.factories[i]; return f.base*TUNE.factoryFrac*Math.pow(1.5,f.level)*400*Math.pow(1.3,f.level); }
+function upgradeFactory(S,i){ const f=S.factories[i]; if (!f) return false; const c=factoryUpCost(S,i); if (c>S.money) return false; S.money-=c; f.level++; return true; }
+
+// ---------- missions annexes ----------
+const GAMES={
+  decoupe: {icon:'✂️', name:'Découpe de planches',   story:'veut un meuble sans la moindre chute de bois : place toutes les pièces sur la planche.'},
+  tournee: {icon:'🚚', name:'Tournée de livraison',  story:'attend sa livraison : trouve un trajet assez court pour servir tout le monde.'},
+  entrepot:{icon:'📦', name:'Entrepôt encombré',     story:'attend sa commande, mais le chariot est coincé au fond de l\'entrepôt.'},
+  picross: {icon:'🖼️', name:'Plan pixelisé',         story:'a envoyé un plan codé : retrouve le motif grâce aux indices.'},
+  coffre:  {icon:'🔐', name:'Coffre du fournisseur', story:'a oublié la combinaison du coffre aux matériaux.'},
+};
+const DIFFS=[
+ {name:'Facile',    stars:'★☆☆', dur:180, ideas:1, mult:{price:1.5, speed:3, demand:1.5, mat:0.6,  sell:3}},
+ {name:'Moyen',     stars:'★★☆', dur:300, ideas:2, mult:{price:2,   speed:5, demand:2,   mat:0.4,  sell:5}},
+ {name:'Difficile', stars:'★★★', dur:480, ideas:4, mult:{price:3,   speed:8, demand:3,   mat:0.25, sell:8}},
+];
+function missionSlots(S){ return 3+(S.perks.veteran?1:0); }
+function missionDurMult(S){ return upgMult(S,'mission')*techMult(S,'mission'); }
+function genMission(S){
+  const gs=Object.keys(GAMES), game=gs[rnd(gs.length)];
+  const r=Math.random(), diff = r<0.4 ? 0 : r<0.8 ? 1 : 2;
+  const ks=Object.keys(BUFFS), kind=ks[rnd(ks.length)];
+  return {id:S.missions.nextId++, game, diff, kind, mult:DIFFS[diff].mult[kind], dur:DIFFS[diff].dur, ideas:DIFFS[diff].ideas, client:CLIENTS[rnd(CLIENTS.length)]};
+}
+function tickMissions(S,dt){
+  const M=S.missions;
+  if (M.list.length>=missionSlots(S)) return;
+  M.timer-=dt;
+  if (M.timer<=0){ M.list.push(genMission(S)); M.timer=60; if (S.onEvent) S.onEvent('mission'); }
+}
+function completeMission(S,id){
+  const i=S.missions.list.findIndex(m=>m.id===id); if (i<0) return null;
+  const m=S.missions.list[i]; S.missions.list.splice(i,1);
+  const b=addBuff(S,m.kind,m.mult,m.dur*missionDurMult(S),GAMES[m.game].icon);
+  const ideas=gainIdeas(S,m.ideas);
+  S.stats.missions++; S.stats.games[m.game]=(S.stats.games[m.game]||0)+1;
+  S.missions.timer=Math.min(S.missions.timer,30);
+  return {m,b,ideas};
+}
+function dropMission(S,id){ const i=S.missions.list.findIndex(m=>m.id===id); if (i<0) return false; S.missions.list.splice(i,1); S.missions.timer=Math.min(S.missions.timer,45); return true; }
+
+// ---------- roue de la fortune ----------
+const WHEEL_CD=1200;   // un tour gratuit toutes les 20 min de jeu
+const WHEEL=[
+ {icon:'💶', label:'Jackpot',          w:3, color:'#d9a21b'},
+ {icon:'⚡', label:'Vitesse ×5',       w:3, color:'#3c76a8'},
+ {icon:'💡', label:'+3 idées',         w:2, color:'#8a5cc4'},
+ {icon:'🧍', label:'Clients ×2',       w:3, color:'#3f8f4a'},
+ {icon:'🌰', label:"Copeau d'Or",      w:1, color:'#8f4a1b'},
+ {icon:'🔑', label:'Clé dorée',        w:2, color:'#c0442f'},
+ {icon:'💰', label:'Prix ×2',          w:3, color:'#b8642a'},
+ {icon:'📦', label:'Matériaux −70 %',  w:2, color:'#5a8a7a'},
+];
+function spinWheel(S){
+  if (S.wheelCd>0) return null;
+  const tot=WHEEL.reduce((a,s)=>a+s.w,0); let r=Math.random()*tot, i=0;
+  while (r>=WHEEL[i].w){ r-=WHEEL[i].w; i++; }
+  S.wheelCd=WHEEL_CD; S.stats.spins++;
+  const res={i};
+  if (i===0){ res.amount=Math.max(500,(S.incomeRate+S.facRate)*600); earn(S,res.amount); }
+  else if (i===1) addBuff(S,'speed',5,180,'🎡');
+  else if (i===2) res.ideas=gainIdeas(S,3);
+  else if (i===3) addBuff(S,'demand',2,300,'🎡');
+  else if (i===4){ S.copeaux++; S.copeauxTotal++; }
+  else if (i===5) res.golden=goldenReward(S);
+  else if (i===6) addBuff(S,'price',2,180,'🎡');
+  else addBuff(S,'mat',0.3,300,'🎡');
+  return res;
+}
+
+// ---------- salle des ventes (enchères) ----------
+const AUCTION_CD=300;
+function auctionLot(S){
+  let best=null;
+  for (const it of ITEMS){
+    if (!lineActive(S,it)) continue;
+    const qty=Math.floor(Math.min(freeStock(S,it), Math.max(1,Math.ceil(demandRate(S,it)*60))));
+    if (qty<1) continue;
+    const v=qty*itemPrice(S,it);
+    if (!best || v>best.value) best={item:it.id, qty, value:v};
+  }
+  return best;
+}
+// Probabilité que les enchérisseurs abandonnent tous au tour suivant, quand l'enchère est à « mult » × le prix normal.
+function auctionCollapseChance(mult){
+  // TODO(human)
+  return 0.15;
+}
+function auctionSell(S,item,qty,mult){
+  const it=ITEM_BY[item], L=S.lines[item];
+  qty=Math.floor(Math.min(qty,freeStock(S,it))); if (qty<1) return 0;
+  const rev=qty*itemPrice(S,it)*mult;
+  L.stock-=qty; earn(S,rev); S.stats.auctions++; S.stats.bestAuction=Math.max(S.stats.bestAuction,mult); S.auctionCd=AUCTION_CD;
+  return rev;
+}
+
+// ---------- boucle « empire » ----------
+function tickEmpire(S,dt){
+  const fr=factoryTotal(S); S.facRate=fr;
+  if (fr>0){
+    const x=fr*dt; S.money+=x; S.totalEarned+=x; S.stats.factoryEarned+=x;   // ne compte pas pour l'objectif de la ville
+    for (const i in S.factories) S.factories[i].earned=(S.factories[i].earned||0)+factoryIncome(S,i)*dt;
+  }
+  const nf=Object.keys(S.factories).length;
+  if (nf){ S.ideaAcc+=nf*dt/900; if (S.ideaAcc>=1){ const k=Math.floor(S.ideaAcc); S.ideaAcc-=k; gainIdeas(S,k); } }   // 1 idée / usine / 15 min
+  for (let i=S.buffs.length-1;i>=0;i--){ S.buffs[i].left-=dt; if (S.buffs[i].left<=0) S.buffs.splice(i,1); }
+  if (S.mastered.tabouret) tickMissions(S,dt);
+  if (S.wheelCd>0) S.wheelCd-=dt;
+  if (S.auctionCd>0) S.auctionCd-=dt;
+  S.histAcc+=dt;
+  if (S.histAcc>=30){ S.histAcc=0; S.history.push(Math.round(S.incomeRate+S.facRate)); if (S.history.length>240) S.history.shift(); }
+}
+
+// =====================================================================
+//  GÉNÉRATEURS DE CASSE-TÊTES (chacun vérifié par un solveur)
+// =====================================================================
+// --- Découpe : on découpe un rectangle en polyominos, puis on les mélange et on les fait pivoter ---
+function normPiece(cells){ const mx=Math.min(...cells.map(c=>c[0])), my=Math.min(...cells.map(c=>c[1])); return cells.map(([x,y])=>[x-mx,y-my]).sort((a,b)=>a[1]-b[1]||a[0]-b[0]); }
+function rotPiece(cells){ return normPiece(cells.map(([x,y])=>[-y,x])); }
+function genCut(W,H){
+  const N=W*H, owner=Array(N).fill(-1);
+  const nb=c=>{ const x=c%W, y=(c/W)|0, r=[]; if (x>0) r.push(c-1); if (x<W-1) r.push(c+1); if (y>0) r.push(c-W); if (y<H-1) r.push(c+W); return r; };
+  let pid=0;
+  for (const c of shuffle([...Array(N).keys()])){
+    if (owner[c]>=0) continue;
+    const target=3+rnd(3), piece=[c]; owner[c]=pid;
+    while (piece.length<target){
+      const fr=[]; for (const p of piece) for (const n of nb(p)) if (owner[n]<0) fr.push(n);
+      if (!fr.length) break;
+      const n=fr[rnd(fr.length)]; owner[n]=pid; piece.push(n);
+    }
+    pid++;
+  }
+  // les pièces de 1 ou 2 cases fusionnent avec leur plus petite voisine
+  for (let guard=0; guard<60; guard++){
+    const size={}; owner.forEach(o=>size[o]=(size[o]||0)+1);
+    const small=Object.keys(size).find(k=>size[k]<3); if (small==null) break;
+    const s=+small, neigh=new Set();
+    owner.forEach((o,c)=>{ if (o===s) for (const n of nb(c)) if (owner[n]!==s) neigh.add(owner[n]); });
+    if (!neigh.size) break;
+    const t=[...neigh].sort((a,b)=>size[a]-size[b])[0];
+    owner.forEach((o,c)=>{ if (o===s) owner[c]=t; });
+  }
+  return shuffle([...new Set(owner)]).map(id=>{
+    let cells=[]; owner.forEach((o,c)=>{ if (o===id) cells.push([c%W,(c/W)|0]); });
+    cells=normPiece(cells); for (let r=rnd(4); r>0; r--) cells=rotPiece(cells);
+    return cells;
+  });
+}
+
+// --- Tournée : voyageur de commerce, l'optimum est calculé par séparation et évaluation ---
+function genRoute(n){
+  const pts=[]; let guard=0;
+  while (pts.length<n+1 && guard++<5000){ const p=[6+Math.random()*88, 8+Math.random()*54]; if (pts.every(q=>dist(p,q)>=14)) pts.push(p); }
+  return {pts, best:bestTour(pts)};
+}
+function routeLen(pts,order){ let d=0, prev=0; for (const i of order){ d+=dist(pts[prev],pts[i]); prev=i; } return d+dist(pts[prev],pts[0]); }
+function bestTour(pts){
+  const n=pts.length, used=Array(n).fill(false); let best=Infinity;
+  const rec=(cur,cnt,len)=>{
+    if (len>=best) return;
+    if (cnt===n-1){ best=Math.min(best,len+dist(pts[cur],pts[0])); return; }
+    for (let i=1;i<n;i++) if (!used[i]){ used[i]=true; rec(i,cnt+1,len+dist(pts[cur],pts[i])); used[i]=false; }
+  };
+  rec(0,0,0); return best;
+}
+
+// --- Entrepôt : blocs coulissants 6×6, le nombre minimal de coups est trouvé par parcours en largeur ---
+// bloc = {h: horizontal ?, len, c: ligne (si horizontal) ou colonne (si vertical)} ; pos = position le long de son axe
+function slideGrid(blocks,pos){
+  const g=new Int8Array(36).fill(-1);
+  blocks.forEach((b,i)=>{ for (let k=0;k<b.len;k++){ const x=b.h?pos[i]+k:b.c, y=b.h?b.c:pos[i]+k; g[y*6+x]=i; } });
+  return g;
+}
+function slideSolve(blocks,start,cap){
+  const key=p=>String.fromCharCode(...p.map(v=>v+65));
+  const seen=new Set([key(start)]);
+  let frontier=[start], depth=0;
+  while (frontier.length){
+    const next=[];
+    for (const p of frontier){
+      if (p[0]===4) return depth;
+      const g=slideGrid(blocks,p);
+      for (let i=0;i<blocks.length;i++){
+        const b=blocks[i];
+        for (const dir of [-1,1]){
+          let np=p[i];
+          for (;;){
+            np+=dir;
+            if (np<0 || np+b.len>6) break;
+            const edge = dir<0 ? np : np+b.len-1;
+            const x=b.h?edge:b.c, y=b.h?b.c:edge;
+            if (g[y*6+x]>=0) break;
+            const q=p.slice(); q[i]=np; const k=key(q);
+            if (!seen.has(k)){ seen.add(k); next.push(q); if (seen.size>cap) return -1; }
+          }
+        }
+      }
+    }
+    frontier=next; depth++;
+  }
+  return -1;
+}
+function genSlide(nBlocks,minMoves,budgetMs){
+  const t0=Date.now(); let best=null;
+  while (Date.now()-t0<budgetMs){
+    const blocks=[{h:true,len:2,c:2}], pos=[rnd(2)];
+    const g=new Uint8Array(36); g[12+pos[0]]=g[13+pos[0]]=1;
+    for (let tries=0; blocks.length<nBlocks && tries<300; tries++){
+      const h=Math.random()<0.5, len=Math.random()<0.7?2:3, c=rnd(6), p=rnd(7-len);
+      if (h && c===2) continue;
+      let ok=true; for (let k=0;k<len;k++){ const x=h?p+k:c, y=h?c:p+k; if (g[y*6+x]){ ok=false; break; } }
+      if (!ok) continue;
+      for (let k=0;k<len;k++){ const x=h?p+k:c, y=h?c:p+k; g[y*6+x]=1; }
+      blocks.push({h,len,c}); pos.push(p);
+    }
+    const m=slideSolve(blocks,pos,25000);
+    if (m>0 && (!best || m>best.moves)){ best={blocks,pos,moves:m}; if (m>=minMoves) break; }
+  }
+  return best || {blocks:[{h:true,len:2,c:2}], pos:[0], moves:1};
+}
+
+// --- Plan pixelisé (picross) : on ne garde que les grilles résolubles par pure logique ligne par ligne ---
+function lineClue(arr){ const r=[]; let run=0; for (const v of arr){ if (v===1) run++; else if (run){ r.push(run); run=0; } } if (run) r.push(run); return r; }
+function lineSolve(clue,known){
+  const n=known.length, can1=Array(n).fill(false), can0=Array(n).fill(false), cur=Array(n).fill(0); let any=false;
+  const rec=(bi,pos)=>{
+    if (bi===clue.length){
+      for (let i=pos;i<n;i++) if (known[i]===1) return;
+      any=true; for (let i=0;i<n;i++){ if (i<pos && cur[i]) can1[i]=true; else can0[i]=true; }
+      return;
+    }
+    const len=clue[bi]; let rest=0; for (let j=bi+1;j<clue.length;j++) rest+=clue[j]+1;
+    for (let s=pos; s+len+rest<=n; s++){
+      if (s>pos && known[s-1]===1) break;
+      let ok=true; for (let i=s;i<s+len;i++) if (known[i]===0){ ok=false; break; }
+      if (ok && s+len<n && known[s+len]===1) ok=false;
+      if (!ok) continue;
+      for (let i=pos;i<s;i++) cur[i]=0; for (let i=s;i<s+len;i++) cur[i]=1; if (s+len<n) cur[s+len]=0;
+      rec(bi+1, Math.min(n,s+len+1));
+    }
+  };
+  rec(0,0);
+  if (!any) return null;
+  return known.map((v,i)=> can1[i]&&!can0[i] ? 1 : can0[i]&&!can1[i] ? 0 : -1);
+}
+function solvePicross(rows,cols,W,H){
+  const g=Array(W*H).fill(-1);
+  for (let changed=true; changed;){
+    changed=false;
+    for (let y=0;y<H;y++){ const line=g.slice(y*W,y*W+W), r=lineSolve(rows[y],line); if (!r) return false; for (let x=0;x<W;x++) if (r[x]!==line[x]){ g[y*W+x]=r[x]; changed=true; } }
+    for (let x=0;x<W;x++){ const line=[]; for (let y=0;y<H;y++) line.push(g[y*W+x]); const r=lineSolve(cols[x],line); if (!r) return false; for (let y=0;y<H;y++) if (r[y]!==line[y]){ g[y*W+x]=r[y]; changed=true; } }
+  }
+  return g.every(v=>v>=0);
+}
+function picrossClues(sol,W,H){
+  const rows=[], cols=[];
+  for (let y=0;y<H;y++) rows.push(lineClue(sol.slice(y*W,y*W+W)));
+  for (let x=0;x<W;x++){ const c=[]; for (let y=0;y<H;y++) c.push(sol[y*W+x]); cols.push(lineClue(c)); }
+  return {rows,cols};
+}
+function genPicross(W,H){
+  let last=null;
+  for (let a=0;a<400;a++){
+    const sol=Array.from({length:W*H},()=>Math.random()<0.58?1:0);
+    const {rows,cols}=picrossClues(sol,W,H); last={W,H,sol,rows,cols};
+    if (solvePicross(rows,cols,W,H)) return last;
+  }
+  return last;
+}
+
+// --- Coffre : Mastermind ---
+function mmScore(code,guess){
+  let black=0; const c={}, g={};
+  code.forEach((v,i)=>{ if (guess[i]===v) black++; else { c[v]=(c[v]||0)+1; g[guess[i]]=(g[guess[i]]||0)+1; } });
+  let white=0; for (const k in g) white+=Math.min(g[k],c[k]||0);
+  return {black,white};
+}
+function genCode(len,nSym,repeats){
+  if (!repeats) return shuffle([...Array(nSym).keys()]).slice(0,len);
+  return Array.from({length:len},()=>rnd(nSym));
+}
+
 // ---------- migration des anciennes sauvegardes ----------
 // v1 → v2 : la « demande en % » devient une file de clients ; tout le reste est conservé
 function migrate(S){
@@ -735,13 +1214,25 @@ function migrate(S){
     for (const it of ITEMS) if (S.know[it.id]==null) S.know[it.id]=(S.lines[it.id].made||0)+(S.mastered[it.id]?1:0);
     S.v=3;
   }
+  // v3 → v4 : « L'Empire du Meuble ». Chaque ville déjà quittée devient une usine (revenu estimé sur ~2 h de boutique),
+  // et on offre quelques idées 💡 pour démarrer la recherche.
+  if (from<4){
+    if (!S.factories) S.factories={};
+    for (let i=0;i<S.city;i++) if (!S.factories[i]) S.factories[i]={base:CITIES[i].goal/7200, level:0, earned:0};
+    const bonus=3*S.city+Math.floor(Object.keys(S.ach).length/3);
+    S.ideas=(S.ideas||0)+bonus; S.ideasTotal=(S.ideasTotal||0)+bonus;
+    S.v=4;
+  }
   return from;
 }
 
 const CORE = {TUNE,setMaxMachine:v=>{MAX_MACHINE=v;},MATS,MAT_IDS,ITEMS,ITEM_BY,CITIES,PROJECT,UPGRADES,LEVELED,PERKS,ACHIEVEMENTS,defaultState,newRun,tick,clickLine,manualSell,
   hire,buyMachine,unlockLine,master,hireSeller,buyUpgrade,buyLevel,buyMat,buyPerk,canMove,moveGain,doMove,projectDeliver,projectPay,projectNeed,
   chefAct,lineRate,demandRate,queueMax,stockCap,unitCost,dumpSell,priceMult,hireCost,machineCost,unlockCost,sellerCost,lvlCost,lineActive,cityAvailable,sellCap,itemPrice,migrate,
-  TRENDS,MASTERPIECE,knowHowStars,knowStars,startTrend,petCat};
+  TRENDS,MASTERPIECE,knowHowStars,knowStars,startTrend,petCat,
+  SEASONS,season,TECH,buyTech,gainIdeas,factoryIncome,factoryTotal,factoryUpCost,upgradeFactory,GAMES,DIFFS,genMission,completeMission,
+  spinWheel,WHEEL,auctionLot,auctionSell,auctionCollapseChance,addBuff,buffMult,
+  genCut,rotPiece,genRoute,routeLen,bestTour,genSlide,slideSolve,genPicross,solvePicross,picrossClues,mmScore,genCode};
 </script>
 
 <!-- ===================================================== -->
@@ -750,7 +1241,7 @@ const CORE = {TUNE,setMaxMachine:v=>{MAX_MACHINE=v;},MATS,MAT_IDS,ITEMS,ITEM_BY,
 <script id="ui">
 'use strict';
 const SAVE_KEY='atelier-meubles-v1';   // clé historique : on la garde pour retrouver les anciennes parties
-const SAVE_V=3;
+const SAVE_V=4;
 const $=s=>document.querySelector(s);
 const SUF=['','k','M','Md','Bn','Bd','Tn','Td','Qn','Qd','Sx','Sp'];
 function fmt(n){
@@ -813,6 +1304,7 @@ function onEvent(type,o){
   else if (type==='masterpiece') toast(`🖼️ <b>Chef-d'œuvre !</b> Ce ${esc(o.it.name.toLowerCase())} est parfait : un collectionneur le rachète <b>${eur(o.rev)}</b>`,'gold');
   else if (type==='cat') toast(`🐈 Félix s'est endormi sur l'établi « ${esc(o.name)} » : vitesse ×3 ! Va le caresser.`,'');
   else if (type==='trend') toast(trendText(),'');
+  else if (type==='mission') toast('📋 Une nouvelle mission annexe est disponible (onglet Missions).','');
 }
 function trendText(){
   const t=S.trend; if (!(t.left>0)) return '';
@@ -833,15 +1325,18 @@ function BTN(label,act,id,dis,cls){ return `<button class="${cls||''}" data-act=
 function BAR(fn,cls){ return `<div class="bar ${cls||''}"><div id="${B(el=>{const w=Math.max(0,Math.min(100,fn()*100)).toFixed(1)+'%'; if(el._v!==w){el._v=w; el.style.width=w;}})}"></div></div>`; }
 
 const views=[
-  {el:'#tabs', key:()=>tab+'|'+(canMove(S)?1:0)+'|'+S.city, build:buildTabs},
+  {el:'#tabs', key:()=>tab+'|'+(canMove(S)?1:0)+'|'+S.city+'|'+S.missions.list.length+'|'+(S.wheelCd<=0?1:0)+'|'+(TECH.some(t=>techAvailable(S,t)&&S.ideas>=t.cost)?1:0), build:buildTabs},
   {el:'#side', key:()=>[S.city, has(S,'stock'), S.sellers>0, usedMats().join(), MAT_IDS.map(m=>S.autoBuy[m]?1:0).join('')].join('|'), build:buildSide},
+  {el:'#buffs', key:()=>S.buffs.map(b=>b.kind+b.mult).join(','), build:buildBuffs},
   {el:'#orders', key:()=>S.orders.map(o=>o.id).join(',')+'|'+has(S,'secretaire'), build:buildOrders},
   {el:'#main', key:mainKey, build:buildMain},
 ];
 function mainKey(){
   if (tab==='atelier') return 'a|'+S.city+'|'+ITEMS.map(it=>(S.lines[it.id].unlocked?1:0)+''+(S.mastered[it.id]?1:0)+(S.lines[it.id].autoSell?1:0)+(S.lines[it.id].autoHire?1:0)+(S.lines[it.id].autoDump?1:0)).join('')+'|'+has(S,'chef')+'|'+(S.sellers>0)+'|'+has(S,'stock');
   if (tab==='upg') return 'u|'+Object.keys(S.upg).join()+'|'+nextUpgrades().map(u=>u.id).join()+'|'+S.chefOn+'|'+S.dirOn;
-  if (tab==='ville') return 'v|'+S.city+'|'+Object.keys(S.perks).join()+'|'+S.autoProject+'|'+S.finished;
+  if (tab==='carte') return 'c|'+S.city+'|'+mapSel+'|'+Object.keys(S.factories).join()+'|'+Object.keys(S.perks).join()+'|'+S.autoProject+'|'+S.finished;
+  if (tab==='recherche') return 'r|'+Object.keys(S.tech).join();
+  if (tab==='missions') return 'm|'+S.missions.list.map(m=>m.id).join()+'|'+(S.wheelCd<=0)+'|'+(S.auctionCd<=0);
   if (tab==='stats') return 's|'+Object.keys(S.ach).length+'|'+Object.keys(S.mastered).length;
   return tab;
 }
@@ -853,6 +1348,10 @@ function render(){
   }
   $('#h-money').textContent=eur(S.money);
   $('#h-rate').textContent=eur(S.incomeRate)+'/s';
+  $('#h-fac').textContent='🏭 '+eur(S.facRate)+'/s';
+  $('#h-ideas').textContent='💡 '+fmt(S.ideas);
+  const se=season(S); $('#h-season').textContent=se.icon+' '+se.name+' ('+Math.ceil(seasonLeft(S)/60)+' min)';
+  tickGazette();
   $('#h-rep').textContent='⭐ '+Math.floor(S.rep)+' (+'+Math.round(S.rep)+' %)';
   $('#h-city').textContent=CITIES[S.city].icon+' '+CITIES[S.city].name;
   $('#h-cop').textContent='🌰 '+S.copeaux+' (bonus +'+Math.round(S.copeauxTotal*5)+' %)';
@@ -874,16 +1373,64 @@ function tip(){
   if (!S.lines.etagere.unlocked && lineRate(S,ITEM_BY.tabouret)>=demandRate(S,ITEM_BY.tabouret)*0.8) return 'Tu fabriques presque autant de tabourets qu\'il n\'y a de clients. Achète le plan de l\'étagère pour toucher de nouveaux clients.';
   const over=ITEMS.find(it=>lineActive(S,it) && S.lines[it.id].blocked==='plein' && !S.lines[it.id].autoDump);
   if (over) return `Entrepôt plein pour ${over.name.toLowerCase()} : tu produis plus que la demande. Vends au soldeur, monte la Publicité, ou réaffecte tes efforts sur un autre meuble.`;
-  if (canMove(S)) return 'Objectif atteint : tu peux déménager dans une ville plus grande (onglet Ville) pour gagner des Copeaux d\'Or !';
+  if (canMove(S)) return 'Objectif atteint : tu peux t\'implanter dans une ville plus grande (onglet Carte). Ton atelier actuel deviendra une usine qui continue de rapporter !';
+  if (S.missions.list.length && S.stats.missions===0) return 'Des missions annexes t\'attendent (onglet Missions) : résous un casse-tête pour gagner un gros bonus temporaire.';
   if (!has(S,'chef') && S.runEarned>20000) return 'Vise le « Chef d\'atelier » : il embauche monteurs, machines et vendeurs tout seul.';
-  if (S.city===0 && S.stats.moves===0 && S.runEarned>5000) return `Objectif du village : gagner ${eur(CITIES[0].goal)} pour déménager (onglet Ville).`;
+  if (S.ideas>=2 && !Object.keys(S.tech).length) return 'Tu as des idées 💡 : lance ta première recherche (onglet Recherche). Elle est conservée pour toujours.';
+  if (S.city===0 && S.stats.moves===0 && S.runEarned>5000) return `Objectif du village : gagner ${eur(CITIES[0].goal)} pour ouvrir ta première usine (onglet Carte).`;
   return '';
 }
 
 // ---------- onglets ----------
 function buildTabs(){
   const t=(id,label,badge)=>`<button class="${tab===id?'active':''}" data-act="tab" data-id="${id}">${label}${badge?`<span class="badge">${badge}</span>`:''}</button>`;
-  return t('atelier','🔨 Atelier')+t('upg','⬆️ Améliorations')+t('ville',S.city===CITIES.length-1?'🏰 Palais':'🚛 Ville', canMove(S)?'!':'')+t('stats','🏆 Succès')+t('opt','⚙️ Options');
+  const fun=S.missions.list.length+(S.wheelCd<=0?1:0);
+  const res=TECH.some(t=>techAvailable(S,t)&&S.ideas>=t.cost);
+  return t('atelier','🔨 Atelier')+t('upg','⬆️ Améliorations')+t('recherche','💡 Recherche',res?'!':'')+t('missions','🎯 Missions',fun||'')
+    +t('carte','🗺️ Carte', canMove(S)?'!':'')+t('stats','🏆 Succès')+t('opt','⚙️ Options');
+}
+const TAB_ORDER=['atelier','upg','recherche','missions','carte','stats','opt'];
+
+// ---------- bonus actifs ----------
+function buildBuffs(){
+  return S.buffs.map(b=>`<div class="buff" title="Bonus de mission / roue">${b.src||''} ${BUFFS[b.kind].icon} ${BUFFS[b.kind].name} <b>${buffLabel(b)}</b>
+    <span class="mini"><i id="${B(el=>{const w=Math.max(0,Math.min(100,b.left/b.total*100)).toFixed(1)+'%'; if(el._v!==w){el._v=w; el.style.width=w;}})}"></i></span>${T(()=>ftime(b.left))}</div>`).join('');
+}
+
+// ---------- la Gazette du Copeau ----------
+let gzNext=0;
+const GZ_FUN=[
+  'Un client tente de monter une armoire sans le plan : il est porté disparu depuis mardi.',
+  'Sondage : 87 % des Français ont déjà fini un montage avec une vis en trop. Les 13 % restants mentent.',
+  'Félix le chat élu « employé du mois » pour la troisième fois. Les syndicats protestent.',
+  'Pénurie mondiale de clés Allen : les collectionneurs s\'arrachent les dorées.',
+  'Un tabouret à trois pieds remporte le prix de l\'équilibre précaire.',
+  'Météo : averses de copeaux sur l\'atelier, éclaircies en fin de journée.',
+  'Le Roi aurait été aperçu en train de tester un pouf en cachette.',
+  'Insolite : une étagère tient enfin droite du premier coup. Les experts restent prudents.',
+  'Rubrique jardinage : comment faire pousser un bonsaï dans un tiroir de bureau.',
+  'Un apprenti confond la colle et le café. Il est désormais très, très attaché à son travail.',
+];
+function gazetteHeadlines(){
+  const c=CITIES[S.city], se=season(S), nf=Object.keys(S.factories).length;
+  const best=ITEMS.filter(it=>lineActive(S,it)).sort((a,b)=>itemPrice(S,b)-itemPrice(S,a))[0];
+  const h=[
+    `${c.icon} ${c.name} : l'atelier a déjà vendu ${fmt(S.stats.sold)} meubles !`,
+    `${se.icon} C'est le ${se.name.toLowerCase()} : ${se.txt}, les clients se ruent sur ${se.items.slice(0,3).map(i=>ITEM_BY[i].name.toLowerCase()).join(', ')}.`,
+    nf ? `🏭 L'empire compte ${nf} usine${nf>1?'s':''} qui rapportent ${eur(factoryTotal(S))} chaque seconde.` : '🏭 Les économistes se demandent quand l\'atelier ouvrira sa première usine.',
+    best ? `💎 Le ${best.name.toLowerCase()} s'arrache à ${eur(itemPrice(S,best))} pièce.` : '',
+    S.stats.missions ? `🎯 ${S.stats.missions} missions accomplies : l'atelier est devenu la référence des casse-têtes.` : '🎯 Les missions annexes attendent un esprit affûté…',
+    trendText().replace(/<[^>]+>/g,''),
+    S.stats.bestAuction>1 ? `🔨 Record aux enchères : adjugé à ×${fmt(S.stats.bestAuction)} le prix normal !` : '',
+    GZ_FUN[rnd(GZ_FUN.length)], GZ_FUN[rnd(GZ_FUN.length)],
+  ];
+  return h.filter(Boolean);
+}
+function tickGazette(){
+  if (performance.now()<gzNext) return;
+  const txt=gazetteHeadlines().join('   •   ');
+  const el=$('#gz-text'); el.textContent=txt; el.style.animationDuration=Math.max(30,txt.length/7)+'s';
+  gzNext=performance.now()+Math.max(30,txt.length/7)*1000;
 }
 
 // ---------- panneau latéral ----------
@@ -898,7 +1445,8 @@ function buildSide(){
   }
   h+=`</div>`;
   h+=`<div class="panel"><h3>🧑‍💼 Vente</h3>
-    <div class="row between"><span>Vendeurs : <b>${T(()=>S.sellers)}</b> · ${T(()=>fmt(sellCap(S)))} ventes/s</span>${BTN('Embaucher '+H(()=>eur(sellerCost(S))),'hireSeller','',()=>S.money<sellerCost(S),'small')}</div>`;
+    <div class="row between"><span>Vendeurs : <b>${T(()=>fmt(S.sellers))}</b> · ${T(()=>fmt(sellCap(S)))} ventes/s</span>${BTN('Embaucher '+H(()=>eur(sellerCost(S))),'hireSeller','1',()=>S.money<sellerCost(S),'small')}</div>
+    <div class="row" style="justify-content:flex-end;margin-top:4px">${BTN('+10','hireSeller','10',()=>S.money<sellerCost(S),'small ghost')}${BTN('+100','hireSeller','100',()=>S.money<sellerCost(S),'small ghost')}${BTN('Max','hireSeller','1e9',()=>S.money<sellerCost(S),'small ghost')}</div>`;
   h+=`<div class="sep"></div><div class="muted" style="font-size:12px">Chaque meuble a sa file de <b>clients en attente</b> : ils paient le prix plein. Les vendeurs servent d'abord les meubles les plus chers. Le surplus peut partir chez le <b>soldeur</b> (${Math.round(TUNE.dump*100)} % du prix, sans limite).</div>
     ${H(()=>S.sellSat>0.4?'<div class="warn">Des clients attendent mais tes vendeurs sont débordés : embauches-en d\'autres !</div>':'')}`;
   h+=`</div>`;
@@ -922,7 +1470,9 @@ function buildOrders(){
 function buildMain(){
   if (tab==='atelier') return buildAtelier();
   if (tab==='upg') return buildUpg();
-  if (tab==='ville') return buildVille();
+  if (tab==='carte') return buildCarte();
+  if (tab==='recherche') return buildResearch();
+  if (tab==='missions') return buildMissions();
   if (tab==='stats') return buildStats();
   return buildOpt();
 }
@@ -1009,24 +1559,125 @@ function buildUpg(){
   return h+'</div></div>';
 }
 
-// ---------- ville / palais ----------
-function buildVille(){
-  const c=CITIES[S.city];
-  let h='<div class="cols2"><div class="panel">';
-  if (S.city<CITIES.length-1){
-    const n=CITIES[S.city+1];
-    h+=`<h3>🚛 Déménagement</h3><div class="city-hero">${c.icon} ➜ ${n.icon}</div>
-      <p style="text-align:center">Tu es à <b>${c.name}</b> (${c.type.toLowerCase()}, marché ×${c.market}).<br>Prochaine étape : <b>${n.name}</b> (${n.type.toLowerCase()}, marché ×${n.market}).</p>
-      <div class="row between"><span>Gagné dans cette boutique</span><b>${T(()=>eur(S.runEarned))} / ${eur(c.goal)}</b></div>${BAR(()=>S.runEarned/c.goal)}
-      <p class="muted" style="font-size:12px">En déménageant, tu revends ta boutique : argent, monteurs, machines, stocks et améliorations repartent à zéro. Tu gardes tes plans maîtrisés, tes succès et tu gagnes des <b>Copeaux d'Or</b> (+5 % vitesse et prix chacun, pour toujours). Rester plus longtemps rapporte plus de copeaux.</p>
-      <div class="row between"><span>Copeaux d'Or à gagner</span><b class="big-num">🌰 ${T(()=>moveGain(S))}</b></div>
-      ${BTN('🚛 Déménager à '+n.name,'move','',()=>!canMove(S),'big')}`;
-  } else h+=buildPalace();
-  h+=`</div><div class="panel"><h3>🌰 Atelier des Copeaux d'Or <span class="pill">${T(()=>S.copeaux)} dispo</span></h3><p class="muted" style="font-size:12px">Avantages permanents, conservés à chaque déménagement.</p>`;
+// ---------- carte de l'empire ----------
+let mapSel=null;
+const MAP_POS=[[90,360],[205,285],[110,165],[330,205],[470,355],[565,195],[695,300],[720,95]];
+// texte SVG mis à jour en direct (même principe que T(), mais en <tspan>)
+const TS=fn=>`<tspan id="${B(el=>{const v=fn(); if(el._v!==v){el._v=v; el.textContent=v;}})}"></tspan>`;
+function buildMapSvg(){
+  const sel=mapSel==null?S.city:mapSel;
+  let s=`<svg viewBox="0 0 820 440" role="img" aria-label="Carte de l'empire">
+    <defs><linearGradient id="seaG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3c76a8" stop-opacity=".25"/><stop offset="1" stop-color="#3c76a8" stop-opacity=".5"/></linearGradient></defs>
+    <rect x="0" y="0" width="820" height="440" rx="10" fill="var(--bg2)"/>
+    <path d="M360 440 C 420 400, 520 420, 600 380 S 760 330, 820 300 L 820 440 Z" fill="url(#seaG)"/>
+    <path d="M250 0 C 270 80, 360 150, 330 230 S 420 330, 470 400" fill="none" stroke="#3c76a8" stroke-opacity=".55" stroke-width="7" stroke-linecap="round"/>
+    <text x="300" y="120" font-size="11" fill="#3c76a8" opacity=".8" transform="rotate(62 300 120)">la Loire</text>
+    <text x="640" y="420" font-size="12" fill="#3c76a8" opacity=".8">Mer des Copeaux</text>
+    ${[[40,90],[60,250],[280,60],[430,110],[520,60],[620,120],[790,200],[160,410],[260,380],[400,270],[600,260],[760,170]].map(([x,y],i)=>`<text x="${x}" y="${y}" font-size="${i%3?18:22}" opacity=".55">${i%4===1?'⛰️':'🌲'}</text>`).join('')}`;
+  // routes
+  for (let i=0;i<CITIES.length-1;i++){
+    const [x1,y1]=MAP_POS[i], [x2,y2]=MAP_POS[i+1], done=i+1<=S.city;
+    s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${done?'var(--accent)':'var(--muted)'}" stroke-width="${done?6:3}" stroke-linecap="round" ${done?'':'stroke-dasharray="6 8" opacity=".6"'}/>`;
+    if (done) s+=`<text font-size="18" text-anchor="middle" dominant-baseline="middle">🚚<animateMotion dur="${5+i}s" repeatCount="indefinite" path="M${x1} ${y1} L${x2} ${y2}"/></text>`;
+  }
+  // villes
+  CITIES.forEach((c,i)=>{
+    const [x,y]=MAP_POS[i], f=S.factories[i], isCur=i===S.city, fut=i>S.city;
+    const fill = f ? 'var(--good)' : isCur ? 'var(--accent)' : 'var(--card2)';
+    s+=`<g class="map-node" data-act="mapSel" data-id="${i}">
+      ${isCur?`<circle cx="${x}" cy="${y}" r="26" fill="none" stroke="var(--accent)" stroke-width="3" class="pulse-ring"/>`:''}
+      <circle class="ring" cx="${x}" cy="${y}" r="26" fill="${fill}" stroke="${i===sel?'var(--gold)':'var(--line)'}" stroke-width="${i===sel?5:3}" ${fut?'opacity=".7"':''}/>
+      <text x="${x}" y="${y+1}" font-size="24" text-anchor="middle" dominant-baseline="middle">${fut&&i>S.city+1?'🔒':c.icon}</text>
+      <text class="map-label" x="${x}" y="${y+42}" text-anchor="middle" fill="var(--text)">${c.name}</text>`;
+    const lbl = f ? TS(()=>'🏭 +'+eur(factoryIncome(S,i))+'/s')
+              : isCur ? TS(()=>(i===CITIES.length-1?'🏰 ':'🔨 ')+eur(S.incomeRate)+'/s')
+              : TS(()=>i===S.city+1 ? (canMove(S)?'✅ Prêt à s\'implanter !':'🎯 '+Math.floor(Math.min(1,S.runEarned/CITIES[S.city].goal)*100)+' %') : '🔒 Marché ×'+c.market);
+    s+=`<rect x="${x-78}" y="${y-58}" width="156" height="22" rx="11" fill="var(--card)" stroke="${f?'var(--good)':isCur?'var(--accent)':'var(--line)'}"/>
+      <text class="map-inc" x="${x}" y="${y-43}" text-anchor="middle" fill="${f?'var(--good)':'var(--text)'}">${lbl}</text></g>`;
+  });
+  return s+'</svg>';
+}
+function buildCarte(){
+  const sel=mapSel==null?S.city:mapSel, c=CITIES[sel], f=S.factories[sel];
+  const nf=Object.keys(S.factories).length;
+  let h=`<div class="map-wrap">${buildMapSvg()}</div>
+    <div class="row between" style="margin:-4px 4px 10px"><span class="muted" style="font-size:12px">Clique sur une ville pour voir ses détails.</span>
+    <span>🏭 ${nf} usine${nf>1?'s':''} · <b>${T(()=>eur(S.facRate))}/s</b> · ${nf?nf*4+' 💡/h':'aucune idée'}</span></div>
+    <div class="cols2"><div class="panel">`;
+  if (f){
+    h+=`<h3>🏭 Usine de ${c.name} <span class="pill">niveau ${T(()=>f.level)}</span></h3>
+      <p class="muted" style="font-size:12px">Ton ancien atelier tourne tout seul. Il rapporte en continu (même hors-ligne) et produit 1 idée 💡 toutes les 15 min.</p>
+      <div class="kv" style="grid-template-columns:auto 1fr">
+        <span class="lbl">Revenu</span><b>${T(()=>eur(factoryIncome(S,sel))+'/s')}</b>
+        <span class="lbl">Total rapporté</span>${T(()=>eur(f.earned||0))}
+        <span class="lbl">Bonus usines</span>${T(()=>'×'+fmt(upgMult(S,'factory')*techMult(S,'factory')))}
+      </div><div class="sep"></div>
+      <div class="row between"><span>Agrandir l'usine : <b>+50 %</b> de revenu</span>${BTN(H(()=>'🏗️ '+eur(factoryUpCost(S,sel))),'facUp',sel,()=>S.money<factoryUpCost(S,sel))}</div>`;
+  } else if (sel===S.city){
+    if (S.city<CITIES.length-1){
+      const n=CITIES[S.city+1];
+      h+=`<h3>${c.icon} Atelier principal — ${c.name}</h3>
+        <p>Prochaine étape : <b>${n.icon} ${n.name}</b> (${n.type.toLowerCase()}, marché ×${n.market}).</p>
+        <div class="row between"><span>Gagné dans cet atelier</span><b>${T(()=>eur(S.runEarned))} / ${eur(c.goal)}</b></div>${BAR(()=>S.runEarned/c.goal)}
+        <p class="muted" style="font-size:12px">En t'implantant à ${n.name}, tu repars avec un atelier neuf (argent, monteurs, machines et améliorations à zéro). Mais <b>ton atelier actuel devient une usine</b> qui continue de rapporter ${Math.round(TUNE.factoryFrac*100)} % de son revenu, améliorable. Tu gardes plans, savoir-faire, recherches, succès, et tu gagnes des <b>Copeaux d'Or</b>.</p>
+        <div class="row between"><span>Copeaux d'Or à gagner</span><b class="big-num">🌰 ${T(()=>moveGain(S))}</b></div>
+        <div class="row between"><span>Revenu de la future usine</span><b>${T(()=>eur(Math.max(S.incomeRate,S.runEarned/Math.max(60,S.runTime))*TUNE.factoryFrac*Math.pow(1.5,S.perks.cartographe?3:0)*upgMult(S,'factory')*techMult(S,'factory'))+'/s')}</b></div>
+        ${BTN('🚛 S\'implanter à '+n.name,'move','',()=>!canMove(S),'big')}`;
+    } else h+=buildPalace();
+  } else {
+    const news=ITEMS.filter(it=>it.city===sel);
+    h+=`<h3>${sel>S.city+1?'🔒':c.icon} ${c.name}</h3><p>${c.type} · marché ×${c.market}</p>
+      <p class="muted">Meubles réclamés là-bas : ${sel>S.city+1?'???':news.map(it=>it.icon+' '+it.name).join(', ')}</p>
+      <p class="muted" style="font-size:12px">${sel===S.city+1?`Gagne ${eur(CITIES[S.city].goal)} dans ton atelier principal pour t'y implanter.`:'Continue ta route pour découvrir cette ville.'}</p>`;
+  }
+  h+=`</div><div class="panel"><h3>🌰 Atelier des Copeaux d'Or <span class="pill">${T(()=>S.copeaux)} dispo</span></h3><p class="muted" style="font-size:12px">Avantages permanents, conservés à chaque implantation.</p>`;
   for (const p of PERKS){
     h+=`<div class="upg ${S.perks[p.id]?'owned':''}"><span class="ic">${p.icon}</span><div><b>${p.name}</b>${p.isNew&&!S.perks[p.id]?' <span class="newbadge">NOUVEAU</span>':''}<div class="muted" style="font-size:12px">${p.desc}</div></div>${S.perks[p.id]?'✓':BTN('🌰 '+p.cost,'perk',p.id,()=>S.copeaux<p.cost)}</div>`;
   }
   return h+'</div></div>';
+}
+
+// ---------- recherche ----------
+function buildResearch(){
+  const tiers=[]; for (const t of TECH){ const d=techDepth(t); (tiers[d]=tiers[d]||[]).push(t); }
+  let h=`<div class="panel"><h3>💡 Laboratoire de recherche <span class="pill">${T(()=>fmt(S.ideas))} idées</span></h3>
+    <p class="muted" style="font-size:12px">Les recherches sont <b>permanentes</b> : elles survivent à toutes les implantations. Les idées viennent des missions annexes, des usines (1 💡 / 15 min chacune) et de la roue de la fortune.</p>`;
+  tiers.forEach((list,d)=>{
+    h+=`<div class="muted" style="font-size:11px;margin:6px 0 4px">NIVEAU ${d+1}</div><div class="tech-tier">`;
+    for (const t of list){
+      const done=!!S.tech[t.id], av=techAvailable(S,t);
+      h+=`<div class="tech ${done?'done':av?'avail':'locked'}"><div class="row"><span class="ic">${t.icon}</span><b>${t.name}</b></div>
+        <div style="margin:4px 0">${t.desc}</div>
+        ${t.req.length?`<div class="muted" style="font-size:11px">Requiert : ${t.req.map(r=>(S.tech[r]?'✓ ':'')+TECH_BY[r].name).join(', ')}</div>`:''}
+        <div style="margin-top:6px">${done?'<b class="price-up">✓ Acquis</b>':av?BTN('Rechercher 💡 '+t.cost,'tech',t.id,()=>S.ideas<t.cost,'small'):'<span class="muted">🔒 💡 '+t.cost+'</span>'}</div></div>`;
+    }
+    h+='</div>';
+  });
+  return h+'</div>';
+}
+
+// ---------- missions & jeux ----------
+function rewardText(m){ return `${BUFFS[m.kind].icon} ${BUFFS[m.kind].name} <b>${buffLabel(m)}</b> pendant ${ftime(m.dur*missionDurMult(S))} · +${fmt(m.ideas*(S.perks.chercheur?2:1)*upgMult(S,'idea'))} 💡`; }
+function buildMissions(){
+  let h=`<div class="cols2"><div class="panel"><h3>📋 Tableau des missions annexes <span class="pill">${S.missions.list.length}/${missionSlots(S)}</span></h3>
+    <p class="muted" style="font-size:12px">Résous le casse-tête pour gagner un <b>bonus temporaire</b> et des <b>idées 💡</b>. Tu peux réessayer autant de fois que tu veux.</p>`;
+  if (!S.mastered.tabouret) h+='<p class="muted">Monte ton premier tabouret pour débloquer les missions.</p>';
+  for (const m of S.missions.list){
+    const g=GAMES[m.game];
+    h+=`<div class="mission"><span class="ic">${g.icon}</span><div><b>${g.name}</b> <span class="diff">${DIFFS[m.diff].stars}</span> <span class="muted" style="font-size:11px">${DIFFS[m.diff].name}</span>
+      <div style="font-size:12px">${esc(m.client)} ${g.story}</div><div style="font-size:12px;margin-top:3px">🎁 ${rewardText(m)}</div></div>
+      <div style="display:flex;flex-direction:column;gap:4px"><button data-act="playMission" data-id="${m.id}">▶ Jouer</button><button class="small ghost" data-act="dropMission" data-id="${m.id}">Refuser</button></div></div>`;
+  }
+  if (S.mastered.tabouret && S.missions.list.length<missionSlots(S)) h+=`<div class="muted">Prochaine mission dans ${T(()=>Math.max(0,Math.ceil(S.missions.timer))+' s')}…</div>`;
+  h+=`</div><div><div class="panel"><h3>🎡 Roue de la fortune</h3>
+      <p class="muted" style="font-size:12px">Un tour gratuit toutes les 20 minutes de jeu : jackpot, bonus, idées, et même un Copeau d'Or si la chance te sourit.</p>
+      <div class="row between"><span>${H(()=>S.wheelCd>0?'Prochain tour dans <b>'+ftime(S.wheelCd)+'</b>':'<b class="price-up">Un tour t\'attend !</b>')}</span>${BTN('🎡 Ouvrir la roue','wheel','',null,'')}</div>
+    </div><div class="panel"><h3>🔨 Salle des ventes</h3>
+      <p class="muted" style="font-size:12px">Mets un lot de ton meilleur meuble aux enchères. Les offres montent… mais si tu attends trop, les acheteurs peuvent tous se retirer et le lot part bradé à 80 %. Quand t'arrêtes-tu ?</p>
+      <div class="row between"><span>${H(()=>{ if (S.auctionCd>0) return 'Prochaine vente dans <b>'+ftime(S.auctionCd)+'</b>'; const l=auctionLot(S); return l?`Lot : ${ITEM_BY[l.item].icon} ${fmt(l.qty)} × ${ITEM_BY[l.item].name}`:'<span class="muted">Rien en stock à mettre en vente.</span>'; })}</span>
+      ${BTN('🔨 Lancer la vente','auction','',()=>S.auctionCd>0||!auctionLot(S),'')}</div>
+    </div><div class="panel"><h3>⚡ Bonus actifs</h3>${H(()=>S.buffs.length?S.buffs.map(b=>`<div class="row between"><span>${b.src||''} ${BUFFS[b.kind].icon} ${BUFFS[b.kind].name} <b>${buffLabel(b)}</b></span><span class="muted">${ftime(b.left)}</span></div>`).join(''):'<span class="muted">Aucun bonus pour l\'instant. Réussis une mission !</span>')}</div></div></div>`;
+  return h;
 }
 function buildPalace(){
   let h=`<h3>🏰 La Grande Commande du Palais</h3><p>Le Roi veut meubler entièrement son palais. Livre tout ce qui suit et finance les travaux pour terminer le jeu !</p>
@@ -1060,7 +1711,15 @@ function buildStats(){
    <span class="lbl">Chefs-d'œuvre</span>${T(()=>fmt(S.stats.masterpieces))}
    <span class="lbl">Tendances vécues</span>${T(()=>fmt(S.stats.trends))}
    <span class="lbl">Caresses à Félix</span>${T(()=>fmt(S.stats.pets))}
+   <span class="lbl">Missions annexes réussies</span>${T(()=>fmt(S.stats.missions))}
+   <span class="lbl">Casse-têtes par type</span>${T(()=>Object.keys(GAMES).map(g=>GAMES[g].icon+' '+(S.stats.games[g]||0)).join('  '))}
+   <span class="lbl">Ventes aux enchères (record)</span>${T(()=>fmt(S.stats.auctions)+' (×'+fmt(S.stats.bestAuction)+')')}
+   <span class="lbl">Tours de roue</span>${T(()=>fmt(S.stats.spins))}
+   <span class="lbl">Rapporté par les usines</span>${T(()=>eur(S.stats.factoryEarned))}
+   <span class="lbl">Idées trouvées</span>${T(()=>fmt(S.ideasTotal))}
   </div></div>
+  <div class="panel"><h3>📈 Revenus des 2 dernières heures <span class="pill">atelier + usines, échelle log</span></h3>
+   <canvas class="chart" width="900" height="160" id="${B(el=>{ if (el._n!==S.history.length){ el._n=S.history.length; drawChart(el); } })}"></canvas></div>
   <div class="panel"><h3>🎓 Savoir-faire <span class="pill">conservé en déménageant</span></h3>
    <p class="muted" style="font-size:12px">Plus tu fabriques un meuble (toutes villes confondues), mieux tu le maîtrises. Chaque étoile : +10 % sur son prix de vente.</p>
    <div class="kv" style="grid-template-columns:auto 1fr auto">
@@ -1073,7 +1732,7 @@ function buildStats(){
 function buildOpt(){
   return `<div class="panel"><h3>⚙️ Options</h3>
     <p class="muted">Sauvegarde automatique toutes les 10 secondes (dans ce navigateur). La progression hors-ligne est simulée jusqu'à 8 h.</p>
-    <div class="row">${BTN('💾 Sauvegarder','save')}${BTN('📤 Exporter','export','',null,'ghost')}${BTN('📥 Importer','import','',null,'ghost')}${BTN('🗑️ Tout effacer','reset','',null,'ghost')}${BTN('📰 Nouveautés 3.0','news','',null,'ghost')}</div>
+    <div class="row">${BTN('💾 Sauvegarder','save')}${BTN('📤 Exporter','export','',null,'ghost')}${BTN('📥 Importer','import','',null,'ghost')}${BTN('🗑️ Tout effacer','reset','',null,'ghost')}${BTN('📰 Nouveautés 4.0','news','',null,'ghost')}</div>
     <textarea id="saveText" placeholder="Colle ici une sauvegarde puis clique sur Importer"></textarea>
     <div class="sep"></div>
     <h3>📖 Comment jouer</h3>
@@ -1087,8 +1746,30 @@ function buildOpt(){
       <li>Guette les <b>tendances du marché</b> (bandeau bleu) : meuble à la mode, salon, arrivages et pénuries de matériaux.</li>
       <li>Chaque clic qui produit a une petite chance de donner un <b>chef-d'œuvre</b>, racheté 25× le prix.</li>
       <li>Le <b>savoir-faire</b> (étoiles) de chaque meuble est conservé pour toujours, même en déménageant.</li>
-      <li>Déménage de ville en ville jusqu'à la Capitale et meuble le <b>Palais royal</b> pour finir le jeu (~18 h).</li>
-    </ul></div>`;
+      <li>Implante-toi de ville en ville sur la <b>carte</b> : chaque ancien atelier devient une <b>usine</b> qui rapporte en continu.</li>
+      <li>Les <b>missions annexes</b> sont des casse-têtes qui donnent des bonus temporaires et des <b>idées 💡</b> pour la recherche.</li>
+      <li>Les <b>saisons</b> changent toutes les 8 min : certains meubles attirent alors 50 % de clients en plus.</li>
+      <li>Termine en meublant le <b>Palais royal</b> de la Capitale.</li>
+    </ul>
+    <div class="sep"></div><h3>⌨️ Raccourcis clavier</h3>
+    <div class="muted" style="font-size:13px;line-height:2">
+      <span class="kbd">1</span>…<span class="kbd">7</span> changer d'onglet · <span class="kbd">Échap</span> fermer une fenêtre ·
+      Découpe : <span class="kbd">R</span> tourner la pièce · Entrepôt : <span class="kbd">←</span><span class="kbd">↑</span><span class="kbd">→</span><span class="kbd">↓</span> déplacer, <span class="kbd">Tab</span> bloc suivant ·
+      Coffre : <span class="kbd">1</span>…<span class="kbd">7</span> symboles, <span class="kbd">⌫</span> effacer, <span class="kbd">Entrée</span> valider
+    </div></div>`;
+}
+function drawChart(cv){
+  const ctx=cv.getContext('2d'), W=cv.width, Hh=cv.height, d=S.history;
+  const css=getComputedStyle(document.documentElement), col=css.getPropertyValue('--accent').trim()||'#b8642a', mut=css.getPropertyValue('--muted').trim()||'#888';
+  ctx.clearRect(0,0,W,Hh); ctx.font='13px sans-serif'; ctx.fillStyle=mut;
+  if (d.length<2){ ctx.fillText('Les données arrivent (un point toutes les 30 s)…',16,Hh/2); return; }
+  const lg=d.map(v=>Math.log10(Math.max(1,v))), lo=Math.min(...lg), hi=Math.max(lo+1,...lg);
+  const X=i=>40+i*(W-50)/(d.length-1), Y=v=>Hh-18-(v-lo)/(hi-lo)*(Hh-34);
+  ctx.strokeStyle=mut; ctx.globalAlpha=.3; ctx.beginPath(); ctx.moveTo(40,Y(lo)); ctx.lineTo(W-10,Y(lo)); ctx.moveTo(40,Y(hi)); ctx.lineTo(W-10,Y(hi)); ctx.stroke(); ctx.globalAlpha=1;
+  ctx.fillText(fmt(Math.pow(10,hi))+'/s',2,Y(hi)-4); ctx.fillText(fmt(Math.pow(10,lo))+'/s',2,Y(lo)+14);
+  ctx.beginPath(); lg.forEach((v,i)=>i?ctx.lineTo(X(i),Y(v)):ctx.moveTo(X(i),Y(v)));
+  ctx.strokeStyle=col; ctx.lineWidth=2.5; ctx.stroke();
+  ctx.lineTo(X(d.length-1),Hh-18); ctx.lineTo(X(0),Hh-18); ctx.closePath(); ctx.globalAlpha=.15; ctx.fillStyle=col; ctx.fill(); ctx.globalAlpha=1;
 }
 
 // ---------- plan de montage (mini-jeu) ----------
@@ -1120,7 +1801,12 @@ function planStep(i){
   else { plan.errors++; const p=$('#pieces'); p.classList.remove('shake'); void p.offsetWidth; p.classList.add('shake');
     $('#planMsg').textContent=`Hmm, ça ne ressemble pas à l'étape ${plan.step+1}… (${plan.errors} erreur(s))`; }
 }
-function closeModal(){ $('#modal').innerHTML=''; plan=null; }
+function closeModal(){
+  if (game){ if (game.timer) clearInterval(game.timer); if (game.to) clearTimeout(game.to);
+    // fermer pendant une enchère = adjuger au prix actuel (on ne perd pas le lot)
+    if (game.type==='auction' && game.state==='run') GAME_ACT.auction.hammer(game); }
+  $('#modal').innerHTML=''; plan=null; game=null; pxPaint=null;
+}
 
 function showEnding(){
   $('#modal').innerHTML=`<div class="modal-bg"><div class="modal" style="text-align:center">
@@ -1139,23 +1825,400 @@ function showEnding(){
 
 // ---------- notes de mise à jour ----------
 function showNews(){
+  const nf=Object.keys(S.factories).length;
   $('#modal').innerHTML=`<div class="modal-bg"><div class="modal news">
-    <div class="row between"><h2>🛠️ Mise à jour 3.0 — La Grande Rénovation</h2><button class="ghost small" data-act="closeModal">✕</button></div>
-    <p>Ta progression est intacte (une copie de secours a été gardée). Voici ce qui t'attend :</p>
-    <h3>🪑 4 nouveaux meubles</h3><ul>
-      <li>🧸 <b>Coffre à jouets</b> — dès Bourg-les-Copeaux</li>
-      <li>🕰️ <b>Horloge comtoise</b> — à Vissac-sur-Loire</li>
-      <li>🎹 <b>Piano droit</b> — à Port-Chevron</li>
-      <li>🤴 <b>Trône royal</b> — le meuble ultime de la Capitale (une suite, 4 horloges, 2 pianos…)</li></ul>
-    <h3>📈 Tendances du marché</h3><ul><li>Toutes les quelques minutes : un meuble à la mode (prix ×2), un salon de la maison, un arrivage de matériaux à −50 % ou une pénurie à ×2. Le bon moment pour stocker… ou pour vendre.</li></ul>
-    <h3>🐈 Félix, le chat de l'atelier</h3><ul><li>Achète la <b>Gamelle pour chat</b> : Félix fait la sieste sur un établi (vitesse ×3). Caresse-le pour qu'il reste plus longtemps.</li></ul>
-    <h3>🖼️ Chefs-d'œuvre</h3><ul><li>Monter à la main peut produire une pièce parfaite, rachetée 25× son prix par un collectionneur.</li></ul>
-    <h3>🎓 Savoir-faire</h3><ul><li>Chaque meuble gagne jusqu'à 5 étoiles selon le nombre total fabriqué — <b>conservé pour toujours</b>, même en déménageant.</li></ul>
-    <h3>🌰 5 nouveaux avantages Copeaux d'Or</h3><ul><li>🧒 Apprenti dévoué · 🔮 Flair commercial · 🏗️ Grands entrepôts · 🗝️ Trousseau doré · 🎓 Maître artisan</li></ul>
-    <h3>🏆 12 nouveaux succès</h3><ul><li>Certains sont peut-être déjà débloqués par ta partie actuelle…</li></ul>
-    <div style="text-align:center;margin-top:12px"><button class="big" data-act="closeModal">C'est parti !</button></div>
+    <div class="row between"><h2>🏭 Mise à jour 4.0 — L'Empire du Meuble</h2><button class="ghost small" data-act="closeModal">✕</button></div>
+    <p>Ta progression est intacte (copie de secours gardée).${nf?` Tes ${nf} anciennes villes sont devenues des <b>usines</b> qui te rapportent déjà ${eur(S.facRate||factoryTotal(S))}/s, et tu reçois <b>${fmt(S.ideas)} idées 💡</b> pour démarrer la recherche.`:''}</p>
+    <h3>🗺️ La carte de l'empire</h3><ul><li>Fini les déménagements : tu <b>t'implantes</b> dans une nouvelle ville et l'ancien atelier devient une <b>usine automatique</b>. La carte affiche en direct le revenu de chaque usine ; clique dessus pour l'agrandir (+50 % par niveau).</li></ul>
+    <h3>🎯 Missions annexes & 5 casse-têtes</h3><ul>
+      <li>✂️ <b>Découpe de planches</b> — un puzzle de polyominos à faire tenir sans chute</li>
+      <li>🚚 <b>Tournée de livraison</b> — trouve le trajet le plus court (en difficile : le trajet optimal !)</li>
+      <li>📦 <b>Entrepôt encombré</b> — fais coulisser les palettes pour sortir le chariot</li>
+      <li>🖼️ <b>Plan pixelisé</b> — un picross résoluble par pure logique</li>
+      <li>🔐 <b>Coffre du fournisseur</b> — un jeu de déduction de combinaison</li>
+      <li>Récompenses : bonus temporaires (prix ×3, vitesse ×8, clients ×3…) et idées 💡.</li></ul>
+    <h3>💡 Recherche</h3><ul><li>16 technologies permanentes, organisées en arbre, payées en idées.</li></ul>
+    <h3>🎡 Roue de la fortune & 🔨 Salle des ventes</h3><ul><li>Un tour de roue gratuit toutes les 20 min. Des enchères où il faut savoir s'arrêter à temps.</li></ul>
+    <h3>🧑‍💼 Vendeurs</h3><ul><li>Embaucher coûte beaucoup moins cher : tu peux en avoir <b>4× plus</b>. Nouveaux boutons +10 / +100 / Max.</li></ul>
+    <h3>Et aussi…</h3><ul>
+      <li>🍂 <b>Saisons</b> : toutes les 8 min, certains meubles attirent 50 % de clients en plus</li>
+      <li>⬆️ <b>19 nouvelles améliorations</b> + 2 nouveaux développements (Formation des vendeurs, Logistique)</li>
+      <li>🌰 3 nouveaux avantages Copeaux · 🏆 11 nouveaux succès</li>
+      <li>📰 <b>La Gazette du Copeau</b> défile sous l'en-tête · 📈 graphique des revenus · ⌨️ raccourcis clavier</li>
+      <li>⭐ Le savoir-faire donne enfin ses étoiles, y compris aux meubles chers</li></ul>
+    <div style="text-align:center;margin-top:12px"><button class="big" data-act="closeModal">À la conquête !</button></div>
   </div></div>`;
 }
+
+// =====================================================================
+//  MINI-JEUX 4.0 : casse-têtes, roue, enchères
+// =====================================================================
+let game=null;
+const SYMS=['🔨','🔩','🧴','⚙️','🧵','🔑','📐'];
+const BIDDERS=['Le comte de Beaumanoir','Mme Rossignol','Un antiquaire de Saint-Rabot','Le musée de Clouville','Un mystérieux collectionneur','La duchesse de Vissac','Un décorateur parisien','Le maire de Port-Chevron','Un influenceur déco','Une galeriste de Nova-Ébène'];
+function km(d){ return (d*0.25).toFixed(1).replace('.',',')+' km'; }
+
+function openMission(id){
+  const m=S.missions.list.find(x=>x.id===+id); if (!m) return;
+  game={type:m.game, m, diff:m.diff, won:false};
+  GAME_INIT[m.game](game);
+  drawGame();
+}
+function drawGame(){
+  if (!game) return;
+  const g=game;
+  let h=`<div class="modal-bg"><div class="modal" style="max-width:820px">`;
+  if (g.m){
+    const G=GAMES[g.type];
+    h+=`<div class="row between"><h2>${G.icon} ${G.name} <span class="diff">${DIFFS[g.diff].stars}</span></h2><button class="ghost small" data-act="closeModal">✕</button></div>`;
+    if (g.won){
+      const r=g.reward;
+      h+=`<div style="text-align:center"><div style="font-size:60px">🎉</div><h2>Mission réussie !</h2>
+        <p>${esc(g.m.client)} est ravi·e. Bonus obtenu :</p>
+        <p class="big-num">${BUFFS[r.b.kind].icon} ${BUFFS[r.b.kind].name} ${buffLabel(r.b)} · ${ftime(r.b.left)}</p>
+        <p>+${fmt(r.ideas)} idée${r.ideas>1?'s':''} 💡</p>
+        <button class="big" data-act="closeModal">Retour à l'atelier</button></div>`;
+      return void ($('#modal').innerHTML=h+'</div></div>');
+    }
+    h+=`<p class="muted" style="margin:2px 0 6px">${esc(g.m.client)} ${G.story}<br>🎁 ${rewardText(g.m)}</p>`;
+  } else h+=`<div class="row between"><h2>${g.type==='wheel'?'🎡 Roue de la fortune':'🔨 Salle des ventes'}</h2><button class="ghost small" data-act="closeModal">✕</button></div>`;
+  h+=GAME_DRAW[g.type](g);
+  $('#modal').innerHTML=h+'</div></div>';
+  if (GAME_AFTER[g.type]) GAME_AFTER[g.type](g);
+}
+function winGame(){
+  const r=completeMission(S,game.m.id);
+  if (!r){ closeModal(); return; }
+  game.won=true; game.reward=r; save();
+  toast(`🎯 Mission réussie : ${BUFFS[r.b.kind].icon} ${BUFFS[r.b.kind].name} ${buffLabel(r.b)} !`,'gold');
+  drawGame();
+}
+function shakeEl(sel){ const p=$(sel); if (!p) return; p.classList.remove('shake'); void p.offsetWidth; p.classList.add('shake'); }
+
+const GAME_INIT={}, GAME_DRAW={}, GAME_ACT={}, GAME_KEY={}, GAME_AFTER={};
+
+// ---------- 🪚 Découpe de planches ----------
+GAME_INIT.decoupe=g=>{
+  const [W,H]=[[5,4],[6,5],[7,6]][g.diff];
+  g.W=W; g.H=H; g.sel=null; g.hover=null;
+  g.pieces=genCut(W,H).map((cells,i)=>({cells, color:`hsl(${(i*137+20)%360} 55% 55%)`, at:null}));
+};
+function cutPlace(g,p,cx,cy){ const [ax,ay]=p.cells[0]; return p.cells.map(([x,y])=>[cx+x-ax, cy+y-ay]); }
+function cutOcc(g){ const o=Array(g.W*g.H).fill(-1); g.pieces.forEach((p,i)=>{ if (p.at) for (const [x,y] of cutPlace(g,p,p.at[0],p.at[1])) o[y*g.W+x]=i; }); return o; }
+function cutValid(g,cells,occ){ return cells.every(([x,y])=>x>=0&&y>=0&&x<g.W&&y<g.H&&occ[y*g.W+x]<0); }
+GAME_DRAW.decoupe=g=>{
+  let h=`<p style="font-size:13px">Sélectionne une pièce, puis clique sur la planche pour la poser (la case cliquée reçoit le coin haut-gauche de la pièce). <span class="kbd">R</span> ou clic droit pour tourner. Clique sur une pièce posée pour la reprendre.</p>
+    <div class="game-board" id="cutBoard" style="grid-template-columns:repeat(${g.W},auto)">`;
+  for (let i=0;i<g.W*g.H;i++) h+=`<div class="cell" data-cut="${i}" data-act="g" data-id="cell:${i}"></div>`;
+  h+=`</div><div class="tray">`;
+  g.pieces.forEach((p,i)=>{
+    if (p.at) return;
+    const w=Math.max(...p.cells.map(c=>c[0]))+1, hh=Math.max(...p.cells.map(c=>c[1]))+1, set=new Set(p.cells.map(c=>c[0]+','+c[1]));
+    h+=`<div class="pc ${g.sel===i?'sel':''}" data-act="g" data-id="sel:${i}" style="grid-template-columns:repeat(${w},16px)">`;
+    for (let y=0;y<hh;y++) for (let x=0;x<w;x++) h+=`<i style="background:${set.has(x+','+y)?p.color:'transparent'}"></i>`;
+    h+='</div>';
+  });
+  return h+`</div><div class="row" style="justify-content:center">${g.sel!=null?'<button data-act="g" data-id="rot">↻ Tourner</button>':''}<button class="ghost" data-act="g" data-id="reset">Tout reprendre</button></div>`;
+};
+GAME_AFTER.decoupe=g=>paintCut(g);
+function paintCut(g){
+  const occ=cutOcc(g), prev={};
+  if (g.sel!=null && g.hover!=null){
+    const cells=cutPlace(g,g.pieces[g.sel],g.hover%g.W,(g.hover/g.W)|0), ok=cutValid(g,cells,occ);
+    for (const [x,y] of cells) if (x>=0&&y>=0&&x<g.W&&y<g.H) prev[y*g.W+x]=ok;
+  }
+  document.querySelectorAll('[data-cut]').forEach(el=>{
+    const i=+el.dataset.cut, o=occ[i];
+    if (i in prev) { el.style.background = prev[i] ? g.pieces[g.sel].color : 'var(--bad)'; el.style.opacity='.6'; }
+    else { el.style.background = o>=0 ? g.pieces[o].color : ''; el.style.opacity=''; }
+  });
+}
+GAME_ACT.decoupe={
+  sel:(g,i)=>{ g.sel = g.sel===+i ? null : +i; drawGame(); },
+  rot:g=>{ if (g.sel==null) return; const p=g.pieces[g.sel]; p.cells=rotPiece(p.cells); drawGame(); },
+  reset:g=>{ g.pieces.forEach(p=>p.at=null); g.sel=null; drawGame(); },
+  cell:(g,i)=>{
+    i=+i; const occ=cutOcc(g);
+    if (g.sel==null){ if (occ[i]>=0){ g.pieces[occ[i]].at=null; g.sel=occ[i]; drawGame(); } return; }
+    const p=g.pieces[g.sel], cells=cutPlace(g,p,i%g.W,(i/g.W)|0);
+    if (!cutValid(g,cells,occ)) return shakeEl('#cutBoard');
+    p.at=[i%g.W,(i/g.W)|0]; g.sel=null;
+    if (g.pieces.every(q=>q.at)) return winGame();
+    drawGame();
+  },
+};
+GAME_KEY.decoupe=(g,e)=>{ if (e.key==='r'||e.key==='R'){ GAME_ACT.decoupe.rot(g); return true; } };
+
+// ---------- 🚚 Tournée de livraison ----------
+GAME_INIT.tournee=g=>{
+  const n=[5,6,7][g.diff]; g.thr=[1.15,1.07,1.0005][g.diff];
+  const r=genRoute(n); g.pts=r.pts; g.best=r.best; g.route=[]; g.msg='';
+};
+GAME_DRAW.tournee=g=>{
+  const P=g.pts, full=g.route.length===P.length-1, path=[0,...g.route,...(full?[0]:[])];
+  const cur=full ? routeLen(P,g.route) : g.route.reduce((a,i,k)=>a+dist(P[k?g.route[k-1]:0],P[i]),0);
+  let h=`<p style="font-size:13px">Pars de l'usine 🏭, clique sur chaque client dans l'ordre de ta tournée : le camion revient automatiquement à l'usine. ${g.diff===2?'<b>En difficile, seul le trajet optimal est accepté.</b>':''}</p>
+    <div class="row between"><span>Distance : <b>${km(cur)}</b></span><span>Objectif : <b>≤ ${km(g.best*g.thr)}</b></span></div>
+    <svg viewBox="0 0 100 70" style="width:100%;max-width:620px;display:block;margin:8px auto;background:var(--bg2);border-radius:10px;border:2px solid var(--line)">
+    <defs><pattern id="grd" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M10 0H0V10" fill="none" stroke="var(--line)" stroke-width=".3"/></pattern></defs>
+    <rect width="100" height="70" fill="url(#grd)"/>
+    <polyline points="${path.map(i=>P[i].join(',')).join(' ')}" fill="none" stroke="var(--accent)" stroke-width="1.2" stroke-linejoin="round" stroke-dasharray="${full?'0':'2 1'}"/>`;
+  P.forEach((p,i)=>{
+    const k=g.route.indexOf(i);
+    h+=`<g data-act="g" data-id="stop:${i}" style="cursor:pointer"><circle cx="${p[0]}" cy="${p[1]}" r="4.2" fill="${i===0?'var(--accent2)':k>=0?'var(--good)':'var(--card)'}" stroke="var(--text)" stroke-width=".4"/>
+      <text x="${p[0]}" y="${p[1]+.3}" font-size="4.4" text-anchor="middle" dominant-baseline="middle">${i===0?'🏭':k>=0?'':'🏠'}</text>
+      ${k>=0?`<text x="${p[0]}" y="${p[1]+.4}" font-size="3.6" font-weight="700" fill="#fff" text-anchor="middle" dominant-baseline="middle">${k+1}</text>`:''}</g>`;
+  });
+  h+=`</svg>${g.msg?`<div class="warn" style="text-align:center">${g.msg}</div>`:''}
+    <div class="row" style="justify-content:center"><button class="ghost" data-act="g" data-id="undo" ${g.route.length?'':'disabled'}>↶ Annuler</button><button class="ghost" data-act="g" data-id="reset">Recommencer</button></div>`;
+  return h;
+};
+GAME_ACT.tournee={
+  stop:(g,i)=>{
+    i=+i; if (i===0 || g.route.includes(i) || g.route.length===g.pts.length-1) return;
+    g.route.push(i); g.msg='';
+    if (g.route.length===g.pts.length-1){
+      const d=routeLen(g.pts,g.route);
+      if (d<=g.best*g.thr+1e-9) return winGame();
+      g.msg=`Tournée de ${km(d)} : trop long ! Le chauffeur râle. Annule quelques étapes et cherche mieux.`;
+    }
+    drawGame();
+  },
+  undo:g=>{ g.route.pop(); g.msg=''; drawGame(); },
+  reset:g=>{ g.route=[]; g.msg=''; drawGame(); },
+};
+
+// ---------- 📦 Entrepôt encombré ----------
+GAME_INIT.entrepot=g=>{
+  const [nb,mm]=[[8,5],[10,9],[11,12]][g.diff];
+  const s=genSlide(nb,mm,1200);
+  g.blocks=s.blocks; g.start=s.pos.slice(); g.pos=s.pos.slice(); g.par=s.moves; g.moves=0; g.sel=0; g.out=false;
+};
+GAME_DRAW.entrepot=g=>{
+  const C=56;
+  let h=`<p style="font-size:13px">Sors le chariot 🚚 par la porte verte à droite. Les palettes ne glissent que dans leur sens. Clique sur un bloc, puis sur une case libre de sa ligne (ou utilise les flèches du clavier).</p>
+    <div class="row between"><span>Coups : <b>${g.moves}</b></span><span class="muted">Solution optimale : ${g.par} coup${g.par>1?'s':''}</span></div>
+    <div class="slide-board" id="slideBoard"><div class="exit"></div>`;
+  const grid=slideGrid(g.blocks,g.pos);
+  for (let i=0;i<36;i++) if (grid[i]<0) h+=`<div class="hit" data-act="g" data-id="to:${i}" style="left:${(i%6)*C}px;top:${((i/6)|0)*C}px"></div>`;
+  g.blocks.forEach((b,i)=>{
+    const x=b.h?g.pos[i]:b.c, y=b.h?b.c:g.pos[i], w=b.h?b.len*C:C, hh=b.h?C:b.len*C;
+    const bg = i===0 ? 'var(--bad)' : b.h ? 'hsl(32 45% 52%)' : 'hsl(25 40% 42%)';
+    h+=`<div class="blk ${g.sel===i?'sel':''}" data-act="g" data-id="sel:${i}" style="left:${x*C+3}px;top:${y*C+3}px;width:${w-6}px;height:${hh-6}px;background:${bg}">${i===0?'🚚':'📦'}</div>`;
+  });
+  return h+`</div><div class="row" style="justify-content:center"><button class="ghost" data-act="g" data-id="reset">Recommencer</button></div>`;
+};
+function slideMove(g,i,np){
+  const b=g.blocks[i], cur=g.pos[i]; if (np===cur) return false;
+  if (np<0 || np+b.len>6) return false;
+  const grid=slideGrid(g.blocks,g.pos), dir=np>cur?1:-1;
+  for (let p=cur+dir; dir>0 ? p<=np : p>=np; p+=dir){
+    const edge = dir<0 ? p : p+b.len-1, x=b.h?edge:b.c, y=b.h?b.c:edge;
+    if (grid[y*6+x]>=0 && grid[y*6+x]!==i) return false;
+  }
+  g.pos[i]=np; g.moves++;
+  if (g.pos[0]===4){ g.out=true; drawGame(); setTimeout(()=>{ if (game===g) winGame(); },350); return true; }
+  drawGame(); return true;
+}
+GAME_ACT.entrepot={
+  sel:(g,i)=>{ g.sel=+i; drawGame(); },
+  to:(g,c)=>{
+    c=+c; const x=c%6, y=(c/6)|0, b=g.blocks[g.sel], cur=g.pos[g.sel];
+    if (b.h && y===b.c) slideMove(g,g.sel, x<cur ? x : x-b.len+1) || shakeEl('#slideBoard');
+    else if (!b.h && x===b.c) slideMove(g,g.sel, y<cur ? y : y-b.len+1) || shakeEl('#slideBoard');
+    else { const grid=slideGrid(g.blocks,g.pos); shakeEl('#slideBoard'); }
+  },
+  reset:g=>{ g.pos=g.start.slice(); g.moves=0; drawGame(); },
+};
+GAME_KEY.entrepot=(g,e)=>{
+  if (g.out) return false;
+  const b=g.blocks[g.sel];
+  if (e.key==='Tab'){ g.sel=(g.sel+1)%g.blocks.length; drawGame(); return true; }
+  const d={ArrowLeft:[-1,true],ArrowRight:[1,true],ArrowUp:[-1,false],ArrowDown:[1,false]}[e.key];
+  if (!d) return false;
+  if (d[1]===b.h) slideMove(g,g.sel,g.pos[g.sel]+d[0]) || shakeEl('#slideBoard');
+  return true;
+};
+
+// ---------- 🖼️ Plan pixelisé (picross) ----------
+GAME_INIT.picross=g=>{ const n=[5,8,10][g.diff]; g.p=genPicross(n,n); g.n=n; g.grid=Array(n*n).fill(0); g.mode=1; };
+GAME_DRAW.picross=g=>{
+  const n=g.n, p=g.p;
+  let h=`<p style="font-size:13px">Les nombres indiquent les blocs de cases pleines de chaque ligne et colonne, dans l'ordre. Clic gauche (et glisser) pour remplir, clic droit pour marquer une case vide ✕. Tout se déduit par logique, sans deviner.</p>
+    <div class="row" style="justify-content:center;margin-bottom:6px"><button class="small ${g.mode===1?'on':'off'}" data-act="g" data-id="mode:1">■ Remplir</button><button class="small ${g.mode===2?'on':'off'}" data-act="g" data-id="mode:2">✕ Marquer</button><button class="small ghost" data-act="g" data-id="clear">Effacer</button></div>
+    <div style="overflow:auto"><table class="px-board" style="border-collapse:collapse;margin:0 auto" oncontextmenu="return false"><tr><th></th>`;
+  for (let x=0;x<n;x++) h+=`<th class="col" id="pxc${x}">${(p.cols[x].length?p.cols[x]:[0]).join('<br>')}</th>`;
+  h+='</tr>';
+  for (let y=0;y<n;y++){
+    h+=`<tr><th id="pxr${y}">${(p.rows[y].length?p.rows[y]:[0]).join(' ')}</th>`;
+    for (let x=0;x<n;x++){ const i=y*n+x; h+=`<td data-px="${i}" class="${(x%5===4&&x<n-1)?'b5r':''} ${(y%5===4&&y<n-1)?'b5b':''}"></td>`; }
+    h+='</tr>';
+  }
+  return h+'</table></div>';
+};
+GAME_AFTER.picross=g=>paintPx(g);
+function paintPx(g){
+  const n=g.n;
+  document.querySelectorAll('[data-px]').forEach(el=>{ const v=g.grid[+el.dataset.px]; el.classList.toggle('on',v===1); el.classList.toggle('x',v===2); });
+  const filled=g.grid.map(v=>v===1?1:0);
+  const eq=(a,b)=>a.length===b.length&&a.every((v,i)=>v===b[i]);
+  let ok=true;
+  for (let y=0;y<n;y++){ const r=eq(lineClue(filled.slice(y*n,y*n+n)),g.p.rows[y]); ok=ok&&r; const el=$('#pxr'+y); if (el) el.classList.toggle('ok',r); }
+  for (let x=0;x<n;x++){ const c=[]; for (let y=0;y<n;y++) c.push(filled[y*n+x]); const r=eq(lineClue(c),g.p.cols[x]); ok=ok&&r; const el=$('#pxc'+x); if (el) el.classList.toggle('ok',r); }
+  return ok;
+}
+let pxPaint=null;
+GAME_ACT.picross={
+  mode:(g,m)=>{ g.mode=+m; drawGame(); },
+  clear:g=>{ g.grid.fill(0); drawGame(); },
+};
+
+// ---------- 🔐 Coffre du fournisseur (déduction) ----------
+GAME_INIT.coffre=g=>{
+  g.cfg=[{len:4,n:5,rep:false,tries:10},{len:4,n:6,rep:true,tries:9},{len:5,n:7,rep:true,tries:10}][g.diff];
+  g.code=genCode(g.cfg.len,g.cfg.n,g.cfg.rep); g.guesses=[]; g.cur=[]; g.failed=false;
+};
+GAME_DRAW.coffre=g=>{
+  const c=g.cfg;
+  let h=`<p style="font-size:13px">Trouve la combinaison de ${c.len} symboles (parmi ${c.n}${c.rep?', répétitions possibles':', tous différents'}) en ${c.tries} essais maximum.
+    Après chaque essai : <b>●</b> = bon symbole bien placé, <b>○</b> = bon symbole mal placé.</p><div id="mmBox">`;
+  g.guesses.forEach(gs=>{
+    h+=`<div class="mm-row">${gs.g.map(k=>`<div class="mm-peg">${SYMS[k]}</div>`).join('')}<div class="mm-fb">${'<i class="b"></i>'.repeat(gs.s.black)+'<i class="w"></i>'.repeat(gs.s.white)+'<i></i>'.repeat(c.len-gs.s.black-gs.s.white)}</div></div>`;
+  });
+  if (g.failed){
+    h+=`<div class="warn" style="text-align:center;font-size:14px">🔒 Le coffre reste fermé… La combinaison était : ${g.code.map(k=>SYMS[k]).join(' ')}</div>
+      <div style="text-align:center"><button data-act="g" data-id="retry">Le fournisseur change la combinaison : réessayer</button></div>`;
+    return h+'</div>';
+  }
+  h+=`<div class="mm-row">${Array.from({length:c.len},(_,i)=>`<div class="mm-peg" style="border-color:var(--accent)">${g.cur[i]!=null?SYMS[g.cur[i]]:''}</div>`).join('')}<div class="mm-fb"></div></div>
+    <p class="muted" style="text-align:center;font-size:12px">Essai ${g.guesses.length+1} / ${c.tries}</p>
+    <div class="row" style="justify-content:center">${Array.from({length:c.n},(_,k)=>`<button class="ghost" style="font-size:20px" data-act="g" data-id="add:${k}" ${(!c.rep&&g.cur.includes(k))||g.cur.length>=c.len?'disabled':''}>${SYMS[k]}</button>`).join('')}</div>
+    <div class="row" style="justify-content:center;margin-top:6px"><button class="ghost" data-act="g" data-id="del" ${g.cur.length?'':'disabled'}>⌫ Effacer</button><button data-act="g" data-id="ok" ${g.cur.length===c.len?'':'disabled'}>🔓 Essayer</button></div>`;
+  return h+'</div>';
+};
+GAME_ACT.coffre={
+  add:(g,k)=>{ k=+k; if (g.cur.length>=g.cfg.len || (!g.cfg.rep&&g.cur.includes(k))) return; g.cur.push(k); drawGame(); },
+  del:g=>{ g.cur.pop(); drawGame(); },
+  ok:g=>{
+    if (g.cur.length!==g.cfg.len) return;
+    const s=mmScore(g.code,g.cur); g.guesses.push({g:g.cur.slice(),s}); g.cur=[];
+    if (s.black===g.cfg.len) return winGame();
+    if (g.guesses.length>=g.cfg.tries) g.failed=true;
+    drawGame();
+  },
+  retry:g=>{ g.code=genCode(g.cfg.len,g.cfg.n,g.cfg.rep); g.guesses=[]; g.cur=[]; g.failed=false; drawGame(); },
+};
+GAME_KEY.coffre=(g,e)=>{
+  if (g.failed) return false;
+  const k=+e.key; if (k>=1 && k<=g.cfg.n){ GAME_ACT.coffre.add(g,k-1); return true; }
+  if (e.key==='Backspace'){ GAME_ACT.coffre.del(g); return true; }
+  if (e.key==='Enter'){ GAME_ACT.coffre.ok(g); return true; }
+};
+
+// ---------- 🎡 Roue de la fortune ----------
+function openWheel(){ game={type:'wheel', spinning:false, res:null, angle:0}; drawGame(); }
+GAME_DRAW.wheel=g=>{
+  const seg=360/WHEEL.length;
+  const grad=WHEEL.map((w,i)=>`${w.color} ${i*seg}deg ${(i+1)*seg}deg`).join(',');
+  let h=`<div class="wheel-box"><div class="wheel-pin">🔻</div><div class="wheel" id="wheel" style="background:conic-gradient(${grad});transform:rotate(${g.angle}deg)">`;
+  WHEEL.forEach((w,i)=>{ const a=i*seg+seg/2; h+=`<span style="transform:rotate(${a}deg) translate(0,-112px) rotate(${-a}deg) translate(-50%,-50%)" title="${w.label}">${w.icon}</span>`; });
+  h+=`</div></div>`;
+  if (g.res){
+    const r=g.res, w=WHEEL[r.i];
+    let txt = r.i===0 ? `+${eur(r.amount)}` : r.i===2 ? `+${fmt(r.ideas)} idées 💡` : r.i===4 ? '+1 Copeau d\'Or 🌰 (+5 % pour toujours)' : r.i===5 ? 'Clé dorée : '+({cash:'un collectionneur paie !',rush:'ruée des clients !',frenzy:'frénésie de montage !'}[r.golden.type]) : w.label;
+    h+=`<h2 style="text-align:center">${w.icon} ${txt}</h2>`;
+  }
+  h+=`<p class="muted" style="text-align:center;font-size:12px">${WHEEL.map(w=>w.icon+' '+w.label).join(' · ')}</p>
+    <div style="text-align:center">${S.wheelCd>0&&!g.spinning ? `<p>Prochain tour dans <b>${ftime(S.wheelCd)}</b></p><button class="ghost" data-act="closeModal">Fermer</button>` : `<button class="big" data-act="g" data-id="spin" ${g.spinning?'disabled':''}>🎡 Lancer la roue !</button>`}</div>`;
+  return h;
+};
+GAME_ACT.wheel={
+  spin:g=>{
+    if (g.spinning) return;
+    const res=spinWheel(S); if (!res) return;
+    const seg=360/WHEEL.length, target=360*6+(360-(res.i*seg+seg/2)) + (Math.random()-0.5)*seg*0.6;
+    g.spinning=true; drawGame();
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{ const el=$('#wheel'); if (el) el.style.transform=`rotate(${target}deg)`; }));
+    g.to=setTimeout(()=>{ if (game!==g) return; g.angle=target%360; g.spinning=false; g.res=res; save(); drawGame(); },4400);
+  },
+};
+
+// ---------- 🔨 Salle des ventes ----------
+function openAuction(){
+  if (S.auctionCd>0) return;
+  const lot=auctionLot(S); if (!lot){ toast('Rien à mettre aux enchères pour l\'instant.','bad'); return; }
+  const it=ITEM_BY[lot.item];
+  game={type:'auction', lot, mult:1, state:'run', rev:0, log:[`Le commissaire-priseur présente ${fmt(lot.qty)} × ${it.name}. Mise à prix : ${eur(itemPrice(S,it))} pièce.`]};
+  game.timer=setInterval(auctionStep,1100);
+  drawGame();
+}
+function auctionStep(){
+  const g=game; if (!g || g.type!=='auction' || g.state!=='run') return;
+  if (Math.random()<auctionCollapseChance(g.mult)){
+    g.state='collapse'; clearInterval(g.timer);
+    g.rev=auctionSell(S,g.lot.item,g.lot.qty,0.8);
+    g.log.unshift('😶 Silence dans la salle… plus personne n\'enchérit. Le lot est bradé à 80 % du prix.');
+  } else {
+    g.mult=Math.round(g.mult*(1.1+Math.random()*0.25)*100)/100;
+    g.log.unshift(`🙋 ${BIDDERS[rnd(BIDDERS.length)]} monte à ×${fmt(g.mult)}`);
+  }
+  drawGame();
+}
+GAME_DRAW.auction=g=>{
+  const it=ITEM_BY[g.lot.item], unit=itemPrice(S,it);
+  let h=`<div style="text-align:center"><div style="font-size:56px">${it.icon}</div><b>${fmt(g.lot.qty)} × ${it.name}</b> <span class="muted">(prix normal ${eur(unit)} pièce)</span></div>`;
+  if (g.state==='run'){
+    h+=`<div class="auction-bid bump">×${fmt(g.mult)}</div><p style="text-align:center">Offre actuelle : <b>${eur(unit*g.mult*g.lot.qty)}</b></p>
+      <div style="text-align:center"><button class="big" data-act="g" data-id="hammer">🔨 Adjugé !</button></div>`;
+  } else {
+    h+=`<div class="auction-bid">${g.state==='sold'?'🔨 ×'+fmt(g.mult):'😶 ×0,8'}</div><h3 style="text-align:center">${g.state==='sold'?'Adjugé, vendu !':'Les acheteurs se sont retirés…'} +${eur(g.rev)}</h3>
+      <div style="text-align:center"><button data-act="closeModal">Fermer</button></div>`;
+  }
+  return h+`<div class="auction-log" style="margin-top:10px">${g.log.slice(0,12).map(l=>`<div>${esc(l)}</div>`).join('')}</div>`;
+};
+GAME_ACT.auction={
+  hammer:g=>{
+    if (g.state!=='run') return;
+    g.state='sold'; clearInterval(g.timer);
+    g.rev=auctionSell(S,g.lot.item,g.lot.qty,g.mult);
+    g.log.unshift(`🔨 Adjugé à ×${fmt(g.mult)} !`);
+    if (g.rev>0) toast(`🔨 Enchère adjugée à ×${fmt(g.mult)} : <b>+${eur(g.rev)}</b>`,'gold');
+    drawGame();
+  },
+};
+
+// souris : survol de la découpe, peinture du picross, clic droit
+document.addEventListener('mouseover',e=>{
+  if (!game) return;
+  const c=e.target.closest('[data-cut]');
+  if (c && game.type==='decoupe'){ const i=+c.dataset.cut; if (game.hover!==i){ game.hover=i; paintCut(game); } }
+  const px=e.target.closest('[data-px]');
+  if (px && pxPaint!=null && game.type==='picross'){ game.grid[+px.dataset.px]=pxPaint; paintPx(game); }
+});
+document.addEventListener('mousedown',e=>{
+  if (!game || game.type!=='picross') return;
+  const px=e.target.closest('[data-px]'); if (!px) return;
+  e.preventDefault();
+  const i=+px.dataset.px, want=(e.button===2||game.mode===2)?2:1;
+  pxPaint = game.grid[i]===want ? 0 : want;
+  game.grid[i]=pxPaint; paintPx(game);
+});
+document.addEventListener('mouseup',()=>{
+  if (pxPaint==null) return;
+  pxPaint=null;
+  if (game && game.type==='picross' && !game.won && paintPx(game)) winGame();
+});
+document.addEventListener('contextmenu',e=>{
+  if (game && game.type==='decoupe' && e.target.closest('#cutBoard')){ e.preventDefault(); GAME_ACT.decoupe.rot(game); }
+});
+document.addEventListener('keydown',e=>{
+  if (/^(TEXTAREA|INPUT)$/.test(e.target.tagName)) return;
+  const open=!!$('#modal').innerHTML;
+  if (e.key==='Escape' && open){ closeModal(); return; }
+  if (game && !game.won && GAME_KEY[game.type] && GAME_KEY[game.type](game,e)){ e.preventDefault(); return; }
+  if (open) return;
+  const n=+e.key; if (n>=1 && n<=TAB_ORDER.length){ tab=TAB_ORDER[n-1]; render(); }
+});
 
 // ---------- clé Allen dorée ----------
 let goldenNext=60+Math.random()*90, goldenLeft=0;
@@ -1189,12 +2252,17 @@ const ACTIONS={
   autoSell:id=>{ S.lines[id].autoSell=!S.lines[id].autoSell; }, autoHire:id=>{ S.lines[id].autoHire=!S.lines[id].autoHire; },
   autoBuy:m=>{ S.autoBuy[m]=!S.autoBuy[m]; },
   buyMat:arg=>{ const [m,q]=arg.split(':'); buyMat(S,m,+q); },
-  hireSeller:()=>hireSeller(S), deliver:id=>deliverOrder(S,+id),
+  hireSeller:n=>hireSeller(S,+n||1), deliver:id=>deliverOrder(S,+id),
+  mapSel:i=>{ mapSel=+i; }, facUp:i=>{ if (upgradeFactory(S,i)) toast(`🏗️ Usine de ${CITIES[i].name} agrandie : niveau ${S.factories[i].level} !`,'good'); },
+  tech:id=>{ if (buyTech(S,id)) toast(`💡 Recherche terminée : <b>${TECH_BY[id].icon} ${TECH_BY[id].name}</b>`,'gold'); },
+  playMission:id=>openMission(id), dropMission:id=>dropMission(S,+id),
+  wheel:()=>openWheel(), auction:()=>openAuction(),
+  g:arg=>{ if (!game) return; const k=arg.indexOf(':'), sub=k<0?arg:arg.slice(0,k), rest=k<0?'':arg.slice(k+1); const f=GAME_ACT[game.type]&&GAME_ACT[game.type][sub]; if (f) f(game,rest); },
   upg:id=>{ if (buyUpgrade(S,id)) toast(`${UPG_BY[id].icon} <b>${UPG_BY[id].name}</b> acheté !`,'good'); },
   lvl:id=>buyLevel(S,id), chefOn:()=>{ S.chefOn=!S.chefOn; }, dirOn:()=>{ S.dirOn=!S.dirOn; },
   perk:id=>{ if (buyPerk(S,id)) toast('🌰 Avantage débloqué !','gold'); },
-  move:()=>{ const n=CITIES[S.city+1]; if (!confirm(`Déménager à ${n.name} ? Ta boutique actuelle repart à zéro, tu gagnes ${moveGain(S)} Copeaux d'Or.`)) return;
-    const g=doMove(S); if (g!==false){ toast(`🚛 Bienvenue à <b>${CITIES[S.city].name}</b> ! +${g} 🌰`,'gold'); tab='atelier'; save(); } },
+  move:()=>{ const n=CITIES[S.city+1], c=CITIES[S.city]; if (!confirm(`S'implanter à ${n.name} ? Tu repars avec un atelier neuf, ${c.name} devient une usine automatique et tu gagnes ${moveGain(S)} Copeaux d'Or.`)) return;
+    const g=doMove(S); if (g!==false){ toast(`🚛 Bienvenue à <b>${CITIES[S.city].name}</b> ! L'usine de ${c.name} tourne déjà : +${eur(factoryIncome(S,S.city-1))}/s. +${g} 🌰`,'gold'); tab='atelier'; mapSel=null; save(); } },
   autoProject:()=>{ S.autoProject=!S.autoProject; },
   projDeliver:id=>projectDeliver(S,id), projPay:f=>projectPay(S,S.money*(+f)),
   golden:(id,el,e)=>clickGolden(e),
